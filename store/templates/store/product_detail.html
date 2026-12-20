@@ -1,0 +1,144 @@
+{% extends "store/base.html" %}
+{% load store_extras %}
+{% block title %}Male-Fashion | {{ product.name }}{% endblock %}
+
+{% block extra_head %}
+<style>
+  .mf-detail-img { background: #f3f2ee; display: flex; align-items: center; justify-content: center; padding: 30px; }
+  .mf-detail-img img { max-width: 100%; max-height: 520px; object-fit: contain; }
+  .product__details__text { text-align: left; }
+  .product__details__text h3 { margin-bottom: 18px; }
+  .product__details__option { text-align: left; }
+  .product__details__option__size label.is-disabled { opacity: .4; }
+  .mf-stock { font-size: 14px; font-weight: 700; margin-bottom: 22px; }
+  .mf-stock.in { color: #111111; } .mf-stock.low, .mf-stock.out { color: var(--accent); }
+  .mf-detail-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 26px 0; }
+  .mf-detail-actions .primary-btn, .mf-detail-actions .mf-buy-now { border: none; cursor: pointer; }
+  .mf-buy-now { display: inline-block; padding: 14px 30px; background: var(--accent); color: #fff; font-size: 14px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; }
+  .product__details__last__option ul li { font-size: 15px; color: #6f6f6f; list-style: none; margin-bottom: 6px; }
+  .product__details__last__option ul li span { color: #111; font-weight: 700; }
+  .mf-qty { display: inline-flex; border: 1px solid #e5e5e5; }
+  .mf-qty button { width: 40px; border: none; background: #f3f2ee; font-size: 18px; cursor: pointer; }
+  .mf-qty input { width: 56px; height: 48px; border: none; text-align: center; font-weight: 700; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="breadcrumb-option">
+    <div class="container">
+        <div class="breadcrumb__text">
+            <h4>{{ product.name }}</h4>
+            <div class="breadcrumb__links">
+                <a href="{% url 'home' %}">Home</a>
+                <a href="{% url 'catalog' %}">Shop</a>
+                <a href="{% url 'catalog' %}?category={{ product.category|urlencode }}">{{ product.category }}</a>
+                <span>{{ product.name }}</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="spad">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <div class="mf-detail-img"><img src="{{ product.image_url }}" alt="{{ product.name }}"></div>
+            </div>
+            <div class="col-lg-6">
+                <div class="product__details__text">
+                    <h4>{{ product.name }}</h4>
+                    <div class="rating">
+                        {% for icon in product.rating|stars %}<i class="fa {{ icon }}"></i>{% endfor %}
+                        <span> - {{ product.rating }} rating</span>
+                    </div>
+                    <h3>৳{{ product.price|floatformat:2 }}</h3>
+                    <p>{{ product.description }}</p>
+
+                    {% with stock=product.stock|add:0 %}
+                    <p class="mf-stock {% if stock <= 0 %}out{% elif stock <= 5 %}low{% else %}in{% endif %}">
+                        {% if stock <= 0 %}Out of stock{% elif stock <= 5 %}Only {{ stock }} left in stock{% else %}In stock ({{ stock }} available){% endif %}
+                    </p>
+
+                    {% if stock > 0 %}
+                    <form method="post" action="{% url 'cart_add' product.id %}">
+                        {% csrf_token %}
+                        <div class="product__details__option">
+                            {% if sizes|length > 1 or sizes.0 != "One Size" %}
+                            <div class="product__details__option__size">
+                                <span>Size:</span>
+                                {% for size in sizes %}
+                                <label for="size-{{ forloop.counter }}">{{ size }}
+                                    <input type="radio" id="size-{{ forloop.counter }}" name="size" value="{{ size }}" required>
+                                </label>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <input type="hidden" name="size" value="One Size">
+                            <p style="font-size:14px; color:#6f6f6f;">Size: <strong style="color:#111;">One Size</strong></p>
+                            {% endif %}
+                        </div>
+
+                        <div class="mf-detail-actions">
+                            <div class="mf-qty">
+                                <button type="button" onclick="mfQty(-1)" aria-label="Decrease">−</button>
+                                <input type="number" id="mfQtyInput" name="quantity" value="1" min="1" max="{{ stock }}">
+                                <button type="button" onclick="mfQty(1)" aria-label="Increase">+</button>
+                            </div>
+                            <button type="submit" class="primary-btn">Add to cart</button>
+                            <button type="submit" name="buy_now" value="1" class="mf-buy-now">Buy now</button>
+                        </div>
+                        <p id="mfSizeHint" class="mf-error" style="margin-top:0; display:none;">Please choose a size.</p>
+                    </form>
+                    {% endif %}
+                    {% endwith %}
+
+                    <div class="product__details__last__option">
+                        <ul>
+                            <li><span>Category:</span> {{ product.category }}</li>
+                            <li><span>Sizes:</span> {{ sizes|join:", " }}</li>
+                            <li><span>Delivery:</span> Inside Dhaka ৳60 · Outside Dhaka ৳120</li>
+                            <li><span>Payment:</span> bKash, Nagad, Cash on Delivery</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if related_products %}
+        <div class="row mt-5">
+            <div class="col-lg-12"><h3 class="related-title" style="text-align:center; margin-bottom:40px; font-weight:700;">Related Products</h3></div>
+            {% for item in related_products %}
+            <div class="col-lg-3 col-md-6 col-sm-6">
+                {% include "store/_product_card.html" %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function mfQty(step) {
+        var input = document.getElementById('mfQtyInput');
+        var max = parseInt(input.max || '99', 10);
+        var next = Math.min(Math.max((parseInt(input.value, 10) || 1) + step, 1), max);
+        input.value = next;
+    }
+    // Make the theme's size labels show which size is selected.
+    document.querySelectorAll('.product__details__option__size label').forEach(function (label) {
+        label.addEventListener('click', function () {
+            document.querySelectorAll('.product__details__option__size label').forEach(function (l) { l.classList.remove('active'); });
+            label.classList.add('active');
+            document.getElementById('mfSizeHint').style.display = 'none';
+        });
+    });
+    var sizeForm = document.querySelector('form[action*="/cart/add/"]');
+    if (sizeForm) {
+        sizeForm.addEventListener('invalid', function () {
+            document.getElementById('mfSizeHint').style.display = 'block';
+        }, true);
+    }
+</script>
+{% endblock %}

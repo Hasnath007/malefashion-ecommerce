@@ -27,7 +27,7 @@
                         <div class="hero__text">
                             <h6>Mix &amp; Match Studio</h6>
                             <h2>Style Your Perfect Outfit</h2>
-                            <p>Browse shirts, jackets, footwear, and accessories curated for a clean monochrome look.</p>
+                            <p>Shirts, tees, jackets, chinos and sneakers curated for a clean, modern menswear look.</p>
                             <a href="{% url 'catalog' %}" class="primary-btn">Explore Catalog <span class="arrow_right"></span></a>
                         </div>
                     </div>
@@ -51,24 +51,7 @@
         <div class="row product__filter">
             {% for item in featured_products %}
             <div class="col-lg-3 col-md-6 col-sm-6 mix">
-                <div class="product__item">
-                    <div class="product__item__pic set-bg" data-setbg="{{ item.image_url }}">
-                        <span class="label">{{ item.category }}</span>
-                    </div>
-                    <div class="product__item__text">
-                        <h6>{{ item.name }}</h6>
-                        <a href="{% url 'catalog' %}" class="add-cart">+ View in Shop</a>
-                        <div class="rating">
-                            <i class="fa fa-star"></i>
-                            <i class="fa fa-star"></i>
-                            <i class="fa fa-star"></i>
-                            <i class="fa fa-star"></i>
-                            <i class="fa fa-star-o"></i>
-                            <span style="font-size:12px; margin-left:4px;">{{ item.rating }}</span>
-                        </div>
-                        <h5>৳{{ item.price }}</h5>
-                    </div>
-                </div>
+                    {% include "store/_product_card.html" %}
             </div>
             {% endfor %}
         </div>

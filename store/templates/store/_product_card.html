@@ -1,0 +1,24 @@
+{% load store_extras %}
+<div class="product__item">
+    <a href="{% url 'product_detail' item.id %}">
+        <div class="product__item__pic set-bg" data-setbg="{{ item.image_url }}">
+            <span class="label">{{ item.category }}</span>
+            {% if item.stock|add:0 <= 0 %}<span class="label mf-soldout">Sold out</span>{% endif %}
+        </div>
+    </a>
+    <div class="product__item__text">
+        <h6><a href="{% url 'product_detail' item.id %}" style="color:inherit;">{{ item.name }}</a></h6>
+        {% if item.stock|add:0 <= 0 %}
+            <a href="{% url 'product_detail' item.id %}" class="add-cart" style="color:#b7b7b7;">Out of stock</a>
+        {% elif item|needs_size %}
+            <a href="{% url 'product_detail' item.id %}" class="add-cart">+ Select Size</a>
+        {% else %}
+            <a href="{% url 'product_detail' item.id %}" class="add-cart js-quick-add" data-url="{% url 'cart_add' item.id %}">+ Add To Cart</a>
+        {% endif %}
+        <div class="rating">
+            {% for icon in item.rating|stars %}<i class="fa {{ icon }}"></i>{% endfor %}
+            <span style="font-size:12px; margin-left:4px; color:#6f6f6f;">{{ item.rating }}</span>
+        </div>
+        <h5>৳{{ item.price|floatformat:2 }}</h5>
+    </div>
+</div>

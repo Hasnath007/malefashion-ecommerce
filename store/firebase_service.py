@@ -1,80 +1,60 @@
 """
-Firebase integration service for User Accounts and Product Catalog.
+Firestore data access: user profiles, products, carts, orders and newsletter.
+(Sign-in and passwords are handled by auth_service.py with Firebase Authentication.)
 
 When FIREBASE_CREDENTIALS_PATH points to a valid Firebase service account JSON,
 this module reads and writes directly to Cloud Firestore. Otherwise, it falls
 back to local in-memory sample data so the site can be tested immediately.
 """
-import hashlib
 import os
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from django.conf import settings
+from google.cloud.firestore_v1.base_query import FieldFilter
 
 _firestore_client = None
 _firebase_initialized = False
 
 # Sample clothing catalog used when Firebase credentials are not yet configured.
+# Men's clothing & footwear catalog (images from the MaleFashion theme).
 SAMPLE_PRODUCTS = [
-    {
-        "id": "p1",
-        "name": "Piqué Biker Jacket",
-        "category": "Jackets",
-        "price": 5400,
-        "rating": 4.8,
-        "stock": 24,
-        "description": "Tailored monochrome jacket with a sharp silhouette for cool evenings.",
-        "image_url": "/static/img/product/product-1.jpg",
-    },
-    {
-        "id": "p2",
-        "name": "Classic Oxford Shirt",
-        "category": "Shirts",
-        "price": 1850,
-        "rating": 4.6,
-        "stock": 50,
-        "description": "Breathable 100% cotton tailored shirt ideal for office and smart-casual wear.",
-        "image_url": "/static/img/product/product-2.jpg",
-    },
-    {
-        "id": "p3",
-        "name": "Multi-pocket Chest Bag",
-        "category": "Accessories",
-        "price": 1200,
-        "rating": 4.5,
-        "stock": 18,
-        "description": "Compact everyday crossbody bag crafted from water-resistant canvas.",
-        "image_url": "/static/img/product/product-3.jpg",
-    },
-    {
-        "id": "p4",
-        "name": "Diagonal Textured Cap",
-        "category": "Accessories",
-        "price": 750,
-        "rating": 4.9,
-        "stock": 12,
-        "description": "Structured minimalist cap designed for effortless street style.",
-        "image_url": "/static/img/product/product-4.jpg",
-    },
-    {
-        "id": "p5",
-        "name": "Ankle Boots Leather",
-        "category": "Footwear",
-        "price": 4100,
-        "rating": 4.7,
-        "stock": 8,
-        "description": "Clean leather boots built to pair seamlessly with denim or chinos.",
-        "image_url": "/static/img/product/product-5.jpg",
-    },
-    {
-        "id": "p6",
-        "name": "Minimalist Cotton T-Shirt",
-        "category": "T-Shirts",
-        "price": 850,
-        "rating": 4.9,
-        "stock": 35,
-        "description": "Relaxed-fit crew neck t-shirt crafted from durable combed cotton.",
-        "image_url": "/static/img/product/product-6.jpg",
-    },
+    {"id": "p2", "name": "Camel Utility Overshirt", "category": "Shirts", "price": 2650, "rating": 4.6, "stock": 50,
+     "description": "Heavy cotton twill overshirt with twin flap chest pockets. Wear it open over a tee or buttoned as a shirt.",
+     "image_url": "/static/img/product/product-2.jpg"},
+    {"id": "p5", "name": "Graphic Print T-Shirt", "category": "T-Shirts", "price": 950, "rating": 4.7, "stock": 30,
+     "description": "Black cotton crew-neck tee with an abstract white chest print. Regular fit.",
+     "image_url": "/static/img/product/product-5.jpg"},
+    {"id": "p9", "name": "Floral Sleeve T-Shirt", "category": "T-Shirts", "price": 1150, "rating": 4.7, "stock": 22,
+     "description": "Black oversized tee with a tropical floral print across one shoulder.",
+     "image_url": "/static/img/product/product-9.jpg"},
+    {"id": "p8", "name": "Tipped Polo Shirt", "category": "Polo Shirts", "price": 1450, "rating": 4.5, "stock": 30,
+     "description": "Navy pique polo with contrast tipping on the collar and sleeves.",
+     "image_url": "/static/img/product/product-8.jpg"},
+    {"id": "p15", "name": "Oversized Crew Neck Sweatshirt", "category": "Sweatshirts", "price": 2200, "rating": 4.7, "stock": 26,
+     "description": "Soft brushed-fleece sweatshirt in camel with a dropped shoulder and ribbed hem.",
+     "image_url": "/static/img/product/product-15.jpg"},
+    {"id": "p16", "name": "White Slim-Fit Chinos", "category": "Pants", "price": 2400, "rating": 4.6, "stock": 30,
+     "description": "Stretch-cotton chinos with a slim tapered leg. Pairs with sneakers or leather shoes.",
+     "image_url": "/static/img/product/product-16.jpg"},
+    {"id": "p4", "name": "Suede Hooded Jacket", "category": "Jackets", "price": 5400, "rating": 4.9, "stock": 12,
+     "description": "Soft brown faux-suede jacket with a relaxed hood and snap front.",
+     "image_url": "/static/img/product/product-4.jpg"},
+    {"id": "p17", "name": "Contrast Sleeve Bomber Jacket", "category": "Jackets", "price": 4900, "rating": 4.8, "stock": 14,
+     "description": "Black bomber with grey jersey sleeves, ribbed cuffs and zip pockets.",
+     "image_url": "/static/img/product/product-17.jpg"},
+    {"id": "p12", "name": "Camo Hooded Anorak", "category": "Jackets", "price": 4600, "rating": 4.5, "stock": 9,
+     "description": "Lightweight camouflage anorak with a drawcord hem and hood.",
+     "image_url": "/static/img/product/product-12.jpg"},
+    {"id": "p1", "name": "Retro Runner Sneakers", "category": "Footwear", "price": 4200, "rating": 4.8, "stock": 24,
+     "description": "Navy suede-panel runners with a cushioned gum sole for all-day comfort.",
+     "image_url": "/static/img/product/product-1.jpg"},
+    {"id": "p3", "name": "Leather Low-Top Sneakers", "category": "Footwear", "price": 3800, "rating": 4.5, "stock": 18,
+     "description": "Minimal black leather sneakers on a clean white sole.",
+     "image_url": "/static/img/product/product-3.jpg"},
+    {"id": "p18", "name": "Two-Tone Canvas Sneakers", "category": "Footwear", "price": 3300, "rating": 4.5, "stock": 20,
+     "description": "Navy canvas low-tops with a tan suede heel tab and white rubber sole.",
+     "image_url": "/static/img/product/product-18.jpg"},
 ]
 
 _LOCAL_USERS = {}
@@ -111,10 +91,6 @@ def get_firestore():
     return _firestore_client
 
 
-def _hash_password(password: str) -> str:
-    return hashlib.sha256(password.encode("utf-8")).hexdigest()
-
-
 def list_products(search="", category="", max_price=None, min_rating=None):
     db = get_firestore()
     if db is not None:
@@ -144,56 +120,274 @@ def list_categories():
     return sorted({p.get("category", "Other") for p in products if p.get("category")})
 
 
-def register_user(full_name: str, email: str, password: str, role: str = "customer"):
-    email_key = email.strip().lower()
-    if role not in ("customer", "seller"):
-        role = "customer"
+def is_firebase_connected() -> bool:
+    return get_firestore() is not None
 
+
+def get_product(product_id: str):
     db = get_firestore()
-    user_data = {
-        "full_name": full_name.strip(),
-        "email": email_key,
-        "password_hash": _hash_password(password),
-        "role": role,
-    }
-
     if db is not None:
-        doc_ref = db.collection("users").document(email_key)
-        if doc_ref.get().exists:
-            return None, "An account with this email already exists."
-        doc_ref.set(user_data)
-    else:
-        if email_key in _LOCAL_USERS:
-            return None, "An account with this email already exists."
-        _LOCAL_USERS[email_key] = user_data
-
-    return {"full_name": user_data["full_name"], "email": email_key, "role": role}, None
+        doc = db.collection("products").document(product_id).get()
+        if doc.exists:
+            return {"id": doc.id, **doc.to_dict()}
+        return None
+    for p in SAMPLE_PRODUCTS:
+        if p.get("id") == product_id:
+            return dict(p)
+    return None
 
 
-def authenticate_user(email: str, password: str):
+def get_cart(user_email: str | None, session_cart: dict | None = None) -> dict:
+    """Fetch per-user cart from Firestore if logged in, else from session."""
+    if user_email:
+        db = get_firestore()
+        if db is not None:
+            doc = db.collection("carts").document(user_email.strip().lower()).get()
+            if doc.exists:
+                return doc.to_dict().get("items", {})
+            return {}
+    return dict(session_cart or {})
+
+
+def save_cart(user_email: str | None, request_session, cart_dict: dict):
+    """Persist per-user cart to Firestore if logged in, else to session."""
+    if user_email:
+        db = get_firestore()
+        if db is not None:
+            db.collection("carts").document(user_email.strip().lower()).set({"items": cart_dict})
+            return
+    request_session["cart"] = cart_dict
+    request_session.modified = True
+
+
+def create_product(data: dict) -> str:
+    db = get_firestore()
+    if db is not None:
+        _, doc_ref = db.collection("products").add(data)
+        return doc_ref.id
+    new_id = f"p{len(SAMPLE_PRODUCTS) + 1}"
+    SAMPLE_PRODUCTS.append({"id": new_id, **data})
+    return new_id
+
+
+def update_product(product_id: str, data: dict):
+    db = get_firestore()
+    if db is not None:
+        db.collection("products").document(product_id).set(data, merge=True)
+        return
+    for p in SAMPLE_PRODUCTS:
+        if p.get("id") == product_id:
+            p.update(data)
+            return
+
+
+def delete_product(product_id: str):
+    db = get_firestore()
+    if db is not None:
+        db.collection("products").document(product_id).delete()
+        return
+    for i, p in enumerate(SAMPLE_PRODUCTS):
+        if p.get("id") == product_id:
+            SAMPLE_PRODUCTS.pop(i)
+            return
+
+
+# ---------------------------------------------------------------------------
+# Sizes
+# ---------------------------------------------------------------------------
+CLOTHING_SIZES = ["S", "M", "L", "XL", "XXL"]
+FOOTWEAR_SIZES = ["39", "40", "41", "42", "43", "44"]
+PANTS_SIZES = ["30", "32", "34", "36", "38"]
+ONE_SIZE = "One Size"
+
+
+def sizes_for(product: dict) -> list[str]:
+    """Sizes a product is sold in. Admin-defined sizes win; else by category."""
+    custom = product.get("sizes")
+    if isinstance(custom, str):
+        custom = [s.strip() for s in custom.split(",") if s.strip()]
+    if custom:
+        return list(custom)
+    category = (product.get("category") or "").lower()
+    if category in ("pants", "jeans", "trousers", "chinos"):
+        return list(PANTS_SIZES)
+    if category in ("shirts", "t-shirts", "polo shirts", "sweatshirts", "jackets", "blazers", "hoodies"):
+        return list(CLOTHING_SIZES)
+    if category == "footwear":
+        return list(FOOTWEAR_SIZES)
+    return [ONE_SIZE]
+
+
+# ---------------------------------------------------------------------------
+# User profile
+# ---------------------------------------------------------------------------
+def get_user(email: str) -> dict | None:
     email_key = email.strip().lower()
-    pw_hash = _hash_password(password)
-
     db = get_firestore()
     if db is not None:
         doc = db.collection("users").document(email_key).get()
-        if not doc.exists:
-            return None
-        data = doc.to_dict()
+        return doc.to_dict() if doc.exists else None
+    return _LOCAL_USERS.get(email_key)
+
+
+def update_user(email: str, data: dict):
+    email_key = email.strip().lower()
+    db = get_firestore()
+    if db is not None:
+        db.collection("users").document(email_key).set(data, merge=True)
+    elif email_key in _LOCAL_USERS:
+        _LOCAL_USERS[email_key].update(data)
+
+
+# ---------------------------------------------------------------------------
+# Newsletter
+# ---------------------------------------------------------------------------
+_LOCAL_NEWSLETTER = set()
+
+
+def subscribe_newsletter(email: str) -> bool:
+    """Return True if newly subscribed, False if already subscribed."""
+    email_key = email.strip().lower()
+    db = get_firestore()
+    if db is not None:
+        ref = db.collection("newsletter").document(email_key)
+        if ref.get().exists:
+            return False
+        ref.set({"email": email_key, "subscribed_at": datetime.now(timezone.utc)})
+        return True
+    if email_key in _LOCAL_NEWSLETTER:
+        return False
+    _LOCAL_NEWSLETTER.add(email_key)
+    return True
+
+
+# ---------------------------------------------------------------------------
+# Orders
+# ---------------------------------------------------------------------------
+ORDER_STATUSES = ["Pending", "Processing", "Shipped", "Delivered", "Cancelled"]
+PAYMENT_STATUSES = ["Pending Verification", "Verified", "Rejected", "Cash on Delivery", "Paid"]
+
+_LOCAL_ORDERS: dict[str, dict] = {}
+_local_order_counter = 0
+
+
+class OrderError(Exception):
+    pass
+
+
+def _order_number(seq: int) -> str:
+    local_today = datetime.now(timezone.utc).astimezone(ZoneInfo("Asia/Dhaka"))
+    return f"MF-{local_today:%Y%m%d}-{seq:04d}"
+
+
+def trx_id_used(trx_id: str) -> bool:
+    trx = trx_id.strip().upper()
+    db = get_firestore()
+    if db is not None:
+        hits = db.collection("orders").where(filter=FieldFilter("payment.trx_id", "==", trx)).limit(1).stream()
+        return any(True for _ in hits)
+    return any(o.get("payment", {}).get("trx_id") == trx for o in _LOCAL_ORDERS.values())
+
+
+def place_order(order: dict) -> str:
+    """
+    Atomically check stock, reduce it, and save the order.
+    `order["items"]` is a list of {product_id, quantity, ...}.
+    Returns the new order id. Raises OrderError if stock is insufficient.
+    """
+    needed: dict[str, int] = {}
+    for item in order["items"]:
+        needed[item["product_id"]] = needed.get(item["product_id"], 0) + int(item["quantity"])
+
+    order = {**order, "created_at": datetime.now(timezone.utc)}
+    db = get_firestore()
+
+    if db is None:
+        global _local_order_counter
+        for pid, qty in needed.items():
+            product = get_product(pid)
+            if not product or int(product.get("stock", 0)) < qty:
+                raise OrderError(f"Not enough stock for {product.get('name') if product else pid}.")
+        for p in SAMPLE_PRODUCTS:
+            if p["id"] in needed:
+                p["stock"] = int(p.get("stock", 0)) - needed[p["id"]]
+        _local_order_counter += 1
+        order_id = _order_number(_local_order_counter)
+        _LOCAL_ORDERS[order_id] = {**order, "id": order_id}
+        return order_id
+
+    from firebase_admin import firestore
+
+    counter_ref = db.collection("meta").document("order_counter")
+    product_refs = {pid: db.collection("products").document(pid) for pid in needed}
+
+    @firestore.transactional
+    def _run(transaction):
+        snapshots = {pid: ref.get(transaction=transaction) for pid, ref in product_refs.items()}
+        counter = counter_ref.get(transaction=transaction)
+        for pid, snap in snapshots.items():
+            if not snap.exists:
+                raise OrderError("A product in your cart is no longer available.")
+            data = snap.to_dict()
+            if int(data.get("stock", 0)) < needed[pid]:
+                raise OrderError(f"Only {data.get('stock', 0)} of '{data.get('name')}' left in stock.")
+        seq = (counter.to_dict() or {}).get("value", 0) + 1 if counter.exists else 1
+        new_id = _order_number(seq)
+        for pid, snap in snapshots.items():
+            transaction.update(product_refs[pid], {"stock": int(snap.to_dict().get("stock", 0)) - needed[pid]})
+        transaction.set(counter_ref, {"value": seq})
+        transaction.set(db.collection("orders").document(new_id), order)
+        return new_id
+
+    return _run(db.transaction())
+
+
+def _restock(order: dict):
+    for item in order.get("items", []):
+        product = get_product(item["product_id"])
+        if product:
+            update_product(item["product_id"], {"stock": int(product.get("stock", 0)) + int(item["quantity"])})
+
+
+def get_order(order_id: str) -> dict | None:
+    db = get_firestore()
+    if db is not None:
+        doc = db.collection("orders").document(order_id).get()
+        return {"id": doc.id, **doc.to_dict()} if doc.exists else None
+    order = _LOCAL_ORDERS.get(order_id)
+    return dict(order) if order else None
+
+
+def list_orders(user_email: str | None = None, status: str = "") -> list[dict]:
+    db = get_firestore()
+    if db is not None:
+        query = db.collection("orders")
+        if user_email:
+            query = query.where(filter=FieldFilter("user_email", "==", user_email.strip().lower()))
+        orders = [{"id": d.id, **d.to_dict()} for d in query.stream()]
     else:
-        data = _LOCAL_USERS.get(email_key)
-        if not data:
-            return None
-
-    if data.get("password_hash") != pw_hash:
-        return None
-
-    return {
-        "full_name": data.get("full_name", ""),
-        "email": data.get("email", email_key),
-        "role": data.get("role", "customer"),
-    }
+        orders = [dict(o) for o in _LOCAL_ORDERS.values()
+                  if not user_email or o.get("user_email") == user_email.strip().lower()]
+    if status:
+        orders = [o for o in orders if o.get("order_status") == status]
+    orders.sort(key=lambda o: o.get("created_at") or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
+    return orders
 
 
-def is_firebase_connected() -> bool:
-    return get_firestore() is not None
+def update_order(order_id: str, changes: dict):
+    """Apply status changes; puts stock back when an order becomes Cancelled."""
+    order = get_order(order_id)
+    if not order:
+        return
+    if changes.get("order_status") == "Cancelled" and order.get("order_status") != "Cancelled":
+        _restock(order)
+    db = get_firestore()
+    if db is not None:
+        db.collection("orders").document(order_id).set(changes, merge=True)
+    else:
+        stored = _LOCAL_ORDERS[order_id]
+        for key, value in changes.items():
+            if isinstance(value, dict) and isinstance(stored.get(key), dict):
+                stored[key].update(value)
+            else:
+                stored[key] = value
