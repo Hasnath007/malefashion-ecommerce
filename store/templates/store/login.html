@@ -1,47 +1,21 @@
-{% extends "store/base.html" %}
-{% block title %}Login | MaleFashion{% endblock %}
-
-{% block extra_head %}
-<style>
-  .auth-box {
-    max-width: 440px;
-    margin: 56px auto;
-    padding: 36px;
-    border: 1px solid var(--border);
-    background: #fff;
-  }
-  .auth-box h1 { font-size: 26px; margin-bottom: 6px; }
-  .auth-box p { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
-  .field { margin-bottom: 16px; }
-  .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
-  .field input {
-    width: 100%;
-    padding: 11px 12px;
-    border: 1px solid var(--border);
-    font-family: inherit;
-    font-size: 14px;
-  }
-</style>
-{% endblock %}
-
-{% block content %}
-<div class="auth-box">
-  <h1>Sign In</h1>
-  <p>Access your MaleFashion account to browse and manage orders.</p>
-  <form method="post">
-    {% csrf_token %}
-    <div class="field">
-      <label for="email">Email Address</label>
-      <input type="email" id="email" name="email" required placeholder="you@example.com">
-    </div>
-    <div class="field">
-      <label for="password">Password</label>
-      <input type="password" id="password" name="password" required placeholder="Enter your password">
-    </div>
-    <button type="submit" class="btn" style="width:100%;">Login</button>
-  </form>
-  <p style="margin-top:18px; margin-bottom:0; text-align:center;">
-    Don't have an account? <a href="{% url 'register' %}" style="color:var(--accent); font-weight:700;">Register</a>
-  </p>
+{% extends "store/_auth_layout.html" %}
+{% block title %}Male-Fashion | Sign In{% endblock %}
+{% block auth_heading %}Sign In{% endblock %}
+{% block auth_crumb %}Sign In{% endblock %}
+{% block auth_title %}Customer sign in{% endblock %}
+{% block auth_intro %}Sign in to manage your cart, checkout and track your orders.{% endblock %}
+{% block auth_fields %}
+<div class="checkout__input">
+    <p>Email address<span>*</span></p>
+    <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" value="{{ request.POST.email|default:'' }}">
 </div>
+<div class="checkout__input">
+    <p>Password<span>*</span></p>
+    <input type="password" name="password" required autocomplete="current-password" placeholder="Enter your password">
+</div>
+{% endblock %}
+{% block auth_submit %}Sign in{% endblock %}
+{% block auth_footer %}
+New to MaleFashion? <a href="{% url 'register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a>
+<div style="margin-top:12px; font-size:13px;">Store administrator? <a href="{% url 'admin_login' %}">Admin sign in</a></div>
 {% endblock %}

@@ -1,0 +1,33 @@
+{% extends "store/base.html" %}
+{# Shared layout for Sign in, Register and Admin Sign in forms #}
+{% block content %}
+<section class="breadcrumb-option">
+    <div class="container">
+        <div class="breadcrumb__text">
+            <h4>{% block auth_heading %}{% endblock %}</h4>
+            <div class="breadcrumb__links">
+                <a href="{% url 'home' %}">Home</a>
+                <span>{% block auth_crumb %}{% endblock %}</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="checkout spad">
+    <div class="container">
+        <div class="mf-auth">
+            <div class="mf-panel">
+                <h6 class="mf-form-title">{% block auth_title %}{% endblock %}</h6>
+                <p class="mf-form-note" style="margin-top:-8px;">{% block auth_intro %}{% endblock %}</p>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ next|default:'' }}">
+                    {% block auth_fields %}{% endblock %}
+                    <button type="submit" class="site-btn" style="width:100%;">{% block auth_submit %}{% endblock %}</button>
+                </form>
+                <div class="mf-auth__foot">{% block auth_footer %}{% endblock %}</div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
