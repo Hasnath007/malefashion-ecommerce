@@ -1,0 +1,121 @@
+{% extends "store/base.html" %}
+{% load static %}
+{% block title %}Male-Fashion | Shopping Cart{% endblock %}
+
+{% block extra_head %}
+<style>
+  .mf-cart-size { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #6f6f6f; text-transform: uppercase; }
+  .mf-cart-qty { display: flex; align-items: center; gap: 8px; }
+  .mf-cart-qty input { width: 64px; padding: 8px; border: 1px solid #e5e5e5; text-align: center; font-weight: 700; }
+  .mf-cart-qty button { border: 1px solid #111; background: #fff; color: #111; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 8px 10px; cursor: pointer; }
+  .mf-cart-qty button:hover { background: #111; color: #fff; }
+  .mf-remove-btn { border: none; background: #f3f2ee; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; }
+  .mf-empty { border: 1px solid var(--border); padding: 60px 20px; text-align: center; }
+  .mf-empty h5 { font-weight: 700; margin-bottom: 10px; }
+  .mf-empty p { margin-bottom: 26px; }
+  .cart__total .primary-btn { display: block; text-align: center; }
+  .shopping__cart__table table tbody tr td.product__cart__item .product__cart__item__text h6 a { color: #111; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="breadcrumb-option">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="breadcrumb__text">
+                    <h4>Shopping Cart</h4>
+                    <div class="breadcrumb__links">
+                        <a href="{% url 'home' %}">Home</a>
+                        <a href="{% url 'catalog' %}">Shop</a>
+                        <span>Shopping Cart</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="shopping-cart spad">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                {% if cart_items %}
+                <div class="shopping__cart__table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Total</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in cart_items %}
+                            <tr>
+                                <td class="product__cart__item">
+                                    <div class="product__cart__item__pic">
+                                        <a href="{% url 'product_detail' item.product_id %}"><img src="{{ item.image_url }}" alt="{{ item.name }}" style="width:90px; height:90px; object-fit:cover;"></a>
+                                    </div>
+                                    <div class="product__cart__item__text">
+                                        <h6><a href="{% url 'product_detail' item.product_id %}">{{ item.name }}</a></h6>
+                                        {% if item.size != "One Size" %}<span class="mf-cart-size">Size: {{ item.size }}</span>{% endif %}
+                                        <h5>৳{{ item.price|floatformat:2 }}</h5>
+                                    </div>
+                                </td>
+                                <td class="quantity__item">
+                                    <form method="post" action="{% url 'cart_update' item.key %}" class="mf-cart-qty">
+                                        {% csrf_token %}
+                                        <input type="number" name="quantity" value="{{ item.quantity }}" min="0" max="{{ item.max_qty }}" aria-label="Quantity">
+                                        <button type="submit">Update</button>
+                                    </form>
+                                </td>
+                                <td class="cart__price">৳{{ item.line_total|floatformat:2 }}</td>
+                                <td class="cart__close">
+                                    <form method="post" action="{% url 'cart_remove' item.key %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="mf-remove-btn" title="Remove item" aria-label="Remove {{ item.name }}"><i class="fa fa-close"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="row">
+                    <div class="col-lg-6 col-md-6 col-sm-6">
+                        <div class="continue__btn">
+                            <a href="{% url 'catalog' %}">Continue Shopping</a>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="mf-empty">
+                    <h5>Your shopping cart is empty.</h5>
+                    <p>Browse our MaleFashion collection and add your favourite items.</p>
+                    <a href="{% url 'catalog' %}" class="primary-btn">Go to Shop <span class="arrow_right"></span></a>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="col-lg-4">
+                <div class="cart__total">
+                    <h6>Cart total</h6>
+                    <ul>
+                        <li>Subtotal <span>৳{{ cart_subtotal|floatformat:2 }}</span></li>
+                        <li>Delivery <span style="color:#6f6f6f;">At checkout</span></li>
+                        <li>Total <span>৳{{ cart_subtotal|floatformat:2 }}</span></li>
+                    </ul>
+                    {% if cart_items %}
+                        <a href="{% url 'checkout' %}" class="primary-btn">Proceed to checkout</a>
+                        {% if not user_profile %}
+                        <p style="font-size:12px; color:#6f6f6f; margin:14px 0 0; text-align:center;">You'll be asked to sign in. Your cart will be kept.</p>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
