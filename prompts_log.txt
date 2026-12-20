@@ -474,3 +474,11 @@ Prompt:
 (saved in the project's media folder) and add zoom to the product page images,
 on a new branch, then push."
 --------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #46]
+Topic: Zoomed Product Images Look Blurry
+Prompt:
+"When I zoom into the product images they become blurry instead of staying
+clear. Please fix this."
+--------------------------------------------------------------------------------

@@ -45,7 +45,7 @@ Customers can interactively combine tops (shirts/t-shirts), bottoms (pants/jeans
 | Module | Status | What works |
 |---|---|---|
 | User Accounts | Done | Firebase Authentication sign in/register, forgot/reset password by email, edit profile, saved shipping address, change password, Customer vs Admin/Seller roles |
-| Product Catalog | Done | Browse, search, filter (category, max price, rating), sort, product details page with sizes and stock, hover-zoom and full-screen image viewer (zoom up to 400%, drag to move) |
+| Product Catalog | Done | Browse, search, filter (category, max price, rating), sort, product details page with sizes and stock, hover-zoom and full-screen image viewer (drag to move); zoom never goes past the photo's real resolution, so it stays sharp (upload photos 1000 px+ for deep zoom) |
 | Shopping Cart | Done | Size-aware items, quantity limits by stock, guest cart merged on sign in, per-user cart in Firestore |
 | Checkout & Payment | Done | Shipping address step, delivery charge (Dhaka ৳60 / outside ৳120), bKash / Nagad / Cash on Delivery |
 | Order status (My Orders) | Basic | Customers see their orders, payment status and delivery progress |

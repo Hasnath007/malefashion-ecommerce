@@ -19,8 +19,11 @@ class ImageUploadError(Exception):
     """Shown to the admin when an uploaded photo is rejected."""
 
 
-def save_product_image(upload) -> str:
-    """Validate and store an uploaded photo; return its public URL."""
+SHARP_ZOOM_SIDE = 1000  # photos smaller than this cannot be zoomed much without blur
+
+
+def save_product_image(upload) -> tuple[str, tuple[int, int]]:
+    """Validate and store an uploaded photo; return (public URL, original size)."""
     max_mb = settings.PRODUCT_IMAGE_MAX_MB
     if upload.size > max_mb * 1024 * 1024:
         raise ImageUploadError(f"The image is too large. Please choose one under {max_mb} MB.")
@@ -40,6 +43,7 @@ def save_product_image(upload) -> str:
         raise ImageUploadError("That file is not a valid image. Please upload a JPG, PNG or WEBP photo.")
 
     image = ImageOps.exif_transpose(image)  # phone photos keep their orientation
+    original_size = image.size
     side = settings.PRODUCT_IMAGE_MAX_SIDE
     image.thumbnail((side, side))
 
@@ -55,7 +59,7 @@ def save_product_image(upload) -> str:
     folder.mkdir(parents=True, exist_ok=True)
     name = f"{uuid.uuid4().hex}.{FORMATS[image_format]}"
     image.save(folder / name, image_format, **options)
-    return f"{settings.MEDIA_URL}{FOLDER}/{name}"
+    return f"{settings.MEDIA_URL}{FOLDER}/{name}", original_size
 
 
 def delete_product_image(url: str):

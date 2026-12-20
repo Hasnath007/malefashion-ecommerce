@@ -4,7 +4,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
 from .. import auth_service, firebase_service
-from ..image_upload import ImageUploadError, delete_product_image, save_product_image
+from ..image_upload import SHARP_ZOOM_SIDE, ImageUploadError, delete_product_image, save_product_image
 from .catalog import sort_products
 from ._common import admin_required, base_context, current_user, is_admin, to_float, to_int
 
@@ -50,7 +50,13 @@ def _apply_uploaded_image(request, data):
     """An uploaded photo wins over the Image URL field."""
     upload = request.FILES.get("image_file")
     if upload:
-        data["image_url"] = save_product_image(upload)
+        data["image_url"], (width, height) = save_product_image(upload)
+        if max(width, height) < SHARP_ZOOM_SIDE:
+            messages.warning(
+                request,
+                f"The photo is only {width}×{height} px, so it will look blurry when customers zoom in. "
+                f"For a sharp zoom, upload a photo at least {SHARP_ZOOM_SIDE} px wide.",
+            )
 
 
 def _remove_unused_image(url):
