@@ -497,3 +497,36 @@ Topic: Fix the Problems Found in the Admin Panel Test
 Prompt:
 "Yes, fix all the problems found in the admin panel test on a new branch."
 --------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #49]
+Topic: Do Downloaded Product Photos Need a Specific Size?
+Prompt:
+"The images I download are often not the right size. Do I have to download
+every image in a particular size?"
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #50]
+Topic: Stock Should Be Tracked Per Size (S, M, L...)
+Prompt:
+"When we offer sizes like M and L, each size should be shown as available or
+out of stock based on its own stock, the way real shops do. How is stock for
+each size maintained here, and is my current setup correct?"
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #51]
+Topic: How Modern Clothing Websites Manage Stock
+Prompt:
+"How do modern clothing websites maintain and manage this kind of stock?"
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #52]
+Topic: Build Per-Size Stock (Size-Level Inventory)
+Prompt:
+"OK, build per-size stock: each size has its own stock in the admin panel, the
+product page shows which sizes are available, and cart, orders and
+cancellations use the stock of the chosen size."
+--------------------------------------------------------------------------------

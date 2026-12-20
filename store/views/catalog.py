@@ -107,6 +107,7 @@ def product_detail(request, product_id):
         request,
         product=product,
         sizes=firebase_service.sizes_for(product),
+        size_stock=list(firebase_service.size_stock_of(product).items()),
         related_products=related,
     ))
 

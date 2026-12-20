@@ -36,8 +36,13 @@ def to_int(raw, default=0):
         return default
 
 
-def stock_of(product) -> int:
-    return max(to_int(product.get("stock", 0)), 0) if product else 0
+def stock_of(product, size: str | None = None) -> int:
+    """Total stock, or the stock of one size."""
+    if not product:
+        return 0
+    if size is None:
+        return max(to_int(product.get("stock", 0)), 0)
+    return firebase_service.size_stock_of(product).get(size, 0)
 
 
 def is_safe_url(request, url) -> bool:

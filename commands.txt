@@ -45,6 +45,10 @@ SAMPLE PRODUCTS & ADMIN ACCOUNT
     python seed_firebase.py
 - Same, but also reset stock to the sample values:
     python seed_firebase.py --reset-stock
+- Split each product's total stock across its sizes (one-time, after upgrading
+  to per-size stock; products that already have per-size stock are skipped):
+    python manage.py split_size_stock --dry-run
+    python manage.py split_size_stock
 - Promote a user created in Firebase Console (Authentication > Add user) to admin:
     python manage.py create_admin --email admin@yourstore.com --name "Store Admin"
 - Create a brand-new admin (password is asked securely):

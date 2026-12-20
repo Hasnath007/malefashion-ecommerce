@@ -173,7 +173,13 @@ def create_product(data: dict) -> str:
 def update_product(product_id: str, data: dict):
     db = get_firestore()
     if db is not None:
-        db.collection("products").document(product_id).set(data, merge=True)
+        from google.api_core.exceptions import NotFound
+
+        ref = db.collection("products").document(product_id)
+        try:
+            ref.update(data)  # replaces each given field whole (e.g. the size_stock map)
+        except NotFound:
+            ref.set(data, merge=True)
         return
     for p in SAMPLE_PRODUCTS:
         if p.get("id") == product_id:
@@ -216,6 +222,34 @@ def sizes_for(product: dict) -> list[str]:
     if category == "footwear":
         return list(FOOTWEAR_SIZES)
     return [ONE_SIZE]
+
+
+def _whole(value) -> int:
+    try:
+        return max(int(value or 0), 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def size_stock_of(product: dict | None) -> dict[str, int]:
+    """
+    Stock for each size, in display order. Products saved before per-size
+    stock existed only have a total; it is split evenly across their sizes
+    (the first sizes get any remainder) until the admin sets real numbers.
+    """
+    if not product:
+        return {}
+    sizes = sizes_for(product)
+    saved = product.get("size_stock")
+    if isinstance(saved, dict) and saved:
+        return {size: _whole(saved.get(size)) for size in sizes}
+    base, extra = divmod(_whole(product.get("stock")), len(sizes))
+    return {size: base + (1 if i < extra else 0) for i, size in enumerate(sizes)}
+
+
+def stock_fields(size_stock: dict[str, int]) -> dict:
+    """The two product fields that must always change together."""
+    return {"size_stock": dict(size_stock), "stock": sum(size_stock.values())}
 
 
 # ---------------------------------------------------------------------------
@@ -289,28 +323,46 @@ def trx_id_used(trx_id: str) -> bool:
     return any(o.get("payment", {}).get("trx_id") == trx for o in _LOCAL_ORDERS.values())
 
 
+def _take_stock(product: dict, wanted: dict[str, int]) -> dict:
+    """Return the new stock fields after taking `wanted` {size: qty}, or raise OrderError."""
+    size_stock = size_stock_of(product)
+    for size, qty in wanted.items():
+        have = size_stock.get(size, 0)
+        if have < qty:
+            name = product.get("name", "An item")
+            if have == 0:
+                raise OrderError(f"'{name}' in size {size} is out of stock.")
+            raise OrderError(f"Only {have} of '{name}' in size {size} left in stock.")
+        size_stock[size] = have - qty
+    return stock_fields(size_stock)
+
+
 def place_order(order: dict) -> str:
     """
-    Atomically check stock, reduce it, and save the order.
-    `order["items"]` is a list of {product_id, quantity, ...}.
+    Atomically check stock per size, reduce it, and save the order.
+    `order["items"]` is a list of {product_id, size, quantity, ...}.
     Returns the new order id. Raises OrderError if stock is insufficient.
     """
-    needed: dict[str, int] = {}
+    needed: dict[str, dict[str, int]] = {}
     for item in order["items"]:
-        needed[item["product_id"]] = needed.get(item["product_id"], 0) + int(item["quantity"])
+        sizes = needed.setdefault(item["product_id"], {})
+        size = item.get("size") or ONE_SIZE
+        sizes[size] = sizes.get(size, 0) + int(item["quantity"])
 
     order = {**order, "created_at": datetime.now(timezone.utc)}
     db = get_firestore()
 
     if db is None:
         global _local_order_counter
-        for pid, qty in needed.items():
+        updates = {}
+        for pid, wanted in needed.items():
             product = get_product(pid)
-            if not product or int(product.get("stock", 0)) < qty:
-                raise OrderError(f"Not enough stock for {product.get('name') if product else pid}.")
+            if not product:
+                raise OrderError("A product in your cart is no longer available.")
+            updates[pid] = _take_stock(product, wanted)
         for p in SAMPLE_PRODUCTS:
-            if p["id"] in needed:
-                p["stock"] = int(p.get("stock", 0)) - needed[p["id"]]
+            if p["id"] in updates:
+                p.update(updates[p["id"]])
         _local_order_counter += 1
         order_id = _order_number(_local_order_counter)
         _LOCAL_ORDERS[order_id] = {**order, "id": order_id}
@@ -325,16 +377,15 @@ def place_order(order: dict) -> str:
     def _run(transaction):
         snapshots = {pid: ref.get(transaction=transaction) for pid, ref in product_refs.items()}
         counter = counter_ref.get(transaction=transaction)
+        updates = {}
         for pid, snap in snapshots.items():
             if not snap.exists:
                 raise OrderError("A product in your cart is no longer available.")
-            data = snap.to_dict()
-            if int(data.get("stock", 0)) < needed[pid]:
-                raise OrderError(f"Only {data.get('stock', 0)} of '{data.get('name')}' left in stock.")
+            updates[pid] = _take_stock({"id": pid, **snap.to_dict()}, needed[pid])
         seq = (counter.to_dict() or {}).get("value", 0) + 1 if counter.exists else 1
         new_id = _order_number(seq)
-        for pid, snap in snapshots.items():
-            transaction.update(product_refs[pid], {"stock": int(snap.to_dict().get("stock", 0)) - needed[pid]})
+        for pid, fields in updates.items():
+            transaction.update(product_refs[pid], fields)
         transaction.set(counter_ref, {"value": seq})
         transaction.set(db.collection("orders").document(new_id), order)
         return new_id
@@ -343,10 +394,17 @@ def place_order(order: dict) -> str:
 
 
 def _restock(order: dict):
+    """Put the items of a cancelled order back into stock, size by size."""
     for item in order.get("items", []):
         product = get_product(item["product_id"])
-        if product:
-            update_product(item["product_id"], {"stock": int(product.get("stock", 0)) + int(item["quantity"])})
+        if not product:
+            continue
+        size_stock = size_stock_of(product)
+        size = item.get("size") or ONE_SIZE
+        if size not in size_stock:  # size was removed from the product since: use its first size
+            size = next(iter(size_stock))
+        size_stock[size] += int(item["quantity"])
+        update_product(item["product_id"], stock_fields(size_stock))
 
 
 def get_order(order_id: str) -> dict | None:

@@ -4,6 +4,7 @@ Upload the men's clothing sample catalog to the Firestore 'products' collection.
 Usage:
   python seed_firebase.py                # add/update products, keep current stock
   python seed_firebase.py --reset-stock  # also reset stock to the sample values
+                                         # (split evenly across each product's sizes)
 
 Earlier sample items that are not men's clothing (bags, perfume, cufflinks,
 scarf) are removed from Firestore.
@@ -35,7 +36,11 @@ def main():
         ref = db.collection("products").document(doc_id)
         existing = ref.get()
         if existing.exists and not reset_stock:
-            data["stock"] = existing.to_dict().get("stock", data["stock"])
+            current = existing.to_dict()
+            data["stock"] = current.get("stock", data["stock"])
+            if current.get("size_stock"):
+                data["size_stock"] = current["size_stock"]
+        data.update(firebase_service.stock_fields(firebase_service.size_stock_of(data)))
         ref.set(data)
         print(f"Uploaded {doc_id}: {data['name']} (stock {data['stock']})")
 

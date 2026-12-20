@@ -45,11 +45,11 @@ Customers can interactively combine tops (shirts/t-shirts), bottoms (pants/jeans
 | Module | Status | What works |
 |---|---|---|
 | User Accounts | Done | Firebase Authentication sign in/register, forgot/reset password by email, edit profile, saved shipping address, change password, Customer vs Admin/Seller roles |
-| Product Catalog | Done | Browse, search, filter (category, max price, rating), sort, product details page with sizes and stock, hover-zoom and full-screen image viewer (drag to move); zoom never goes past the photo's real resolution, so it stays sharp (upload photos 1000 px+ for deep zoom) |
-| Shopping Cart | Done | Size-aware items, quantity limits by stock, guest cart merged on sign in, per-user cart in Firestore |
+| Product Catalog | Done | Browse, search, filter (category, max price, rating), sort, product details page with per-size availability (sold-out sizes crossed out, "only N left" per size), hover-zoom and full-screen image viewer (drag to move); zoom never goes past the photo's real resolution, so it stays sharp (upload photos 1000 px+ for deep zoom) |
+| Shopping Cart | Done | Size-aware items, quantity limits by the chosen size's stock, guest cart merged on sign in, per-user cart in Firestore |
 | Checkout & Payment | Done | Shipping address step, delivery charge (Dhaka ৳60 / outside ৳120), bKash / Nagad / Cash on Delivery |
 | Order status (My Orders) | Basic | Customers see their orders, payment status and delivery progress |
-| Admin / Seller Panel | Done | Products & stock management (validated form: price > ৳0, whole-number stock, no duplicate names, category matching), orders move forward only and unpaid bKash/Nagad orders must be verified before shipping, admin role re-checked on every request, product photo upload with preview (JPG/PNG/WEBP, 5 MB, auto-resized to 1600 px), order list with filters, payment verification, order status updates |
+| Admin / Seller Panel | Done | Products & per-size stock management (a stock box for every size, sold-out sizes highlighted; validated form: price > ৳0, whole-number stock, no duplicate names, category matching), orders move forward only and unpaid bKash/Nagad orders must be verified before shipping, admin role re-checked on every request, product photo upload with preview (JPG/PNG/WEBP, 5 MB, auto-resized to 1600 px), order list with filters, payment verification, order status updates |
 | Messaging Service | Next phase | — |
 | Headline Feature | Next phase | — |
 
