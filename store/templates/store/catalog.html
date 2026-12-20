@@ -1,0 +1,137 @@
+{% extends "store/base.html" %}
+{% load static %}
+{% block title %}Male-Fashion | Shop Catalog{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb Section Begin -->
+<section class="breadcrumb-option">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="breadcrumb__text">
+                    <h4>Shop Catalog</h4>
+                    <div class="breadcrumb__links">
+                        <a href="{% url 'home' %}">Home</a>
+                        <span>Shop</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Breadcrumb Section End -->
+
+<!-- Shop Section Begin -->
+<section class="shop spad">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-3">
+                <div class="shop__sidebar">
+                    <div class="shop__sidebar__search">
+                        <form method="get" action="{% url 'catalog' %}">
+                            <input type="text" name="q" value="{{ search }}" placeholder="Search...">
+                            <button type="submit"><span class="icon_search"></span></button>
+                        </form>
+                    </div>
+                    <form method="get" action="{% url 'catalog' %}">
+                        <input type="hidden" name="q" value="{{ search }}">
+                        <div class="card mb-3">
+                            <div class="card-heading">
+                                <strong>Categories</strong>
+                            </div>
+                            <div class="card-body" style="padding: 10px 0;">
+                                <select name="category" class="form-control">
+                                    <option value="">All Categories</option>
+                                    {% for cat in categories %}
+                                        <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="card mb-3">
+                            <div class="card-heading">
+                                <strong>Max Price (৳)</strong>
+                            </div>
+                            <div class="card-body" style="padding: 10px 0;">
+                                <input type="number" name="max_price" value="{{ max_price }}" class="form-control" placeholder="e.g. 3000" min="0">
+                            </div>
+                        </div>
+
+                        <div class="card mb-3">
+                            <div class="card-heading">
+                                <strong>Minimum Rating</strong>
+                            </div>
+                            <div class="card-body" style="padding: 10px 0;">
+                                <select name="min_rating" class="form-control">
+                                    <option value="">Any Rating</option>
+                                    <option value="4.5" {% if min_rating == "4.5" %}selected{% endif %}>4.5 ★ &amp; up</option>
+                                    <option value="4.7" {% if min_rating == "4.7" %}selected{% endif %}>4.7 ★ &amp; up</option>
+                                    <option value="4.9" {% if min_rating == "4.9" %}selected{% endif %}>4.9 ★ &amp; up</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="primary-btn w-100 text-center" style="border:none;">Apply Filters</button>
+                        <a href="{% url 'catalog' %}" class="btn btn-outline-dark w-100 mt-2">Reset</a>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-9">
+                <div class="shop__product__option">
+                    <div class="row">
+                        <div class="col-lg-6 col-md-6 col-sm-6">
+                            <div class="shop__product__option__left">
+                                <p>Showing {{ products|length }} product{{ products|length|pluralize }}</p>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 col-md-6 col-sm-6 text-right">
+                            <small class="text-muted">
+                                Source:
+                                {% if firebase_connected %}
+                                    <strong class="text-success">Firebase Firestore</strong>
+                                {% else %}
+                                    <strong>Local Sample Catalog</strong>
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    {% for item in products %}
+                    <div class="col-lg-4 col-md-6 col-sm-6">
+                        <div class="product__item">
+                            <div class="product__item__pic set-bg" data-setbg="{{ item.image_url }}">
+                                <span class="label">{{ item.category }}</span>
+                            </div>
+                            <div class="product__item__text">
+                                <h6>{{ item.name }}</h6>
+                                <a href="#" class="add-cart">+ Add To Cart (Next)</a>
+                                <div class="rating">
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star-o"></i>
+                                    <span style="font-size:12px; margin-left:4px;">{{ item.rating }}</span>
+                                </div>
+                                <h5>৳{{ item.price }}</h5>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12">
+                        <div class="alert alert-warning text-center">
+                            No products matched your filters. Try adjusting search, category, price, or rating.
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Shop Section End -->
+{% endblock %}

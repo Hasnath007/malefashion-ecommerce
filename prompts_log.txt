@@ -1,0 +1,121 @@
+================================================================================
+E-COMMERCE CLOTHING WEBSITE - PROMPTS LOG
+================================================================================
+This file records all organized English prompts used during the development
+of the full-stack clothing e-commerce platform, grouped by topic.
+
+--------------------------------------------------------------------------------
+[Prompt #01]
+Topic: Project Overview & Requirements Analysis
+Prompt:
+"Review the provided full-stack e-commerce project requirements document
+carefully. We will build a clothing (fashion) e-commerce website. Maintain
+an organized English prompts log file in the project workspace recording the
+topic name and refined prompt for every feature or step we discuss during
+development."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #03]
+Topic: Tech Stack Selection (Python Django + Firebase)
+Prompt:
+"Evaluate whether we can build this full-stack clothing e-commerce platform
+using Python Django as the backend framework together with Firebase (Firestore
+and Firebase Auth/Storage) as the database and backend services. Explain how
+they integrate, the pros and cons, and confirm if it meets all project
+requirements including real-time messaging."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #04]
+Topic: System Requirements & README Documentation
+Prompt:
+"Explain what the project brief requires in README.md and create a comprehensive
+README.md file outlining the full-stack clothing e-commerce platform, including
+project description, tech stack (Python Django and Firebase), functional and
+non-functional requirements, planned architecture, setup instructions, and a
+placeholder section for the unique headline feature."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #05]
+Topic: Understanding & Brainstorming the Unique Headline Feature
+Prompt:
+"Explain what the assignment means by a 'unique, student-defined headlining
+feature' and suggest practical, standout headline feature ideas suitable for
+a clothing e-commerce platform built with Python Django and Firebase."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #06]
+Topic: Headline Feature Confirmation & Phase 1 (User Accounts + Product Catalog)
+Prompt:
+"Set the unique headline feature to 'AI Outfit Builder / Mix & Match Studio'
+and update README.md. Then begin Phase 1 of the Django + Firebase clothing
+e-commerce platform focusing on two core modules:
+1. User Accounts: registration, login, logout, and role-based profiles
+   (Customer and Admin/Seller).
+2. Product Catalog: browse, search, and filter products by category, price,
+   and rating.
+Use the MaleFashion theme aesthetic for the frontend templates."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #07]
+Topic: Run Commands Guide, Verification & Firebase Setup Steps
+Prompt:
+"Create a separate text file listing all terminal commands needed to set up
+and run the Django project. Verify that the application runs without errors
+and check the main pages. Finally, provide clear step-by-step instructions
+for setting up and connecting Firebase (Firestore, Auth, Storage) to the
+Django backend."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #08]
+Topic: Installing Python Dependencies & Django Setup
+Prompt:
+"Install Django and the other required Python dependencies (firebase-admin and
+python-dotenv) from requirements.txt, run initial database migrations, and
+verify that the Django development server starts cleanly."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #09]
+Topic: Integrating the Exact Original MaleFashion Template Files
+Prompt:
+"Integrate the exact HTML, CSS, JavaScript, and image assets from the user's
+downloaded 'malefashion-master' theme into the Django templates and static
+directory so the live website matches the original template design."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #10]
+Topic: Clarifying Current Status (Demo Mode vs Firebase) & Testing Checklist
+Prompt:
+"Clarify which parts of User Accounts and Product Catalog are currently
+working in local demo mode versus connected to Firebase Firestore, confirm
+whether Shopping Cart is implemented yet, and provide a clear step-by-step
+checklist of what to test right now."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #11]
+Topic: Connecting Firebase Firestore for Dynamic Data
+Prompt:
+"Help connect the Django application to live Firebase Cloud Firestore so
+user accounts and clothing products are stored and fetched dynamically.
+Provide a script to seed initial sample clothing products into the Firestore
+'products' collection and guide through configuring the service account key
+and .env file."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #12]
+Topic: GitHub Repository Setup & Initial Push
+Prompt:
+"Initialize a Git repository for the Django + Firebase clothing e-commerce
+project, commit all source files (excluding secrets like .env and
+firebase-service-account.json via .gitignore), create a GitHub repository,
+and push the code."
+--------------------------------------------------------------------------------

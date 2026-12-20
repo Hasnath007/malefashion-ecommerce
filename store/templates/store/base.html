@@ -1,0 +1,227 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="description" content="MaleFashion Clothing E-Commerce">
+    <meta name="keywords" content="MaleFashion, clothing, ecommerce, django, firebase">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>{% block title %}Male-Fashion | Clothing Store{% endblock %}</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <!-- Original MaleFashion CSS Styles -->
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}" type="text/css">
+    <link rel="stylesheet" href="{% static 'css/font-awesome.min.css' %}" type="text/css">
+    <link rel="stylesheet" href="{% static 'css/elegant-icons.css' %}" type="text/css">
+    <link rel="stylesheet" href="{% static 'css/magnific-popup.css' %}" type="text/css">
+    <link rel="stylesheet" href="{% static 'css/nice-select.css' %}" type="text/css">
+    <link rel="stylesheet" href="{% static 'css/owl.carousel.min.css' %}" type="text/css">
+    <link rel="stylesheet" href="{% static 'css/slicknav.min.css' %}" type="text/css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" type="text/css">
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Offcanvas Menu Begin -->
+    <div class="offcanvas-menu-overlay"></div>
+    <div class="offcanvas-menu-wrapper">
+        <div class="offcanvas__option">
+            <div class="offcanvas__links">
+                {% if user_profile %}
+                    <a href="{% url 'profile' %}">{{ user_profile.full_name }}</a>
+                    <a href="{% url 'logout' %}">Logout</a>
+                {% else %}
+                    <a href="{% url 'login' %}">Sign in</a>
+                    <a href="{% url 'register' %}">Register</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="offcanvas__nav__option">
+            <a href="#" class="search-switch"><img src="{% static 'img/icon/search.png' %}" alt="Search"></a>
+            <a href="{% url 'catalog' %}"><img src="{% static 'img/icon/heart.png' %}" alt="Wishlist"></a>
+            <a href="{% url 'catalog' %}"><img src="{% static 'img/icon/cart.png' %}" alt="Cart"> <span>0</span></a>
+            <div class="price">৳0.00</div>
+        </div>
+        <div id="mobile-menu-wrap"></div>
+        <div class="offcanvas__text">
+            <p>Free shipping, 30-day return or refund guarantee.</p>
+        </div>
+    </div>
+    <!-- Offcanvas Menu End -->
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="header__top">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-6 col-md-7">
+                        <div class="header__top__left">
+                            <p>Free shipping, 30-day return or refund guarantee.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-5">
+                        <div class="header__top__right">
+                            <div class="header__top__links">
+                                {% if user_profile %}
+                                    <a href="{% url 'profile' %}">{{ user_profile.full_name }} ({{ user_profile.role|title }})</a>
+                                    <a href="{% url 'logout' %}">Logout</a>
+                                {% else %}
+                                    <a href="{% url 'login' %}">Sign in</a>
+                                    <a href="{% url 'register' %}">Register</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-3 col-md-3">
+                    <div class="header__logo">
+                        <a href="{% url 'home' %}"><img src="{% static 'img/logo.png' %}" alt="MaleFashion"></a>
+                    </div>
+                </div>
+                <div class="col-lg-6 col-md-6">
+                    <nav class="header__menu mobile-menu">
+                        <ul>
+                            <li {% if request.resolver_match.url_name == 'home' %}class="active"{% endif %}>
+                                <a href="{% url 'home' %}">Home</a>
+                            </li>
+                            <li {% if request.resolver_match.url_name == 'catalog' %}class="active"{% endif %}>
+                                <a href="{% url 'catalog' %}">Shop</a>
+                            </li>
+                            {% if user_profile %}
+                            <li {% if request.resolver_match.url_name == 'profile' %}class="active"{% endif %}>
+                                <a href="{% url 'profile' %}">Profile</a>
+                            </li>
+                            {% else %}
+                            <li {% if request.resolver_match.url_name == 'login' %}class="active"{% endif %}>
+                                <a href="{% url 'login' %}">Login</a>
+                            </li>
+                            <li {% if request.resolver_match.url_name == 'register' %}class="active"{% endif %}>
+                                <a href="{% url 'register' %}">Register</a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+                <div class="col-lg-3 col-md-3">
+                    <div class="header__nav__option">
+                        <a href="#" class="search-switch"><img src="{% static 'img/icon/search.png' %}" alt="Search"></a>
+                        <a href="{% url 'catalog' %}"><img src="{% static 'img/icon/heart.png' %}" alt="Wishlist"></a>
+                        <a href="{% url 'catalog' %}"><img src="{% static 'img/icon/cart.png' %}" alt="Cart"> <span>0</span></a>
+                        <div class="price">৳0.00</div>
+                    </div>
+                </div>
+            </div>
+            <div class="canvas__open"><i class="fa fa-bars"></i></div>
+        </div>
+    </header>
+    <!-- Header Section End -->
+
+    {% if messages %}
+    <div class="container" style="margin-top: 16px;">
+        {% for message in messages %}
+            <div class="alert {% if message.tags == 'error' %}alert-danger{% elif message.tags == 'success' %}alert-success{% else %}alert-info{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+    <!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-3 col-md-6 col-sm-6">
+                    <div class="footer__about">
+                        <div class="footer__logo">
+                            <a href="{% url 'home' %}"><img src="{% static 'img/footer-logo.png' %}" alt="MaleFashion"></a>
+                        </div>
+                        <p>The customer is at the heart of our unique business model, including our upcoming AI Outfit Builder.</p>
+                        <a href="#"><img src="{% static 'img/payment.png' %}" alt="Payments"></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 offset-lg-1 col-md-3 col-sm-6">
+                    <div class="footer__widget">
+                        <h6>Shopping</h6>
+                        <ul>
+                            <li><a href="{% url 'catalog' %}">Clothing Store</a></li>
+                            <li><a href="{% url 'catalog' %}?category=Footwear">Trending Shoes</a></li>
+                            <li><a href="{% url 'catalog' %}?category=Accessories">Accessories</a></li>
+                            <li><a href="{% url 'catalog' %}">Full Catalog</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-3 col-sm-6">
+                    <div class="footer__widget">
+                        <h6>Account</h6>
+                        <ul>
+                            <li><a href="{% url 'login' %}">Sign In</a></li>
+                            <li><a href="{% url 'register' %}">Create Account</a></li>
+                            <li><a href="{% url 'profile' %}">My Profile</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-3 offset-lg-1 col-md-6 col-sm-6">
+                    <div class="footer__widget">
+                        <h6>Newsletter</h6>
+                        <div class="footer__newslatter">
+                            <p>Be the first to know about new arrivals, look books, sales &amp; promos!</p>
+                            <form action="#">
+                                <input type="text" placeholder="Your email">
+                                <button type="submit"><span class="icon_mail_alt"></span></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-lg-12 text-center">
+                    <div class="footer__copyright__text">
+                        <p>MaleFashion E-Commerce Platform — Built with Python Django &amp; Firebase</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Search Overlay Begin -->
+    <div class="search-model">
+        <div class="h-100 d-flex align-items-center justify-content-center">
+            <div class="search-close-switch">+</div>
+            <form class="search-model-form" method="get" action="{% url 'catalog' %}">
+                <input type="text" id="search-input" name="q" placeholder="Search clothing products...">
+            </form>
+        </div>
+    </div>
+    <!-- Search Overlay End -->
+
+    <!-- Original MaleFashion JS Plugins -->
+    <script src="{% static 'js/jquery-3.3.1.min.js' %}"></script>
+    <script src="{% static 'js/bootstrap.min.js' %}"></script>
+    <script src="{% static 'js/jquery.nice-select.min.js' %}"></script>
+    <script src="{% static 'js/jquery.nicescroll.min.js' %}"></script>
+    <script src="{% static 'js/jquery.magnific-popup.min.js' %}"></script>
+    <script src="{% static 'js/jquery.countdown.min.js' %}"></script>
+    <script src="{% static 'js/jquery.slicknav.js' %}"></script>
+    <script src="{% static 'js/mixitup.min.js' %}"></script>
+    <script src="{% static 'js/owl.carousel.min.js' %}"></script>
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+
+</html>

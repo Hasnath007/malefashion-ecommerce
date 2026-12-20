@@ -1,0 +1,51 @@
+{% extends "store/base.html" %}
+{% block title %}My Profile | MaleFashion{% endblock %}
+
+{% block extra_head %}
+<style>
+  .profile-card {
+    max-width: 680px;
+    margin: 48px auto;
+    border: 1px solid var(--border);
+    padding: 32px;
+    background: #fff;
+  }
+  .row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .label { color: var(--muted); font-weight: 700; font-size: 14px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-card">
+  <h1 style="margin-bottom:6px;">Account Profile</h1>
+  <p style="color:var(--muted); margin-bottom:24px;">Manage your MaleFashion account details.</p>
+
+  <div class="row">
+    <span class="label">Full Name</span>
+    <span><strong>{{ user_profile.full_name }}</strong></span>
+  </div>
+  <div class="row">
+    <span class="label">Email</span>
+    <span>{{ user_profile.email }}</span>
+  </div>
+  <div class="row">
+    <span class="label">Role</span>
+    <span class="badge">{{ user_profile.role|title }}</span>
+  </div>
+  <div class="row" style="border-bottom:none;">
+    <span class="label">Backend Storage</span>
+    <span>
+      {% if firebase_connected %}
+        Firebase Firestore
+      {% else %}
+        Local Demo Session (configure <code>.env</code> for Firebase)
+      {% endif %}
+    </span>
+  </div>
+
+  <div style="margin-top:24px; display:flex; gap:12px;">
+    <a href="{% url 'catalog' %}" class="btn">Browse Catalog</a>
+    <a href="{% url 'logout' %}" class="btn btn-outline">Logout</a>
+  </div>
+</div>
+{% endblock %}

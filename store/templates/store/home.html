@@ -1,0 +1,81 @@
+{% extends "store/base.html" %}
+{% load static %}
+{% block title %}Male-Fashion | Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section Begin -->
+<section class="hero">
+    <div class="hero__slider owl-carousel">
+        <div class="hero__items set-bg" data-setbg="{% static 'img/hero/hero-1.jpg' %}">
+            <div class="container">
+                <div class="row">
+                    <div class="col-xl-5 col-lg-7 col-md-8">
+                        <div class="hero__text">
+                            <h6>Summer Collection</h6>
+                            <h2>Fall - Winter Collections 2026</h2>
+                            <p>A specialist clothing label creating everyday essentials—powered by Django &amp; Firebase, featuring our upcoming AI Outfit Builder.</p>
+                            <a href="{% url 'catalog' %}" class="primary-btn">Shop now <span class="arrow_right"></span></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="hero__items set-bg" data-setbg="{% static 'img/hero/hero-2.jpg' %}">
+            <div class="container">
+                <div class="row">
+                    <div class="col-xl-5 col-lg-7 col-md-8">
+                        <div class="hero__text">
+                            <h6>Mix &amp; Match Studio</h6>
+                            <h2>Style Your Perfect Outfit</h2>
+                            <p>Browse shirts, jackets, footwear, and accessories curated for a clean monochrome look.</p>
+                            <a href="{% url 'catalog' %}" class="primary-btn">Explore Catalog <span class="arrow_right"></span></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Hero Section End -->
+
+<!-- Featured Product Section Begin -->
+<section class="product spad">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <ul class="filter__controls">
+                    <li class="active">Featured Products</li>
+                </ul>
+            </div>
+        </div>
+        <div class="row product__filter">
+            {% for item in featured_products %}
+            <div class="col-lg-3 col-md-6 col-sm-6 mix">
+                <div class="product__item">
+                    <div class="product__item__pic set-bg" data-setbg="{{ item.image_url }}">
+                        <span class="label">{{ item.category }}</span>
+                    </div>
+                    <div class="product__item__text">
+                        <h6>{{ item.name }}</h6>
+                        <a href="{% url 'catalog' %}" class="add-cart">+ View in Shop</a>
+                        <div class="rating">
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star-o"></i>
+                            <span style="font-size:12px; margin-left:4px;">{{ item.rating }}</span>
+                        </div>
+                        <h5>৳{{ item.price }}</h5>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-3">
+            <a href="{% url 'catalog' %}" class="primary-btn">View Full Catalog <span class="arrow_right"></span></a>
+        </div>
+    </div>
+</section>
+<!-- Featured Product Section End -->
+{% endblock %}
