@@ -571,3 +571,77 @@ Prompt:
 files, sessions and uploaded images that survive restarts) and write a
 step-by-step deployment guide."
 --------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #58]
+Topic: Render Says "You Don't Have Access to This Repository"
+Prompt:
+"(Screenshot of Render's Create Blueprint page) Render says I don't have
+access to this repository through my Git account. What is the issue?"
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #59]
+Topic: Finding Render's Repository Access Settings on GitHub
+Prompt:
+"(Screenshot of my GitHub profile page) I ended up on my GitHub profile. Where
+do I give Render access to the repository?"
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #60]
+Topic: Configuring the Render GitHub App's Repository Access
+Prompt:
+"(Screenshot of GitHub Settings > Applications > Installed GitHub Apps,
+showing Render) I am on this page now. What next?"
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #61]
+Topic: Filling in Render's Blueprint Form
+Prompt:
+"(Screenshot of Render's 'You are deploying from a Blueprint' page asking for
+Blueprint Name, Branch, and values for FIREBASE_WEB_API_KEY,
+FIREBASE_STORAGE_BUCKET, STORE_BKASH_NUMBER and STORE_NAGAD_NUMBER) What do I
+fill in here?"
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #62]
+Topic: Using Dummy bKash / Nagad Numbers on Render
+Prompt:
+"Should the bKash and Nagad numbers just be dummy numbers?"
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #63]
+Topic: Password Reset Fails on Render (FIREBASE_WEB_API_KEY Missing)
+Prompt:
+"(Screenshot: 'Password reset is not set up yet: add FIREBASE_WEB_API_KEY to
+the .env file.') This appears when I try Forgot Password on the site opened
+from Render."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #64]
+Topic: Checking Render's Environment Variables
+Prompt:
+"(Screenshot of the Render Environment page showing DJANGO_DEBUG,
+DJANGO_SECRET_KEY, DJANGO_SECURE_SSL_REDIRECT, FIREBASE_CREDENTIALS_PATH,
+FIREBASE_WEB_API_KEY, PAYMENT_DEMO_MODE, STORE_BKASH_NUMBER and
+STORE_NAGAD_NUMBER) Is this correct?"
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #65]
+Topic: Is the Django Secret Key Causing the Reset Error?
+Prompt:
+"Is the error happening because the Django key is wrong?"
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #66]
+Topic: Password Reset Still Fails on Render After Redeploy
+Prompt:
+"Still the same problem."
+--------------------------------------------------------------------------------

@@ -105,7 +105,7 @@ automatically (watch **Events / Logs** on the service page).
 |---|---|
 | **Bad Request (400)** | You use another domain: add it to `DJANGO_ALLOWED_HOSTS` (comma separated) in Environment |
 | Page without design (plain text) | Static files were not collected: check the build log for `collectstatic` |
-| Sample products / "Firebase not connected" / admin shows no LIVE badge | Secret File missing or named differently: it must be `firebase-service-account.json` |
+| Sample products / "not connected to Firebase" / admin shows no LIVE badge | Secret File missing, named differently, or not saved for this service: it must be `firebase-service-account.json`. The log line `Firebase not connected: ...` says which. Redeploy after adding it |
 | "Sign-in is misconfigured (invalid FIREBASE_WEB_API_KEY)" | Fix `FIREBASE_WEB_API_KEY` in Environment and redeploy |
 | Build fails with "Set a long random DJANGO_SECRET_KEY" | Add `DJANGO_SECRET_KEY` (any long random text) in Environment |
 | Error 502 for a minute | The free service is waking up; wait and reload |
