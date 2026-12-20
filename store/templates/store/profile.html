@@ -1,51 +1,142 @@
 {% extends "store/base.html" %}
-{% block title %}My Profile | MaleFashion{% endblock %}
+{% block title %}Male-Fashion | My Profile{% endblock %}
 
 {% block extra_head %}
 <style>
-  .profile-card {
-    max-width: 680px;
-    margin: 48px auto;
-    border: 1px solid var(--border);
-    padding: 32px;
-    background: #fff;
-  }
-  .row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
-  .label { color: var(--muted); font-weight: 700; font-size: 14px; }
+  .mf-profile__line { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
+  .mf-profile__line:last-of-type { border-bottom: none; }
+  .mf-profile__key { color: var(--muted); font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .5px; }
+  .mf-profile__val { color: #111; font-weight: 600; text-align: right; word-break: break-all; }
+  .mf-role { display: inline-block; background: #111; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 4px 10px; }
+  .mf-panel + .mf-panel { margin-top: 30px; }
+  .mf-panel .checkout__input input, .mf-panel .checkout__input select { margin-bottom: 20px; }
+  .mf-panel .primary-btn { border: none; cursor: pointer; }
+  .mf-quick a { display: block; padding: 12px 0; border-bottom: 1px solid var(--border); color: #111; font-weight: 700; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; }
+  .mf-quick a:last-child { border-bottom: none; }
+  .mf-quick a span { float: right; color: var(--muted); }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="profile-card">
-  <h1 style="margin-bottom:6px;">Account Profile</h1>
-  <p style="color:var(--muted); margin-bottom:24px;">Manage your MaleFashion account details.</p>
+<section class="breadcrumb-option">
+    <div class="container">
+        <div class="breadcrumb__text">
+            <h4>My Profile</h4>
+            <div class="breadcrumb__links">
+                <a href="{% url 'home' %}">Home</a>
+                <span>Profile</span>
+            </div>
+        </div>
+    </div>
+</section>
 
-  <div class="row">
-    <span class="label">Full Name</span>
-    <span><strong>{{ user_profile.full_name }}</strong></span>
-  </div>
-  <div class="row">
-    <span class="label">Email</span>
-    <span>{{ user_profile.email }}</span>
-  </div>
-  <div class="row">
-    <span class="label">Role</span>
-    <span class="badge">{{ user_profile.role|title }}</span>
-  </div>
-  <div class="row" style="border-bottom:none;">
-    <span class="label">Backend Storage</span>
-    <span>
-      {% if firebase_connected %}
-        Firebase Firestore
-      {% else %}
-        Local Demo Session (configure <code>.env</code> for Firebase)
-      {% endif %}
-    </span>
-  </div>
+<section class="spad">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-4 mb-4">
+                <div class="mf-panel">
+                    <h6 class="mf-form-title">Account</h6>
+                    <div class="mf-profile__line">
+                        <span class="mf-profile__key">Name</span>
+                        <span class="mf-profile__val">{{ user_profile.full_name }}</span>
+                    </div>
+                    <div class="mf-profile__line">
+                        <span class="mf-profile__key">Email</span>
+                        <span class="mf-profile__val">{{ user_profile.email }}</span>
+                    </div>
+                    <div class="mf-profile__line">
+                        <span class="mf-profile__key">Role</span>
+                        <span class="mf-role">{{ user_profile.role|title }}</span>
+                    </div>
+                </div>
+                <div class="mf-panel mf-quick">
+                    <h6 class="mf-form-title">Quick links</h6>
+                    <a href="{% url 'orders' %}">My Orders <span>{{ order_count }}</span></a>
+                    <a href="{% url 'cart' %}">Shopping Cart <span>{{ cart_count }}</span></a>
+                    {% if is_admin_user %}<a href="{% url 'admin_dashboard' %}">Admin Panel <span>&rarr;</span></a>{% endif %}
+                    <a href="{% url 'logout' %}">Logout <span>&rarr;</span></a>
+                </div>
+            </div>
 
-  <div style="margin-top:24px; display:flex; gap:12px;">
-    <a href="{% url 'catalog' %}" class="btn">Browse Catalog</a>
-    <a href="{% url 'logout' %}" class="btn btn-outline">Logout</a>
-  </div>
-</div>
+            <div class="col-lg-8">
+                <div class="mf-panel">
+                    <h6 class="mf-form-title">Personal details &amp; shipping address</h6>
+                    <form method="post" action="{% url 'profile_update' %}">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="checkout__input">
+                                    <p>Full name<span>*</span></p>
+                                    <input type="text" name="full_name" value="{{ user_profile.full_name }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="checkout__input">
+                                    <p>Mobile number</p>
+                                    <input type="tel" name="phone" value="{{ phone }}" placeholder="01XXXXXXXXX">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="checkout__input">
+                                    <p>Division</p>
+                                    <select name="division" class="mf-plain-select">
+                                        <option value="">Select division</option>
+                                        {% for d in divisions %}<option value="{{ d }}" {% if address.division == d %}selected{% endif %}>{{ d }}</option>{% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="checkout__input">
+                                    <p>District</p>
+                                    <input type="text" name="district" value="{{ address.district|default:'' }}" placeholder="e.g. Dhaka">
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="checkout__input">
+                                    <p>Area / Thana</p>
+                                    <input type="text" name="area" value="{{ address.area|default:'' }}" placeholder="e.g. Dhanmondi">
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="checkout__input">
+                                    <p>Full address</p>
+                                    <input type="text" name="address" value="{{ address.address|default:'' }}" placeholder="House, road, block">
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="mf-btn">Save changes</button>
+                    </form>
+                </div>
+
+                <div class="mf-panel">
+                    <h6 class="mf-form-title">Change password</h6>
+                    <form method="post" action="{% url 'password_change' %}">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="checkout__input">
+                                    <p>Current password</p>
+                                    <input type="password" name="current_password" required autocomplete="current-password">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="checkout__input">
+                                    <p>New password</p>
+                                    <input type="password" name="new_password" required minlength="6" autocomplete="new-password">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="checkout__input">
+                                    <p>Confirm new</p>
+                                    <input type="password" name="confirm_password" required minlength="6" autocomplete="new-password">
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="mf-btn">Update password</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 {% endblock %}
