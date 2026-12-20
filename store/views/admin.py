@@ -62,7 +62,7 @@ def _product_form_data(request, product_id=None, fallback_image=""):
     """
     post = request.POST
     form = {key: post.get(key, "").strip() for key in
-            ("name", "category", "price", "stock", "rating", "sizes", "image_url", "description")}
+            ("name", "category", "price", "rating", "sizes", "image_url", "description")}
     form["size_list"] = form["sizes"]
     if product_id:
         form["id"] = product_id
@@ -89,13 +89,24 @@ def _product_form_data(request, product_id=None, fallback_image=""):
     elif price > 10_000_000:
         errors.append("Price is too high.")
 
-    stock = None
-    try:
-        stock = int(form["stock"])
-    except ValueError:
-        pass
-    if stock is None or stock < 0:
-        errors.append("Stock must be a whole number, 0 or more.")
+    sizes = [x.strip() for x in form["sizes"].split(",") if x.strip()]
+    if len(set(s.lower() for s in sizes)) != len(sizes):
+        errors.append("Each size should be listed only once.")
+    effective_sizes = sizes or firebase_service.sizes_for({"category": category})
+    posted = dict(zip(post.getlist("size_name"), post.getlist("size_qty")))
+    size_stock, bad_sizes = {}, []
+    for size in effective_sizes:
+        raw = (posted.get(size) or "0").strip()
+        try:
+            qty = int(raw)
+        except ValueError:
+            qty = -1
+        if qty < 0:
+            bad_sizes.append(size)
+        size_stock[size] = max(qty, 0)
+    if bad_sizes:
+        errors.append(f"Stock must be a whole number, 0 or more (check size {', '.join(bad_sizes)}).")
+    form["size_rows"] = [(size, posted.get(size, "0")) for size in effective_sizes]
 
     rating = 4.5
     if form["rating"]:
@@ -111,11 +122,11 @@ def _product_form_data(request, product_id=None, fallback_image=""):
         "name": name,
         "category": category,
         "price": round(price, 2) if price else 0,
-        "stock": stock if stock is not None else 0,
         "rating": rating if rating is not None else 4.5,
         "image_url": image_url,
         "description": form["description"],
-        "sizes": [s.strip() for s in form["sizes"].split(",") if s.strip()],
+        "sizes": sizes,
+        **firebase_service.stock_fields(size_stock),
     }
     if new_category and not errors:
         messages.info(request, f"New category '{category}' created.")
@@ -146,6 +157,7 @@ def _dashboard_stats():
     products = firebase_service.list_products()
     return {
         "low_stock": sum(1 for p in products if to_int(p.get("stock")) <= 5),
+        "sizes_out": sum(1 for p in products for qty in firebase_service.size_stock_of(p).values() if qty == 0),
         "pending_payments": sum(1 for o in orders if o.get("payment", {}).get("status") == "Pending Verification"),
         "open_orders": sum(1 for o in orders if o.get("order_status") in ("Pending", "Processing", "Shipped")),
         "order_total": len(orders),
@@ -157,13 +169,18 @@ def admin_dashboard(request, edit_product=None, form=None):
     products = sort_products(firebase_service.list_products(), "")
     for p in products:
         p["size_list"] = ", ".join(firebase_service.sizes_for(p))
+        p["size_rows"] = list(firebase_service.size_stock_of(p).items())
+    categories = sorted({*KNOWN_CATEGORIES, *(p.get("category") for p in products if p.get("category"))})
+    category_sizes = {c.lower(): firebase_service.sizes_for({"category": c}) for c in categories}
+    category_sizes["__default__"] = [firebase_service.ONE_SIZE]
     return render(request, "store/admin_dashboard.html", base_context(
         request,
         tab="products",
         products=products,
         edit_product=edit_product,
         form=form or edit_product,
-        categories=sorted({*KNOWN_CATEGORIES, *(p.get("category") for p in products if p.get("category"))}),
+        categories=categories,
+        category_sizes=category_sizes,
         **_dashboard_stats(),
     ))
 
@@ -212,6 +229,7 @@ def admin_edit_product(request, product_id):
             messages.error(request, error)
 
     product["size_list"] = ", ".join(product.get("sizes") or [])
+    product["size_rows"] = list(firebase_service.size_stock_of(product).items())
     return admin_dashboard(request, edit_product=product, form=form)
 
 

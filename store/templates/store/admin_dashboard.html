@@ -23,6 +23,15 @@
   .mf-img-name { font-size: 13px; color: #111111; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mf-img-hint { font-size: 12px; color: #6f6f6f; }
   .mf-img-name.is-error { color: #e53637; }
+  .mf-size-stock { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-bottom: 18px; }
+  .mf-size-stock__row { display: flex; align-items: center; background: #ffffff; border: 1px solid #e1e1e1; margin: 0; }
+  .mf-size-stock__row span { flex: 0 0 auto; min-width: 34px; padding: 0 8px; font-size: 12px; font-weight: 800; color: #111111; text-align: center; border-right: 1px solid #e1e1e1; align-self: stretch; display: flex; align-items: center; justify-content: center; background: #f9f8f5; }
+  .mf-admin-form .checkout__input .mf-size-stock__row input { margin: 0; border: none; height: 40px; padding: 0 8px; min-width: 0; width: 100%; }
+  .mf-size-chip { display: inline-block; margin: 0 6px 4px 0; padding: 2px 7px; border: 1px solid #e1e1e1; font-size: 12px; color: #6f6f6f; white-space: nowrap; }
+  .mf-size-chip b { color: #111111; }
+  .mf-size-chip.is-low b { color: #c77700; }
+  .mf-size-chip.is-out { border-color: #f3c5c5; background: #fdf1f1; }
+  .mf-size-chip.is-out b { color: #e53637; }
 </style>
 {% endblock %}
 
@@ -71,26 +80,29 @@
                             </div>
                             <div class="col-6">
                                 <div class="checkout__input">
-                                    <p>Stock<span>*</span></p>
-                                    <input type="number" name="stock" min="0" required value="{% if form %}{{ form.stock }}{% else %}10{% endif %}">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-6">
-                                <div class="checkout__input">
                                     <p>Rating (1–5)</p>
                                     <input type="number" name="rating" step="0.1" min="1" max="5" value="{{ form.rating|default:'4.5' }}">
                                 </div>
                             </div>
-                            <div class="col-6">
-                                <div class="checkout__input">
-                                    <p>Sizes</p>
-                                    <input type="text" name="sizes" value="{{ form.size_list|default:'' }}" placeholder="Auto">
-                                </div>
+                        </div>
+                        <div class="checkout__input">
+                            <p>Sizes</p>
+                            <input type="text" name="sizes" id="mfSizesInput" value="{{ form.size_list|default:'' }}" placeholder="Auto (from category)">
+                        </div>
+                        <p class="mf-form-note">Comma separated (e.g. S, M, L). Leave empty to use the default sizes for the category.</p>
+                        <div class="checkout__input">
+                            <p>Stock per size<span>*</span></p>
+                            <div class="mf-size-stock" id="mfSizeStock">
+                                {% for row in form.size_rows %}
+                                <label class="mf-size-stock__row">
+                                    <span>{{ row.0 }}</span>
+                                    <input type="hidden" name="size_name" value="{{ row.0 }}">
+                                    <input type="number" name="size_qty" min="0" step="1" required value="{{ row.1 }}">
+                                </label>
+                                {% endfor %}
                             </div>
                         </div>
-                        <p class="mf-form-note">Sizes: comma separated (e.g. S, M, L). Leave empty to use the default for the category.</p>
+                        <p class="mf-form-note">Total stock: <strong id="mfStockTotal">0</strong>. Put 0 for a size you do not have; it shows as unavailable in the shop.</p>
                         <div class="checkout__input mf-img-field">
                             <p>Product image</p>
                             <div class="mf-img-pick">
@@ -151,7 +163,9 @@
                                     </div>
                                 </td>
                                 <td class="mf-price">৳{{ p.price|floatformat:"2g" }}</td>
-                                <td class="mf-admin-sizes">{{ p.size_list }}</td>
+                                <td class="mf-admin-sizes">
+                                    {% for row in p.size_rows %}<span class="mf-size-chip{% if row.1 == 0 %} is-out{% elif row.1 <= 2 %} is-low{% endif %}">{{ row.0 }} <b>{{ row.1 }}</b></span>{% endfor %}
+                                </td>
                                 <td>{% if p.stock|add:0 <= 0 %}<span class="mf-badge mf-badge--bad">Out of stock</span>{% elif p.stock|add:0 <= 5 %}<span class="mf-badge mf-badge--warn">{{ p.stock }} left</span>{% else %}<span class="mf-price">{{ p.stock }}</span>{% endif %}</td>
                                 <td>
                                     <div class="mf-row-actions">
@@ -173,6 +187,7 @@
         </div>
     </div>
 </section>
+{{ category_sizes|json_script:"mfCategorySizes" }}
 <script>
 (function () {
     // One click = one product: stop double submits.
@@ -181,6 +196,55 @@
         var btn = productForm.querySelector('button[type="submit"]');
         if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
     });
+})();
+(function () {
+    // Rebuild the per-size stock boxes when the sizes or the category change.
+    var grid = document.getElementById("mfSizeStock");
+    var sizesInput = document.getElementById("mfSizesInput");
+    var categoryInput = document.querySelector('#mfProductForm input[name="category"]');
+    var totalEl = document.getElementById("mfStockTotal");
+    if (!grid) return;
+    var defaults = JSON.parse(document.getElementById("mfCategorySizes").textContent);
+
+    function currentValues() {
+        var values = {};
+        grid.querySelectorAll(".mf-size-stock__row").forEach(function (row) {
+            values[row.querySelector('input[name="size_name"]').value] = row.querySelector('input[name="size_qty"]').value;
+        });
+        return values;
+    }
+    function wantedSizes() {
+        var typed = sizesInput.value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+        if (typed.length) return typed;
+        return defaults[(categoryInput.value || "").trim().toLowerCase()] || defaults.__default__;
+    }
+    function updateTotal() {
+        var total = 0;
+        grid.querySelectorAll('input[name="size_qty"]').forEach(function (i) { total += Math.max(parseInt(i.value, 10) || 0, 0); });
+        totalEl.textContent = total;
+    }
+    function rebuild() {
+        var values = currentValues();
+        var sizes = wantedSizes();
+        if (sizes.join("|") === Object.keys(values).join("|")) { updateTotal(); return; }
+        grid.innerHTML = "";
+        sizes.forEach(function (size) {
+            var row = document.createElement("label");
+            row.className = "mf-size-stock__row";
+            var name = document.createElement("span"); name.textContent = size;
+            var hidden = document.createElement("input"); hidden.type = "hidden"; hidden.name = "size_name"; hidden.value = size;
+            var qty = document.createElement("input"); qty.type = "number"; qty.name = "size_qty"; qty.min = "0"; qty.step = "1"; qty.required = true;
+            qty.value = values[size] !== undefined ? values[size] : "0";
+            row.appendChild(name); row.appendChild(hidden); row.appendChild(qty);
+            grid.appendChild(row);
+        });
+        updateTotal();
+    }
+    sizesInput.addEventListener("input", rebuild);
+    categoryInput.addEventListener("input", rebuild);
+    categoryInput.addEventListener("change", rebuild);
+    grid.addEventListener("input", updateTotal);
+    rebuild();
 })();
 (function () {
     var file = document.getElementById("mf-img-file");

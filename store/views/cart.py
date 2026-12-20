@@ -29,11 +29,6 @@ def save_cart(request, cart: dict):
     firebase_service.save_cart(user_email(request), request.session, cart)
 
 
-def qty_of_product(cart: dict, product_id: str, skip_key: str | None = None) -> int:
-    return sum(to_int(e.get("quantity")) for k, e in cart.items()
-               if e.get("product_id") == product_id and k != skip_key)
-
-
 def merge_guest_cart(request, email: str):
     """Move items a guest added before signing in into the user's saved cart."""
     guest = _normalize(request.session.pop("cart", None) or {})
@@ -75,15 +70,19 @@ def refresh_cart(request, cart: dict, notify=True):
         if any(cart[key].get(k) != v for k, v in fresh.items()):
             cart[key].update(fresh)
             changed = True
-        allowed = stock_of(product) - qty_of_product(cart, pid, skip_key=key)
+        size = cart[key]["size"]
+        allowed = stock_of(product, size)
         if to_int(cart[key].get("quantity")) > allowed:
             changed = True
+            label = fresh["name"] if size == firebase_service.ONE_SIZE else f"{fresh['name']} (size {size})"
             if allowed <= 0:
                 cart.pop(key)
+                note = f"'{label}' is now out of stock and was removed from your cart."
             else:
                 cart[key]["quantity"] = allowed
+                note = f"'{label}' was reduced to the {allowed} left in stock."
             if notify:
-                messages.info(request, f"'{fresh['name']}' was adjusted to the available stock.")
+                messages.info(request, note)
     if changed:
         save_cart(request, cart)
 
@@ -102,7 +101,7 @@ def refresh_cart(request, cart: dict, notify=True):
             "quantity": qty,
             "image_url": entry.get("image_url", ""),
             "line_total": qty * price,
-            "max_qty": stock_of(product) - qty_of_product(cart, entry["product_id"], skip_key=key),
+            "max_qty": stock_of(product, entry["size"]),
         })
     return items, subtotal
 
@@ -129,17 +128,18 @@ def cart_add(request, product_id):
     qty = max(to_int(request.POST.get("quantity"), 1), 1)
     cart = load_cart(request)
     key = cart_key(product_id, size)
-    in_cart = qty_of_product(cart, product_id)
-    stock = stock_of(product)
+    in_cart = to_int(cart.get(key, {}).get("quantity"))
+    stock = stock_of(product, size)
+    label = product.get("name") if size == firebase_service.ONE_SIZE else f"{product.get('name')} (size {size})"
 
     if in_cart + qty > stock:
         left = max(stock - in_cart, 0)
         if stock == 0:
-            messages.error(request, f"Sorry, '{product.get('name')}' is out of stock.")
+            messages.error(request, f"Sorry, '{label}' is out of stock.")
         elif left == 0:
-            messages.error(request, f"You already have all {stock} available '{product.get('name')}' in your cart.")
+            messages.error(request, f"You already have all {stock} available '{label}' in your cart.")
         else:
-            messages.error(request, f"Only {left} more '{product.get('name')}' can be added (stock limit).")
+            messages.error(request, f"Only {left} more '{label}' can be added (stock limit).")
         return safe_back(request)
 
     if key in cart:
@@ -173,7 +173,7 @@ def cart_update(request, item_key):
         messages.info(request, f"Removed '{name}' from your cart.")
     else:
         pid = cart[item_key]["product_id"]
-        allowed = stock_of(firebase_service.get_product(pid)) - qty_of_product(cart, pid, skip_key=item_key)
+        allowed = stock_of(firebase_service.get_product(pid), cart[item_key]["size"])
         if qty > allowed:
             qty = max(allowed, 0)
             messages.error(request, f"Only {qty} available. Quantity adjusted.")

@@ -60,7 +60,7 @@
     <div class="mf-stat {% if pending_payments %}is-alert{% endif %}"><b>{{ pending_payments }}</b><span>Payments to verify</span></div>
     <div class="mf-stat"><b>{{ open_orders }}</b><span>Open orders</span></div>
     <div class="mf-stat"><b>{{ order_total }}</b><span>Total orders</span></div>
-    <div class="mf-stat {% if low_stock %}is-alert{% endif %}"><b>{{ low_stock }}</b><span>Low stock (≤5)</span></div>
+    <div class="mf-stat {% if low_stock or sizes_out %}is-alert{% endif %}"><b>{{ low_stock }}</b><span>Low stock (≤5){% if sizes_out %} · {{ sizes_out }} size{{ sizes_out|pluralize }} sold out{% endif %}</span></div>
 </div>
 <nav class="mf-admin-tabs">
     <a href="{% url 'admin_dashboard' %}" class="{% if tab == 'products' %}active{% endif %}">Products &amp; Stock</a>

@@ -31,7 +31,10 @@
   .product__details__text { text-align: left; }
   .product__details__text h3 { margin-bottom: 18px; }
   .product__details__option { text-align: left; }
-  .product__details__option__size label.is-disabled { opacity: .4; }
+  .product__details__option__size label.is-disabled { opacity: .45; text-decoration: line-through; cursor: not-allowed; background: #f3f2ee; }
+  .product__details__option__size label.is-low::after { content: ""; position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .product__details__option__size label { position: relative; }
+  .mf-size-note { font-size: 13px; color: #6f6f6f; margin: 4px 0 22px; }
   .mf-stock { font-size: 14px; font-weight: 700; margin-bottom: 22px; }
   .mf-stock.in { color: #111111; } .mf-stock.low, .mf-stock.out { color: var(--accent); }
   .mf-detail-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 26px 0; }
@@ -80,7 +83,7 @@
                     <p>{{ product.description }}</p>
 
                     {% with stock=product.stock|add:0 %}
-                    <p class="mf-stock {% if stock <= 0 %}out{% elif stock <= 5 %}low{% else %}in{% endif %}">
+                    <p class="mf-stock {% if stock <= 0 %}out{% elif stock <= 5 %}low{% else %}in{% endif %}" id="mfStockLine">
                         {% if stock <= 0 %}Out of stock{% elif stock <= 5 %}Only {{ stock }} left in stock{% else %}In stock ({{ stock }} available){% endif %}
                     </p>
 
@@ -91,12 +94,15 @@
                             {% if sizes|length > 1 or sizes.0 != "One Size" %}
                             <div class="product__details__option__size">
                                 <span>Size:</span>
-                                {% for size in sizes %}
-                                <label for="size-{{ forloop.counter }}">{{ size }}
-                                    <input type="radio" id="size-{{ forloop.counter }}" name="size" value="{{ size }}" required>
+                                {% for row in size_stock %}
+                                <label for="size-{{ forloop.counter }}" data-stock="{{ row.1 }}"
+                                       class="{% if row.1 == 0 %}is-disabled{% elif row.1 <= 3 %}is-low{% endif %}"
+                                       title="{% if row.1 == 0 %}Out of stock{% elif row.1 <= 3 %}Only {{ row.1 }} left{% else %}In stock{% endif %}">{{ row.0 }}
+                                    <input type="radio" id="size-{{ forloop.counter }}" name="size" value="{{ row.0 }}" required {% if row.1 == 0 %}disabled{% endif %}>
                                 </label>
                                 {% endfor %}
                             </div>
+                            <p class="mf-size-note" id="mfSizeNote">Crossed-out sizes are out of stock. A red dot means only a few are left.</p>
                             {% else %}
                             <input type="hidden" name="size" value="One Size">
                             <p style="font-size:14px; color:#6f6f6f;">Size: <strong style="color:#111;">One Size</strong></p>
@@ -162,12 +168,21 @@
         var next = Math.min(Math.max((parseInt(input.value, 10) || 1) + step, 1), max);
         input.value = next;
     }
-    // Make the theme's size labels show which size is selected.
+    // Size buttons: show the chosen size, its own stock, and limit the quantity to it.
     document.querySelectorAll('.product__details__option__size label').forEach(function (label) {
-        label.addEventListener('click', function () {
+        label.addEventListener('click', function (e) {
+            if (label.classList.contains('is-disabled')) { e.preventDefault(); return; }
             document.querySelectorAll('.product__details__option__size label').forEach(function (l) { l.classList.remove('active'); });
             label.classList.add('active');
             document.getElementById('mfSizeHint').style.display = 'none';
+            var left = parseInt(label.getAttribute('data-stock'), 10) || 0;
+            var size = label.querySelector('input').value;
+            var line = document.getElementById('mfStockLine');
+            line.className = 'mf-stock ' + (left <= 3 ? 'low' : 'in');
+            line.textContent = left <= 3 ? 'Size ' + size + ': only ' + left + ' left' : 'Size ' + size + ': in stock (' + left + ' available)';
+            var qty = document.getElementById('mfQtyInput');
+            qty.max = left;
+            if ((parseInt(qty.value, 10) || 1) > left) qty.value = left;
         });
     });
     // ---- Image zoom: hover magnifier + full-screen viewer ----
