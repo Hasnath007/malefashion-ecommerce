@@ -4,6 +4,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
 from .. import auth_service, firebase_service
+from ..image_upload import ImageUploadError, delete_product_image, save_product_image
 from .catalog import sort_products
 from ._common import admin_required, base_context, current_user, is_admin, to_float, to_int
 
@@ -45,6 +46,19 @@ def _product_form_data(request, fallback_image=""):
     }
 
 
+def _apply_uploaded_image(request, data):
+    """An uploaded photo wins over the Image URL field."""
+    upload = request.FILES.get("image_file")
+    if upload:
+        data["image_url"] = save_product_image(upload)
+
+
+def _remove_unused_image(url):
+    """Delete an uploaded photo once no product points to it any more."""
+    if url and not any(p.get("image_url") == url for p in firebase_service.list_products()):
+        delete_product_image(url)
+
+
 def _dashboard_stats():
     orders = firebase_service.list_orders()
     products = firebase_service.list_products()
@@ -76,9 +90,14 @@ def admin_add_product(request):
     data = _product_form_data(request)
     if not data["name"] or not data["category"]:
         messages.error(request, "Product name and category are required.")
-    else:
-        firebase_service.create_product(data)
-        messages.success(request, f"Added product '{data['name']}'.")
+        return redirect("admin_dashboard")
+    try:
+        _apply_uploaded_image(request, data)
+    except ImageUploadError as exc:
+        messages.error(request, str(exc))
+        return redirect("admin_dashboard")
+    firebase_service.create_product(data)
+    messages.success(request, f"Added product '{data['name']}'.")
     return redirect("admin_dashboard")
 
 
@@ -90,13 +109,21 @@ def admin_edit_product(request, product_id):
         return redirect("admin_dashboard")
 
     if request.method == "POST":
-        data = _product_form_data(request, fallback_image=product.get("image_url", ""))
+        old_image = product.get("image_url", "")
+        data = _product_form_data(request, fallback_image=old_image)
         if not data["name"] or not data["category"]:
             messages.error(request, "Product name and category are required.")
         else:
-            firebase_service.update_product(product_id, data)
-            messages.success(request, f"Updated product '{data['name']}'.")
-            return redirect("admin_dashboard")
+            try:
+                _apply_uploaded_image(request, data)
+            except ImageUploadError as exc:
+                messages.error(request, str(exc))
+            else:
+                firebase_service.update_product(product_id, data)
+                if data["image_url"] != old_image:
+                    _remove_unused_image(old_image)
+                messages.success(request, f"Updated product '{data['name']}'.")
+                return redirect("admin_dashboard")
 
     product["size_list"] = ", ".join(product.get("sizes") or [])
     return admin_dashboard(request, edit_product=product)
@@ -105,7 +132,9 @@ def admin_edit_product(request, product_id):
 @admin_required
 @require_POST
 def admin_delete_product(request, product_id):
+    product = firebase_service.get_product(product_id) or {}
     firebase_service.delete_product(product_id)
+    _remove_unused_image(product.get("image_url", ""))
     messages.info(request, "Product deleted.")
     return redirect("admin_dashboard")
 
