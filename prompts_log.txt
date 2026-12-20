@@ -319,3 +319,11 @@ theme and looks out of place. Restyle the admin pages (dashboard, products &
 stock, orders, order details) so their fonts, colours, tones and layout follow
 the theme consistently."
 --------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #27]
+Topic: Removing the Red Underline from Sign-in Page Links
+Prompt:
+"On the sign-in form, remove the red underline under the 'Create an account'
+and 'Admin sign in' links. Do not use this red underline style on these links."
+--------------------------------------------------------------------------------
