@@ -27,4 +27,28 @@ FIREBASE SETUP (Optional until you create your Firebase project)
 - Copy .env.example to .env
 - Place your downloaded Firebase service account JSON file in c:\ECommerce-site\
 - Set FIREBASE_CREDENTIALS_PATH in .env to that JSON filename
+- In Firebase Console enable Authentication > Sign-in method > Email/Password
+- Copy the Web API Key (Project settings > General) into .env:
+    FIREBASE_WEB_API_KEY=your-web-api-key
 - Restart the server: python manage.py runserver
+
+--------------------------------------------------------------------------------
+SAMPLE PRODUCTS & ADMIN ACCOUNT
+--------------------------------------------------------------------------------
+- Upload / refresh the 12 men's clothing sample products in Firestore
+  (keeps current stock; removes the old non-clothing sample items):
+    python seed_firebase.py
+- Same, but also reset stock to the sample values:
+    python seed_firebase.py --reset-stock
+- Promote a user created in Firebase Console (Authentication > Add user) to admin:
+    python manage.py create_admin --email admin@yourstore.com --name "Store Admin"
+- Create a brand-new admin (password is asked securely):
+    python manage.py create_admin --email admin@yourstore.com --name "Store Admin" --set-password
+- Admin sign in page: http://127.0.0.1:8000/admin-login/
+
+--------------------------------------------------------------------------------
+PAYMENT SETTINGS (.env)
+--------------------------------------------------------------------------------
+- STORE_BKASH_NUMBER=01XXXXXXXXX   (store's bKash receiving number)
+- STORE_NAGAD_NUMBER=01XXXXXXXXX   (store's Nagad receiving number)
+- PAYMENT_DEMO_MODE=True           (set False when real numbers are used)
