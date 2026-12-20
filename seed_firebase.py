@@ -1,19 +1,24 @@
 """
-One-time helper script to upload the initial clothing products into
-your live Firebase Cloud Firestore 'products' collection.
+Upload the men's clothing sample catalog to the Firestore 'products' collection.
 
 Usage:
-  1. Place firebase-service-account.json in c:\\ECommerce-site\\
-  2. Create .env with FIREBASE_CREDENTIALS_PATH=firebase-service-account.json
-  3. Run: python seed_firebase.py
+  python seed_firebase.py                # add/update products, keep current stock
+  python seed_firebase.py --reset-stock  # also reset stock to the sample values
+
+Earlier sample items that are not men's clothing (bags, perfume, cufflinks,
+scarf) are removed from Firestore.
 """
 import os
+import sys
+
 import django
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "ecommerce_site.settings")
 django.setup()
 
-from store import firebase_service
+from store import firebase_service  # noqa: E402
+
+REMOVED_PRODUCT_IDS = ["p6", "p7", "p10", "p11", "p13", "p14"]
 
 
 def main():
@@ -23,13 +28,24 @@ def main():
         print("Check that .env exists and FIREBASE_CREDENTIALS_PATH points to your JSON key.")
         return
 
+    reset_stock = "--reset-stock" in sys.argv
     for product in firebase_service.SAMPLE_PRODUCTS:
         doc_id = product["id"]
         data = {k: v for k, v in product.items() if k != "id"}
-        db.collection("products").document(doc_id).set(data)
-        print(f"Uploaded product: {doc_id} - {data['name']}")
+        ref = db.collection("products").document(doc_id)
+        existing = ref.get()
+        if existing.exists and not reset_stock:
+            data["stock"] = existing.to_dict().get("stock", data["stock"])
+        ref.set(data)
+        print(f"Uploaded {doc_id}: {data['name']} (stock {data['stock']})")
 
-    print("\nDone! Your Firestore 'products' collection is now populated.")
+    for doc_id in REMOVED_PRODUCT_IDS:
+        ref = db.collection("products").document(doc_id)
+        if ref.get().exists:
+            ref.delete()
+            print(f"Removed non-clothing item {doc_id}")
+
+    print("\nDone! Firestore 'products' now holds the men's clothing catalog.")
 
 
 if __name__ == "__main__":
