@@ -1,0 +1,119 @@
+{% extends "store/base.html" %}
+{% block title %}Male-Fashion | Checkout{% endblock %}
+
+{% block content %}
+<section class="breadcrumb-option">
+    <div class="container">
+        <div class="breadcrumb__text">
+            <h4>Checkout</h4>
+            <div class="breadcrumb__links">
+                <a href="{% url 'home' %}">Home</a>
+                <a href="{% url 'cart' %}">Cart</a>
+                <span>Shipping</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="checkout spad">
+    <div class="container">
+        <ul class="mf-steps">
+            <li class="done">1. Cart</li>
+            <li class="current">2. Shipping</li>
+            <li>3. Payment</li>
+            <li>4. Done</li>
+        </ul>
+        <div class="checkout__form">
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-lg-8 col-md-6">
+                        <h6 class="checkout__title">Shipping address</h6>
+                        <div class="row">
+                            <div class="col-lg-6">
+                                <div class="checkout__input">
+                                    <p>Receiver's full name<span>*</span></p>
+                                    <input type="text" name="full_name" value="{{ form.full_name|default:'' }}" required>
+                                </div>
+                                {% if errors.full_name %}<p class="mf-error">{{ errors.full_name }}</p>{% endif %}
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="checkout__input">
+                                    <p>Mobile number<span>*</span></p>
+                                    <input type="tel" name="phone" value="{{ form.phone|default:'' }}" placeholder="01XXXXXXXXX" required>
+                                </div>
+                                {% if errors.phone %}<p class="mf-error">{{ errors.phone }}</p>{% endif %}
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="checkout__input">
+                                    <p>Division<span>*</span></p>
+                                    <select name="division" required>
+                                        <option value="">Select division</option>
+                                        {% for d in divisions %}<option value="{{ d }}" {% if form.division == d %}selected{% endif %}>{{ d }}</option>{% endfor %}
+                                    </select>
+                                </div>
+                                {% if errors.division %}<p class="mf-error">{{ errors.division }}</p>{% endif %}
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="checkout__input">
+                                    <p>District<span>*</span></p>
+                                    <input type="text" name="district" id="mfDistrict" value="{{ form.district|default:'' }}" placeholder="e.g. Dhaka, Chattogram, Sylhet" required>
+                                </div>
+                                {% if errors.district %}<p class="mf-error">{{ errors.district }}</p>{% endif %}
+                            </div>
+                        </div>
+                        <div class="checkout__input">
+                            <p>Area / Thana<span>*</span></p>
+                            <input type="text" name="area" value="{{ form.area|default:'' }}" placeholder="e.g. Dhanmondi, Mirpur" required>
+                        </div>
+                        {% if errors.area %}<p class="mf-error">{{ errors.area }}</p>{% endif %}
+                        <div class="checkout__input">
+                            <p>Full address<span>*</span></p>
+                            <input type="text" name="address" value="{{ form.address|default:'' }}" placeholder="House no, road no, block, landmark" required>
+                        </div>
+                        {% if errors.address %}<p class="mf-error">{{ errors.address }}</p>{% endif %}
+                        <div class="checkout__input">
+                            <p>Order note (optional)</p>
+                            <input type="text" name="note" value="{{ form.note|default:'' }}" placeholder="e.g. Call before delivery">
+                        </div>
+                        <div class="checkout__input__checkbox">
+                            <label for="save_address">
+                                Save this address to my profile
+                                <input type="checkbox" id="save_address" name="save_address" value="1" checked>
+                                <span class="checkmark"></span>
+                            </label>
+                        </div>
+                        <p style="font-size:14px; color:#6f6f6f;">Delivery charge: <strong>৳{{ inside_fee }}</strong> inside Dhaka district, <strong>৳{{ outside_fee }}</strong> elsewhere in Bangladesh.</p>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                        {% include "store/_checkout_summary.html" %}
+                        <button type="submit" class="site-btn" style="width:100%; margin-top:-10px;">Continue to payment</button>
+                        <a href="{% url 'cart' %}" style="display:block; text-align:center; margin-top:14px; color:#6f6f6f; font-size:14px;">&larr; Back to cart</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Live delivery fee preview (the server recalculates it on submit).
+    (function () {
+        var district = document.getElementById('mfDistrict');
+        var feeEl = document.getElementById('mfDeliveryFee');
+        var totalEl = document.getElementById('mfGrandTotal');
+        var subtotal = {{ cart_subtotal|stringformat:"f" }};
+        function update() {
+            var name = (district.value || '').trim().toLowerCase();
+            if (!name) { feeEl.textContent = '—'; totalEl.textContent = '৳' + subtotal.toFixed(2); return; }
+            var fee = name === 'dhaka' ? {{ inside_fee }} : {{ outside_fee }};
+            feeEl.textContent = '৳' + fee.toFixed(2);
+            totalEl.textContent = '৳' + (subtotal + fee).toFixed(2);
+        }
+        district.addEventListener('input', update);
+        update();
+    })();
+</script>
+{% endblock %}

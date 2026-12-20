@@ -1,0 +1,44 @@
+{% load store_extras %}
+<div class="row">
+    <div class="col-lg-8 mb-4">
+        <div class="mf-panel">
+            <h6 class="mf-form-title">Items</h6>
+            {% for item in order.items %}
+            <div class="mf-line-item">
+                <img src="{{ item.image_url }}" alt="{{ item.name }}">
+                <div class="mf-line-item__text">
+                    <strong>{{ item.name }}</strong>
+                    <span>{% if item.size != "One Size" %}Size {{ item.size }} · {% endif %}৳{{ item.price|floatformat:2 }} × {{ item.quantity }}</span>
+                </div>
+                <div class="mf-line-item__total">৳{{ item.line_total|floatformat:2 }}</div>
+            </div>
+            {% endfor %}
+            <ul class="mf-totals">
+                <li>Subtotal <span>৳{{ order.subtotal|floatformat:2 }}</span></li>
+                <li>Delivery <span>৳{{ order.delivery_fee|floatformat:2 }}</span></li>
+                <li class="grand">Total <span>৳{{ order.total|floatformat:2 }}</span></li>
+            </ul>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="mf-panel mb-4">
+            <h6 class="mf-form-title">Payment</h6>
+            <p class="mf-kv"><span>Method</span> {{ order.payment.method_label }}</p>
+            {% if order.payment.trx_id %}
+            <p class="mf-kv"><span>Sent from</span> {{ order.payment.sender_number }}</p>
+            <p class="mf-kv"><span>Transaction ID</span> <code style="color:#111; font-weight:700;">{{ order.payment.trx_id }}</code></p>
+            {% endif %}
+            <p class="mf-kv"><span>Status</span> <span class="mf-badge mf-badge--{{ order.payment.status|status_class }}">{{ order.payment.status }}</span></p>
+        </div>
+        <div class="mf-panel">
+            <h6 class="mf-form-title">Shipping to</h6>
+            <p style="font-size:14px; line-height:1.7; margin:0; color:#3d3d3d;">
+                <strong style="color:#111;">{{ order.shipping.full_name }}</strong><br>
+                {{ order.shipping.phone }}<br>
+                {{ order.shipping.address }}, {{ order.shipping.area }}<br>
+                {{ order.shipping.district }}, {{ order.shipping.division }}
+                {% if order.shipping.note %}<br><em>Note: {{ order.shipping.note }}</em>{% endif %}
+            </p>
+        </div>
+    </div>
+</div>

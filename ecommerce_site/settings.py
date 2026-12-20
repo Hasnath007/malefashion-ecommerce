@@ -42,6 +42,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "store.context_processors.cart_summary",
             ],
         },
     },
@@ -70,3 +71,17 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 FIREBASE_CREDENTIALS_PATH = os.getenv("FIREBASE_CREDENTIALS_PATH", "")
 FIREBASE_STORAGE_BUCKET = os.getenv("FIREBASE_STORAGE_BUCKET", "")
+
+# ---------------------------------------------------------------------------
+# Checkout & payment (store's receiving numbers for manual bKash / Nagad)
+# Demo numbers are used until real ones are set in .env.
+# ---------------------------------------------------------------------------
+STORE_BKASH_NUMBER = os.getenv("STORE_BKASH_NUMBER", "01700-000000")
+STORE_NAGAD_NUMBER = os.getenv("STORE_NAGAD_NUMBER", "01800-000000")
+PAYMENT_DEMO_MODE = os.getenv("PAYMENT_DEMO_MODE", "True").lower() == "true"
+DELIVERY_FEE_INSIDE_DHAKA = 60
+DELIVERY_FEE_OUTSIDE_DHAKA = 120
+
+# Firebase Authentication: the Web API Key is needed to check passwords at sign-in.
+# Firebase Console > Project settings > General > "Web API Key".
+FIREBASE_WEB_API_KEY = os.getenv("FIREBASE_WEB_API_KEY", "")
