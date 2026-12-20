@@ -1,5 +1,5 @@
 {% extends "store/base.html" %}
-{# Shared layout for Sign in, Register and Admin Sign in forms #}
+{# Shared layout for Sign in, Register, Admin Sign in and password reset forms #}
 {% block content %}
 <section class="breadcrumb-option">
     <div class="container">
@@ -19,12 +19,14 @@
             <div class="mf-panel">
                 <h6 class="mf-form-title">{% block auth_title %}{% endblock %}</h6>
                 <p class="mf-form-note" style="margin-top:-8px;">{% block auth_intro %}{% endblock %}</p>
+                {% block auth_form %}
                 <form method="post" novalidate>
                     {% csrf_token %}
                     <input type="hidden" name="next" value="{{ next|default:'' }}">
                     {% block auth_fields %}{% endblock %}
                     <button type="submit" class="site-btn" style="width:100%;">{% block auth_submit %}{% endblock %}</button>
                 </form>
+                {% endblock %}
                 <div class="mf-auth__foot">{% block auth_footer %}{% endblock %}</div>
             </div>
         </div>

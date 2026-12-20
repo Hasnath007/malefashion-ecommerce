@@ -8,12 +8,15 @@ User authentication with Firebase Authentication.
   a customer profile is created for them on their first sign-in.
 - Accounts from the old system (password hash stored in Firestore) are moved to
   Firebase Authentication automatically the first time they sign in.
+- Forgotten passwords: Firebase emails the customer a one-time reset link; the
+  new password is then set on our own "Reset password" page (or Firebase's page).
 
 Checking a password needs the project's Web API Key (FIREBASE_WEB_API_KEY in .env),
 because the Admin SDK can create users but cannot verify passwords.
 """
 import hashlib
 import json
+import secrets
 import urllib.error
 import urllib.request
 
@@ -22,7 +25,7 @@ from django.contrib.auth.hashers import check_password, make_password
 
 from . import firebase_service
 
-SIGN_IN_URL = "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={key}"
+API_URL = "https://identitytoolkit.googleapis.com/v1/accounts:{method}?key={key}"
 MIN_PASSWORD_LENGTH = 6
 
 
@@ -64,36 +67,46 @@ def _auth_user(email: str):
 # ---------------------------------------------------------------------------
 # Password checks
 # ---------------------------------------------------------------------------
-def _firebase_password_ok(email: str, password: str) -> bool:
-    """Ask Firebase Authentication whether the email/password pair is correct."""
-    if not is_configured():
-        return False
-    body = json.dumps({"email": email, "password": password, "returnSecureToken": False}).encode()
+def _call_firebase(method: str, payload: dict) -> tuple[dict, str]:
+    """
+    Call the Firebase Authentication REST API.
+    Returns (response, "") on success or ({}, ERROR_CODE) when Firebase refuses.
+    """
     request = urllib.request.Request(
-        SIGN_IN_URL.format(key=settings.FIREBASE_WEB_API_KEY),
-        data=body,
+        API_URL.format(method=method, key=settings.FIREBASE_WEB_API_KEY),
+        data=json.dumps(payload).encode(),
         headers={"Content-Type": "application/json"},
         method="POST",
     )
     try:
-        with urllib.request.urlopen(request, timeout=10):
-            return True
+        with urllib.request.urlopen(request, timeout=10) as response:
+            return json.loads(response.read().decode() or "{}"), ""
     except urllib.error.HTTPError as exc:
         try:
             code = json.loads(exc.read().decode()).get("error", {}).get("message", "")
         except (ValueError, AttributeError):
             code = ""
+        if code.startswith(("API_KEY_INVALID", "INVALID_API_KEY")) or "API key not valid" in code:
+            raise AuthError("Sign-in is misconfigured (invalid FIREBASE_WEB_API_KEY).")
+        return {}, code or "UNKNOWN_ERROR"
+    except urllib.error.URLError:
+        raise AuthError("Could not reach Firebase. Check your internet connection and try again.")
+
+
+def _firebase_password_ok(email: str, password: str) -> bool:
+    """Ask Firebase Authentication whether the email/password pair is correct."""
+    if not is_configured():
+        return False
+    _, code = _call_firebase("signInWithPassword", {"email": email, "password": password, "returnSecureToken": False})
+    if code:
         if code.startswith("USER_DISABLED"):
             raise AuthError("This account has been disabled. Please contact the store.")
         if code.startswith("TOO_MANY_ATTEMPTS_TRY_LATER"):
             raise AuthError("Too many failed attempts. Please wait a few minutes and try again.")
         if code.startswith(("PASSWORD_LOGIN_DISABLED", "OPERATION_NOT_ALLOWED")):
             raise AuthError("Email/Password sign-in is turned off in Firebase Console (Authentication > Sign-in method).")
-        if code.startswith(("API_KEY_INVALID", "INVALID_API_KEY")) or "API key not valid" in code:
-            raise AuthError("Sign-in is misconfigured (invalid FIREBASE_WEB_API_KEY).")
         return False  # wrong email/password
-    except urllib.error.URLError:
-        raise AuthError("Could not reach Firebase. Check your internet connection and try again.")
+    return True
 
 
 def _legacy_password_ok(password: str, stored_hash: str) -> bool:
@@ -241,3 +254,69 @@ def save_admin(full_name: str, email: str, role: str = "admin", password: str | 
         profile["full_name"] = full_name
     firebase_service.update_user(email, profile)
     return outcome
+
+
+# ---------------------------------------------------------------------------
+# Forgotten password (customers)
+# ---------------------------------------------------------------------------
+_RESET_LINK_ERRORS = {
+    "EXPIRED_OOB_CODE": "This reset link has expired. Please request a new one.",
+    "INVALID_OOB_CODE": "This reset link is invalid or has already been used. Please request a new one.",
+    "USER_DISABLED": "This account has been disabled. Please contact the store.",
+    "USER_NOT_FOUND": "This account no longer exists.",
+}
+
+
+def send_password_reset(email: str):
+    """
+    Ask Firebase to email a password-reset link.
+
+    Says nothing about whether the email is registered (so the form cannot be used
+    to find out who has an account). Old-system accounts are first moved to
+    Firebase Authentication so the link works for them too.
+    """
+    email = email.strip().lower()
+    if "@" not in email or "." not in email.split("@")[-1]:
+        raise AuthError("Please enter a valid email address.")
+    if not firebase_service.is_firebase_connected() or not is_configured():
+        raise AuthError("Password reset is not set up yet: add FIREBASE_WEB_API_KEY to the .env file.")
+
+    data = firebase_service.get_user(email) or {}
+    if data.get("password_hash") and _auth_user(email) is None:
+        # Old account: give it a Firebase user with an unguessable temporary
+        # password; the customer chooses the real one through the reset link.
+        _move_to_firebase_auth(email, secrets.token_urlsafe(24), data)
+
+    _, code = _call_firebase("sendOobCode", {"requestType": "PASSWORD_RESET", "email": email})
+    if code.startswith("TOO_MANY_ATTEMPTS_TRY_LATER") or code.startswith("RESET_PASSWORD_EXCEED_LIMIT"):
+        raise AuthError("Too many reset requests. Please wait a while and try again.")
+    if code and not code.startswith("EMAIL_NOT_FOUND"):
+        raise AuthError("We could not send the reset email right now. Please try again later.")
+
+
+def check_reset_code(oob_code: str) -> str:
+    """Return the email a reset link belongs to, or raise AuthError."""
+    if not oob_code:
+        raise AuthError(_RESET_LINK_ERRORS["INVALID_OOB_CODE"])
+    if not is_configured():
+        raise AuthError("Password reset is not set up yet: add FIREBASE_WEB_API_KEY to the .env file.")
+    response, code = _call_firebase("resetPassword", {"oobCode": oob_code})
+    if code:
+        raise AuthError(_RESET_LINK_ERRORS.get(code.split(" ")[0], _RESET_LINK_ERRORS["INVALID_OOB_CODE"]))
+    return response.get("email", "")
+
+
+def reset_password(oob_code: str, new_password: str) -> str:
+    """Set a new password using the code from the reset email. Returns the email."""
+    if len(new_password) < MIN_PASSWORD_LENGTH:
+        raise AuthError(f"Password must be at least {MIN_PASSWORD_LENGTH} characters.")
+    email = check_reset_code(oob_code)
+    response, code = _call_firebase("resetPassword", {"oobCode": oob_code, "newPassword": new_password})
+    if code:
+        if code.startswith("WEAK_PASSWORD"):
+            raise AuthError(f"Password must be at least {MIN_PASSWORD_LENGTH} characters.")
+        raise AuthError(_RESET_LINK_ERRORS.get(code.split(" ")[0], _RESET_LINK_ERRORS["INVALID_OOB_CODE"]))
+    email = (response.get("email") or email).lower()
+    if (firebase_service.get_user(email) or {}).get("password_hash"):
+        firebase_service.update_user(email, {"password_hash": _delete_field()})
+    return email
