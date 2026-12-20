@@ -2,17 +2,30 @@
 Product photos uploaded from the admin panel.
 
 The file is checked with Pillow (a real JPG/PNG/WEBP, not just a renamed file),
-turned the right way up, scaled down to PRODUCT_IMAGE_MAX_SIDE and re-saved
-under MEDIA_ROOT/products/ with a random name. Firestore only keeps the URL.
+turned the right way up, scaled down to PRODUCT_IMAGE_MAX_SIDE and re-encoded.
+
+Where it is kept:
+- With Firebase: in the Firestore collection "product_images" (one document
+  per photo, kept under Firestore's 1 MB limit), served at /images/<id>.<ext>.
+  Free hosts such as Render wipe their disk on restart; Firestore does not.
+- Without Firebase (local demo mode): in MEDIA_ROOT/products/.
 """
+import io
 import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 
 from django.conf import settings
 from PIL import Image, ImageOps, UnidentifiedImageError
 
+from . import firebase_service
+
 FOLDER = "products"
 FORMATS = {"JPEG": "jpg", "PNG": "png", "WEBP": "webp"}
+CONTENT_TYPES = {"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp"}
+COLLECTION = "product_images"
+IMAGE_URL_PREFIX = "/images/"
+FIRESTORE_LIMIT = 900_000  # bytes; a Firestore document may hold at most 1 MiB
 
 
 class ImageUploadError(Exception):
@@ -47,23 +60,77 @@ def save_product_image(upload) -> tuple[str, tuple[int, int]]:
     side = settings.PRODUCT_IMAGE_MAX_SIDE
     image.thumbnail((side, side))
 
-    options = {"optimize": True}
-    if image_format == "JPEG":
-        if image.mode not in ("RGB", "L"):
-            image = image.convert("RGB")
-        options.update(quality=85, progressive=True)
-    elif image_format == "WEBP":
-        options = {"quality": 85}
+    data, image_format = _encode(image, image_format)
+    ext = FORMATS[image_format]
+    image_id = uuid.uuid4().hex
+
+    db = firebase_service.get_firestore()
+    if db is not None:
+        db.collection(COLLECTION).document(image_id).set({
+            "data": data,
+            "content_type": CONTENT_TYPES[ext],
+            "ext": ext,
+            "size": [image.width, image.height],
+            "created_at": datetime.now(timezone.utc),
+        })
+        return f"{IMAGE_URL_PREFIX}{image_id}.{ext}", original_size
 
     folder = Path(settings.MEDIA_ROOT) / FOLDER
     folder.mkdir(parents=True, exist_ok=True)
-    name = f"{uuid.uuid4().hex}.{FORMATS[image_format]}"
-    image.save(folder / name, image_format, **options)
-    return f"{settings.MEDIA_URL}{FOLDER}/{name}", original_size
+    (folder / f"{image_id}.{ext}").write_bytes(data)
+    return f"{settings.MEDIA_URL}{FOLDER}/{image_id}.{ext}", original_size
+
+
+def _save(image, image_format: str, **options) -> bytes:
+    if image_format == "JPEG" and image.mode not in ("RGB", "L"):
+        image = image.convert("RGB")
+    buffer = io.BytesIO()
+    image.save(buffer, image_format, **options)
+    return buffer.getvalue()
+
+
+def _encode(image, image_format: str) -> tuple[bytes, str]:
+    """Encode the photo, stepping down quality/size until it fits FIRESTORE_LIMIT."""
+    first = {
+        "JPEG": {"quality": 85, "optimize": True, "progressive": True},
+        "WEBP": {"quality": 85},
+        "PNG": {"optimize": True},
+    }[image_format]
+    data = _save(image, image_format, **first)
+    if len(data) <= FIRESTORE_LIMIT:
+        return data, image_format
+    # Too big (usually a large PNG photo): WEBP keeps transparency and is much smaller.
+    for side, quality in ((None, 82), (None, 70), (1200, 70), (900, 65), (700, 60)):
+        smaller = image
+        if side and max(image.size) > side:
+            smaller = image.copy()
+            smaller.thumbnail((side, side))
+        data = _save(smaller, "WEBP", quality=quality)
+        if len(data) <= FIRESTORE_LIMIT:
+            return data, "WEBP"
+    raise ImageUploadError("This photo could not be made small enough. Please try a different one.")
+
+
+def load_product_image(image_id: str) -> tuple[bytes, str] | None:
+    """Return (bytes, content type) for a photo stored in Firestore."""
+    db = firebase_service.get_firestore()
+    if db is None:
+        return None
+    doc = db.collection(COLLECTION).document(image_id).get()
+    if not doc.exists:
+        return None
+    record = doc.to_dict()
+    return bytes(record["data"]), record.get("content_type", "image/jpeg")
 
 
 def delete_product_image(url: str):
     """Remove a photo this module saved (static theme images are never touched)."""
+    if url and url.startswith(IMAGE_URL_PREFIX):
+        image_id = Path(url[len(IMAGE_URL_PREFIX):]).stem
+        db = firebase_service.get_firestore()
+        if db is not None and image_id.isalnum():
+            db.collection(COLLECTION).document(image_id).delete()
+        return
     prefix = f"{settings.MEDIA_URL}{FOLDER}/"
     if not url or not url.startswith(prefix):
         return

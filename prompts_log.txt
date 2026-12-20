@@ -530,3 +530,44 @@ Prompt:
 product page shows which sizes are available, and cart, orders and
 cancellations use the stock of the chosen size."
 --------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #53]
+Topic: Have the First Three Planned Parts Been Completed?
+Prompt:
+"At the start we planned three parts. Have we completed all three? What do
+you think?"
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #54]
+Topic: Project Size for Deploying on PythonAnywhere (512 MB Limit)
+Prompt:
+"I want to deploy this on the cloud and was told to use PythonAnywhere, which
+allows about 500 MB. How big is my project, and will it fit if I deploy it
+there?"
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #55]
+Topic: Where to Deploy for Free With Backend and Frontend Working Properly
+Prompt:
+"Where can I deploy this for free so that both the backend and the frontend
+work properly?"
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #56]
+Topic: Will Frontend and Backend Both Run on Render?
+Prompt:
+"On Render, will everything run: the frontend, the backend, all of it?"
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #57]
+Topic: Prepare the Project for Free Deployment on Render
+Prompt:
+"OK, do it: make the project ready for Render (production settings, static
+files, sessions and uploaded images that survive restarts) and write a
+step-by-step deployment guide."
+--------------------------------------------------------------------------------

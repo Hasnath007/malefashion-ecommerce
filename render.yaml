@@ -1,0 +1,33 @@
+# Render Blueprint: Render reads this file to create the web service.
+# Secrets are not stored here: Render asks for the values marked `sync: false`,
+# and the Firebase JSON key is added as a Secret File (see DEPLOY_RENDER.md).
+services:
+  - type: web
+    name: malefashion
+    runtime: python
+    plan: free
+    buildCommand: >-
+      pip install -r requirements.txt &&
+      python manage.py collectstatic --noinput &&
+      python manage.py migrate --noinput
+    startCommand: gunicorn ecommerce_site.wsgi --workers 2 --timeout 60
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      # Render already sends http:// visitors to https://
+      - key: DJANGO_SECURE_SSL_REDIRECT
+        value: "False"
+      - key: FIREBASE_CREDENTIALS_PATH
+        value: /etc/secrets/firebase-service-account.json
+      - key: FIREBASE_WEB_API_KEY
+        sync: false
+      - key: FIREBASE_STORAGE_BUCKET
+        sync: false
+      - key: STORE_BKASH_NUMBER
+        sync: false
+      - key: STORE_NAGAD_NUMBER
+        sync: false
+      - key: PAYMENT_DEMO_MODE
+        value: "True"
