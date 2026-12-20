@@ -309,3 +309,13 @@ into separate feature branches (one per functionality, e.g. catalog, cart,
 checkout, admin, authentication) so the GitHub history clearly shows that
 development was done across multiple branches."
 --------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #26]
+Topic: Restyling the Admin Panel to Match the MaleFashion Theme
+Prompt:
+"Review the admin panel carefully. It does not match the site's MaleFashion
+theme and looks out of place. Restyle the admin pages (dashboard, products &
+stock, orders, order details) so their fonts, colours, tones and layout follow
+the theme consistently."
+--------------------------------------------------------------------------------

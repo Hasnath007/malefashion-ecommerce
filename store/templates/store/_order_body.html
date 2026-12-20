@@ -8,15 +8,15 @@
                 <img src="{{ item.image_url }}" alt="{{ item.name }}">
                 <div class="mf-line-item__text">
                     <strong>{{ item.name }}</strong>
-                    <span>{% if item.size != "One Size" %}Size {{ item.size }} · {% endif %}৳{{ item.price|floatformat:2 }} × {{ item.quantity }}</span>
+                    <span>{% if item.size != "One Size" %}Size {{ item.size }} · {% endif %}৳{{ item.price|floatformat:"2g" }} × {{ item.quantity }}</span>
                 </div>
-                <div class="mf-line-item__total">৳{{ item.line_total|floatformat:2 }}</div>
+                <div class="mf-line-item__total">৳{{ item.line_total|floatformat:"2g" }}</div>
             </div>
             {% endfor %}
             <ul class="mf-totals">
-                <li>Subtotal <span>৳{{ order.subtotal|floatformat:2 }}</span></li>
-                <li>Delivery <span>৳{{ order.delivery_fee|floatformat:2 }}</span></li>
-                <li class="grand">Total <span>৳{{ order.total|floatformat:2 }}</span></li>
+                <li>Subtotal <span>৳{{ order.subtotal|floatformat:"2g" }}</span></li>
+                <li>Delivery <span>৳{{ order.delivery_fee|floatformat:"2g" }}</span></li>
+                <li class="grand">Total <span>৳{{ order.total|floatformat:"2g" }}</span></li>
             </ul>
         </div>
     </div>

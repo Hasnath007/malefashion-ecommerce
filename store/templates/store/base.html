@@ -62,6 +62,11 @@
         .mf-form-note { font-size: 13px; color: #6f6f6f; margin-top: -10px; margin-bottom: 22px; }
         .mf-auth { max-width: 480px; margin: 0 auto; }
         .mf-auth__foot { margin-top: 22px; padding-top: 18px; border-top: 1px solid #e5e5e5; text-align: center; font-size: 14px; color: #6f6f6f; }
+        /* Keep the main menu on one line on laptop widths (it has an extra item for admins) */
+        @media (min-width: 992px) and (max-width: 1199px) {
+            .header__menu ul li { margin-right: 26px; }
+            .header__menu ul li a { font-size: 16px; }
+        }
         .mf-auth__forgot { text-align: right; margin: -14px 0 22px; font-size: 13px; }
         .mf-auth__forgot a { color: #6f6f6f; }
         .mf-auth__forgot a:hover { color: #e53637; }
