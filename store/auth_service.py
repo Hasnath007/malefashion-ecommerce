@@ -282,7 +282,10 @@ def send_password_reset(email: str, reset_url: str = ""):
     email = email.strip().lower()
     if "@" not in email or "." not in email.split("@")[-1]:
         raise AuthError("Please enter a valid email address.")
-    if not firebase_service.is_firebase_connected() or not is_configured():
+    if not firebase_service.is_firebase_connected():
+        raise AuthError("Password reset is unavailable: the site is not connected to Firebase "
+                        "(the service account key file is missing or invalid).")
+    if not is_configured():
         raise AuthError("Password reset is not set up yet: add FIREBASE_WEB_API_KEY to the .env file.")
 
     data = firebase_service.get_user(email) or {}

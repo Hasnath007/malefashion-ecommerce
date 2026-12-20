@@ -9,6 +9,7 @@ back to local in-memory sample data so the site can be tested immediately.
 import os
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
+import logging
 from pathlib import Path
 from django.conf import settings
 from google.cloud.firestore_v1.base_query import FieldFilter
@@ -57,6 +58,7 @@ SAMPLE_PRODUCTS = [
      "image_url": "/static/img/product/product-18.jpg"},
 ]
 
+logger = logging.getLogger(__name__)
 _LOCAL_USERS = {}
 
 
@@ -68,6 +70,7 @@ def get_firestore():
     _firebase_initialized = True
     cred_path = getattr(settings, "FIREBASE_CREDENTIALS_PATH", "")
     if not cred_path:
+        logger.warning("Firebase not connected: FIREBASE_CREDENTIALS_PATH is not set (using sample data).")
         return None
 
     full_path = Path(cred_path)
@@ -75,6 +78,7 @@ def get_firestore():
         full_path = Path(settings.BASE_DIR) / cred_path
 
     if not full_path.exists():
+        logger.warning("Firebase not connected: key file %s was not found (using sample data).", full_path)
         return None
 
     try:
@@ -85,7 +89,8 @@ def get_firestore():
             cred = credentials.Certificate(str(full_path))
             firebase_admin.initialize_app(cred)
         _firestore_client = firestore.client()
-    except Exception:
+    except Exception as error:
+        logger.error("Firebase not connected: the key file %s could not be used: %s", full_path, error)
         _firestore_client = None
 
     return _firestore_client
