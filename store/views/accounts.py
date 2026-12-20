@@ -3,6 +3,7 @@ import time
 
 from django.contrib import messages
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from .. import auth_service, firebase_service
@@ -69,7 +70,7 @@ def forgot_password_view(request):
             messages.error(request, f"Please wait {wait} seconds before requesting another email.")
         else:
             try:
-                auth_service.send_password_reset(email)
+                auth_service.send_password_reset(email, request.build_absolute_uri(reverse("reset_password")))
             except auth_service.AuthError as exc:
                 messages.error(request, str(exc))
             else:

@@ -30,6 +30,11 @@ FIREBASE SETUP (Optional until you create your Firebase project)
 - In Firebase Console enable Authentication > Sign-in method > Email/Password
 - Copy the Web API Key (Project settings > General) into .env:
     FIREBASE_WEB_API_KEY=your-web-api-key
+- (Optional) Send password-reset emails from your Gmail so they skip Spam.
+  Turn on 2-Step Verification, create an App Password
+  (Google Account > Security > App passwords), then add to .env:
+    EMAIL_HOST_USER=yourstore@gmail.com
+    EMAIL_HOST_PASSWORD=the-16-character-app-password
 - Restart the server: python manage.py runserver
 
 --------------------------------------------------------------------------------

@@ -17,11 +17,15 @@ because the Admin SDK can create users but cannot verify passwords.
 import hashlib
 import json
 import secrets
+import smtplib
 import urllib.error
+import urllib.parse
 import urllib.request
 
 from django.conf import settings
 from django.contrib.auth.hashers import check_password, make_password
+from django.core.mail import send_mail
+from django.template.loader import render_to_string
 
 from . import firebase_service
 
@@ -267,7 +271,7 @@ _RESET_LINK_ERRORS = {
 }
 
 
-def send_password_reset(email: str):
+def send_password_reset(email: str, reset_url: str = ""):
     """
     Ask Firebase to email a password-reset link.
 
@@ -287,10 +291,59 @@ def send_password_reset(email: str):
         # password; the customer chooses the real one through the reset link.
         _move_to_firebase_auth(email, secrets.token_urlsafe(24), data)
 
+    if reset_url and email_sending_configured():
+        _email_reset_link(email, reset_url)
+        return
+
     _, code = _call_firebase("sendOobCode", {"requestType": "PASSWORD_RESET", "email": email})
     if code.startswith("TOO_MANY_ATTEMPTS_TRY_LATER") or code.startswith("RESET_PASSWORD_EXCEED_LIMIT"):
         raise AuthError("Too many reset requests. Please wait a while and try again.")
     if code and not code.startswith("EMAIL_NOT_FOUND"):
+        raise AuthError("We could not send the reset email right now. Please try again later.")
+
+
+def email_sending_configured() -> bool:
+    """True when a Gmail address and App Password are set in .env."""
+    return bool(settings.EMAIL_HOST_USER and settings.EMAIL_HOST_PASSWORD)
+
+
+def _email_reset_link(email: str, reset_url: str):
+    """
+    Let Firebase create the one-time reset code, but send the email ourselves
+    from the store's Gmail account so it reaches the inbox instead of Spam.
+    The link opens our own /reset-password/ page.
+    """
+    from firebase_admin import exceptions as fb_exceptions
+
+    user = _auth_user(email)
+    if user is None or user.disabled:
+        return  # stay silent: the form must not reveal who has an account
+
+    try:
+        firebase_link = _auth().generate_password_reset_link(email)
+    except fb_exceptions.ResourceExhaustedError:
+        raise AuthError("Too many reset requests. Please wait a while and try again.")
+    except fb_exceptions.FirebaseError:
+        raise AuthError("We could not send the reset email right now. Please try again later.")
+
+    oob_code = urllib.parse.parse_qs(urllib.parse.urlparse(firebase_link).query).get("oobCode", [""])[0]
+    if not oob_code:
+        raise AuthError("We could not send the reset email right now. Please try again later.")
+    link = f"{reset_url}?" + urllib.parse.urlencode({"mode": "resetPassword", "oobCode": oob_code})
+
+    data = firebase_service.get_user(email) or {}
+    context = {"name": data.get("full_name") or user.display_name or "", "link": link, "email": email}
+    try:
+        send_mail(
+            subject="Reset your MaleFashion password",
+            message=render_to_string("store/emails/password_reset.txt", context),
+            html_message=render_to_string("store/emails/password_reset.html", context),
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[email],
+        )
+    except smtplib.SMTPAuthenticationError:
+        raise AuthError("Email is misconfigured (Gmail rejected EMAIL_HOST_USER / EMAIL_HOST_PASSWORD).")
+    except (smtplib.SMTPException, OSError):
         raise AuthError("We could not send the reset email right now. Please try again later.")
 
 

@@ -85,3 +85,16 @@ DELIVERY_FEE_OUTSIDE_DHAKA = 120
 # Firebase Authentication: the Web API Key is needed to check passwords at sign-in.
 # Firebase Console > Project settings > General > "Web API Key".
 FIREBASE_WEB_API_KEY = os.getenv("FIREBASE_WEB_API_KEY", "")
+
+# Outgoing email (password-reset links). With a Gmail address and its 16-character
+# App Password set in .env, reset emails are sent from that Gmail account, which
+# Gmail trusts far more than Firebase's shared noreply@<project>.firebaseapp.com
+# sender (those often land in Spam). Leave them empty to let Firebase send instead.
+EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp.gmail.com")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "").replace(" ", "")
+EMAIL_TIMEOUT = 15
+EMAIL_BACKEND = os.getenv("EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend")
+DEFAULT_FROM_EMAIL = f"MaleFashion <{EMAIL_HOST_USER}>" if EMAIL_HOST_USER else "webmaster@localhost"

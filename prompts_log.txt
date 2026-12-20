@@ -327,3 +327,91 @@ Prompt:
 "On the sign-in form, remove the red underline under the 'Create an account'
 and 'Admin sign in' links. Do not use this red underline style on these links."
 --------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #28]
+Topic: Setup Guide PDF for Running the Project on Another Computer
+Prompt:
+"Prepare a step-by-step PDF guide explaining everything needed to run this
+project on someone else's computer: what software must be installed, what has
+to be downloaded, which files are required, and the exact steps to start the
+website. I will send this PDF to others."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #29]
+Topic: Simplifying the Setup Guide to One Page
+Prompt:
+"The setup guide is too long and complicated. Rewrite it simply on a single
+page. It does not need to be pushed to GitHub."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #30]
+Topic: One-Page Project Overview PDF (Features, Frontend, Backend, Database)
+Prompt:
+"Create a one-page PDF that explains how the project was built and what it
+contains: its features, the frontend, the backend and the database."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #31]
+Topic: One-Page PDF of the Two Private Configuration Files
+Prompt:
+"Put the contents of the two private files (.env and
+firebase-service-account.json) into a one-page PDF, so I can send them to the
+person who will run the project."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #32]
+Topic: Do the .env and Firebase JSON Files Need to Be Created on Another PC?
+Prompt:
+"On another person's computer, do they need to create (open) the .env file and
+the firebase-service-account.json file?"
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #33]
+Topic: Running the Setup Commands One at a Time in PowerShell
+Prompt:
+"Should the PowerShell commands be run one at a time?"
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #34]
+Topic: Run the Project
+Prompt:
+"Run the project."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #35]
+Topic: What Is a JSON File? (Explanation in Bengali)
+Prompt:
+"What does 'JSON file' mean? Explain it in Bengali."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #36]
+Topic: Why Repeated "Forgot Password" Requests Hit a Limit
+Prompt:
+"When I use Forgot Password and then try to recover my password again, it
+says my limit is used up. What is going on here?"
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #37]
+Topic: Password Reset Email Not Arriving: Find Where It Fails
+Prompt:
+"I sent the password reset link, but no recovery email arrived. Find out at
+which point the problem happens."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #38]
+Topic: Reset Email Lands in Spam Instead of the Inbox: Fix It
+Prompt:
+"The reset email arrived in Spam, not in the main inbox. Why does this happen?
+Please fix it."
+--------------------------------------------------------------------------------
