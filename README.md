@@ -80,6 +80,7 @@ Store numbers are set in `.env` (`STORE_BKASH_NUMBER`, `STORE_NAGAD_NUMBER`). Wh
 2. Firebase emails a one-time reset link (valid for 1 hour). The page shows the same message whether or not the email is registered, so it cannot be used to find out who has an account. One request per minute per browser.
 3. The link opens **Choose a new password** (`/reset-password/`), where the customer types the new password twice. Expired or already-used links show a clear message with a button to request a new one.
 4. To make the email link open our themed page instead of Firebase's default page: Firebase Console → **Authentication → Templates → Password reset → ✏️ → Customize action URL** → `http://localhost:8001/reset-password/` (use the live domain in production). Firebase's default page also works without this step.
+5. **Keeping the email out of Spam.** Firebase sends from a shared `noreply@<project>.firebaseapp.com` address, which Gmail often files as Spam. Set `EMAIL_HOST_USER` (a Gmail address) and `EMAIL_HOST_PASSWORD` (that account's 16-character **App Password**: Google Account → Security → 2-Step Verification on → App passwords) in `.env`. Firebase then only creates the one-time code, and the site sends a branded email from that Gmail account over SMTP, with the link pointing straight to `/reset-password/`. Leave both empty to fall back to Firebase's own email.
 
 ### Project structure
 
