@@ -1,4 +1,6 @@
 """Admin / Seller panel: products, stock, and order + payment management."""
+import math
+
 from django.contrib import messages
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
@@ -32,18 +34,92 @@ def admin_login_view(request):
     return render(request, "store/admin_login.html", base_context(request))
 
 
-def _product_form_data(request, fallback_image=""):
-    sizes = [s.strip() for s in request.POST.get("sizes", "").split(",") if s.strip()]
-    return {
-        "name": request.POST.get("name", "").strip(),
-        "category": request.POST.get("category", "").strip(),
-        "price": max(to_float(request.POST.get("price")) or 0, 0),
-        "stock": max(to_int(request.POST.get("stock")), 0),
-        "rating": min(max(to_float(request.POST.get("rating")) or 4.5, 1), 5),
-        "image_url": request.POST.get("image_url", "").strip() or fallback_image or "/static/img/product/product-1.jpg",
-        "description": request.POST.get("description", "").strip(),
-        "sizes": sizes,
+KNOWN_CATEGORIES = ["Shirts", "T-Shirts", "Polo Shirts", "Sweatshirts", "Hoodies", "Jackets",
+                    "Blazers", "Pants", "Jeans", "Footwear"]
+DEFAULT_IMAGE = "/static/img/product/product-1.jpg"
+IMAGE_URL_PREFIXES = ("/static/", "/media/", "https://", "http://")
+
+
+def _category_key(name: str) -> str:
+    """'T-Shirts', 't shirt' and 'Tshirts' all give the same key."""
+    key = "".join(ch for ch in name.lower() if ch.isalnum())
+    return key[:-1] if key.endswith("s") else key
+
+
+def _canonical_category(raw: str, products: list[dict]) -> tuple[str, bool]:
+    """Match a typed category to an existing one; returns (category, is_new)."""
+    known = KNOWN_CATEGORIES + [p.get("category", "") for p in products if p.get("category")]
+    for name in known:
+        if _category_key(name) == _category_key(raw):
+            return name, False
+    return raw.strip().title(), True
+
+
+def _product_form_data(request, product_id=None, fallback_image=""):
+    """
+    Read and check the product form. Returns (data, errors, form) where `form`
+    holds what the admin typed, so the form can be shown again after an error.
+    """
+    post = request.POST
+    form = {key: post.get(key, "").strip() for key in
+            ("name", "category", "price", "stock", "rating", "sizes", "image_url", "description")}
+    form["size_list"] = form["sizes"]
+    if product_id:
+        form["id"] = product_id
+    errors = []
+    products = firebase_service.list_products()
+
+    name = " ".join(form["name"].split())
+    if not name:
+        errors.append("Product name is required.")
+    elif len(name) > 120:
+        errors.append("Product name is too long (120 characters at most).")
+    elif any(p.get("id") != product_id and (p.get("name") or "").strip().lower() == name.lower() for p in products):
+        errors.append(f"A product named '{name}' already exists.")
+
+    category, new_category = ("", False)
+    if not form["category"]:
+        errors.append("Category is required.")
+    else:
+        category, new_category = _canonical_category(form["category"], products)
+
+    price = to_float(form["price"])
+    if price is None or not math.isfinite(price) or price <= 0:
+        errors.append("Price must be more than ৳0.")
+    elif price > 10_000_000:
+        errors.append("Price is too high.")
+
+    stock = None
+    try:
+        stock = int(form["stock"])
+    except ValueError:
+        pass
+    if stock is None or stock < 0:
+        errors.append("Stock must be a whole number, 0 or more.")
+
+    rating = 4.5
+    if form["rating"]:
+        rating = to_float(form["rating"])
+        if rating is None or not 1 <= rating <= 5:
+            errors.append("Rating must be between 1 and 5.")
+
+    image_url = form["image_url"] or fallback_image or DEFAULT_IMAGE
+    if not image_url.lower().startswith(IMAGE_URL_PREFIXES):
+        errors.append("Image URL must start with https://, http://, /static/ or /media/.")
+
+    data = {
+        "name": name,
+        "category": category,
+        "price": round(price, 2) if price else 0,
+        "stock": stock if stock is not None else 0,
+        "rating": rating if rating is not None else 4.5,
+        "image_url": image_url,
+        "description": form["description"],
+        "sizes": [s.strip() for s in form["sizes"].split(",") if s.strip()],
     }
+    if new_category and not errors:
+        messages.info(request, f"New category '{category}' created.")
+    return data, errors, form
 
 
 def _apply_uploaded_image(request, data):
@@ -77,7 +153,7 @@ def _dashboard_stats():
 
 
 @admin_required
-def admin_dashboard(request, edit_product=None):
+def admin_dashboard(request, edit_product=None, form=None):
     products = sort_products(firebase_service.list_products(), "")
     for p in products:
         p["size_list"] = ", ".join(firebase_service.sizes_for(p))
@@ -86,6 +162,8 @@ def admin_dashboard(request, edit_product=None):
         tab="products",
         products=products,
         edit_product=edit_product,
+        form=form or edit_product,
+        categories=sorted({*KNOWN_CATEGORIES, *(p.get("category") for p in products if p.get("category"))}),
         **_dashboard_stats(),
     ))
 
@@ -93,15 +171,16 @@ def admin_dashboard(request, edit_product=None):
 @admin_required
 @require_POST
 def admin_add_product(request):
-    data = _product_form_data(request)
-    if not data["name"] or not data["category"]:
-        messages.error(request, "Product name and category are required.")
-        return redirect("admin_dashboard")
-    try:
-        _apply_uploaded_image(request, data)
-    except ImageUploadError as exc:
-        messages.error(request, str(exc))
-        return redirect("admin_dashboard")
+    data, errors, form = _product_form_data(request)
+    if not errors:
+        try:
+            _apply_uploaded_image(request, data)
+        except ImageUploadError as exc:
+            errors.append(str(exc))
+    if errors:
+        for error in errors:
+            messages.error(request, error)
+        return admin_dashboard(request, form=form)
     firebase_service.create_product(data)
     messages.success(request, f"Added product '{data['name']}'.")
     return redirect("admin_dashboard")
@@ -114,25 +193,26 @@ def admin_edit_product(request, product_id):
         messages.error(request, "Product not found.")
         return redirect("admin_dashboard")
 
+    form = None
     if request.method == "POST":
         old_image = product.get("image_url", "")
-        data = _product_form_data(request, fallback_image=old_image)
-        if not data["name"] or not data["category"]:
-            messages.error(request, "Product name and category are required.")
-        else:
+        data, errors, form = _product_form_data(request, product_id=product_id, fallback_image=old_image)
+        if not errors:
             try:
                 _apply_uploaded_image(request, data)
             except ImageUploadError as exc:
-                messages.error(request, str(exc))
-            else:
-                firebase_service.update_product(product_id, data)
-                if data["image_url"] != old_image:
-                    _remove_unused_image(old_image)
-                messages.success(request, f"Updated product '{data['name']}'.")
-                return redirect("admin_dashboard")
+                errors.append(str(exc))
+        if not errors:
+            firebase_service.update_product(product_id, data)
+            if data["image_url"] != old_image:
+                _remove_unused_image(old_image)
+            messages.success(request, f"Updated product '{data['name']}'.")
+            return redirect("admin_dashboard")
+        for error in errors:
+            messages.error(request, error)
 
     product["size_list"] = ", ".join(product.get("sizes") or [])
-    return admin_dashboard(request, edit_product=product)
+    return admin_dashboard(request, edit_product=product, form=form)
 
 
 @admin_required
@@ -143,6 +223,34 @@ def admin_delete_product(request, product_id):
     _remove_unused_image(product.get("image_url", ""))
     messages.info(request, "Product deleted.")
     return redirect("admin_dashboard")
+
+
+ORDER_FLOW = ["Pending", "Processing", "Shipped", "Delivered"]
+
+
+def next_statuses(order: dict) -> list[str]:
+    """
+    Statuses an order may move to: only forward along ORDER_FLOW, or Cancelled.
+    Delivered and Cancelled are final, and an unverified bKash/Nagad payment
+    must be verified (which moves the order to Processing) before shipping.
+    """
+    current = order.get("order_status", "Pending")
+    if current not in ORDER_FLOW or current == "Delivered":
+        return []
+    if order.get("payment", {}).get("status") in ("Pending Verification", "Rejected"):
+        return ["Cancelled"]
+    return ORDER_FLOW[ORDER_FLOW.index(current) + 1:] + ["Cancelled"]
+
+
+def _status_refusal(order: dict, new_status: str) -> str:
+    current = order.get("order_status")
+    if current in ("Delivered", "Cancelled"):
+        return f"A {current.lower()} order cannot be changed."
+    if order.get("payment", {}).get("status") == "Pending Verification":
+        return "Verify the payment first. Unpaid bKash/Nagad orders can only be cancelled."
+    if new_status in ORDER_FLOW:
+        return f"An order cannot go back from {current} to {new_status}."
+    return "Invalid status."
 
 
 @admin_required
@@ -174,18 +282,22 @@ def admin_order_detail(request, order_id):
     if request.method == "POST":
         action = request.POST.get("action")
         payment_status = order.get("payment", {}).get("status")
-        if action == "verify_payment" and payment_status == "Pending Verification":
+        awaiting_payment = payment_status == "Pending Verification" and order.get("order_status") != "Cancelled"
+        if action in ("verify_payment", "reject_payment") and not awaiting_payment:
+            messages.error(request, "This payment can no longer be verified or rejected.")
+        elif action == "verify_payment":
             firebase_service.update_order(order_id, {"payment": {"status": "Verified"}, "order_status": "Processing"})
             messages.success(request, f"Payment for {order_id} verified. Order moved to Processing.")
-        elif action == "reject_payment" and payment_status == "Pending Verification":
+        elif action == "reject_payment":
             firebase_service.update_order(order_id, {"payment": {"status": "Rejected"}, "order_status": "Cancelled"})
             messages.info(request, f"Payment rejected. Order {order_id} cancelled and stock restored.")
         elif action == "set_status":
             new_status = request.POST.get("order_status", "")
-            if new_status not in firebase_service.ORDER_STATUSES:
-                messages.error(request, "Invalid status.")
-            elif order.get("order_status") == "Cancelled":
-                messages.error(request, "A cancelled order cannot be changed.")
+            allowed = next_statuses(order)
+            if new_status == order.get("order_status"):
+                messages.info(request, "The order already has that status.")
+            elif new_status not in allowed:
+                messages.error(request, _status_refusal(order, new_status))
             else:
                 changes = {"order_status": new_status}
                 if new_status == "Delivered" and payment_status == "Cash on Delivery":
@@ -198,5 +310,7 @@ def admin_order_detail(request, order_id):
         request,
         tab="orders",
         order=order,
-        order_statuses=firebase_service.ORDER_STATUSES,
+        next_statuses=next_statuses(order),
+        awaiting_payment=order.get("payment", {}).get("status") == "Pending Verification"
+        and order.get("order_status") != "Cancelled",
     ))

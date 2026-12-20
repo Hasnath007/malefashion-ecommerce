@@ -482,3 +482,18 @@ Prompt:
 "When I zoom into the product images they become blurry instead of staying
 clear. Please fix this."
 --------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #47]
+Topic: Full Test of the Admin Panel With the Admin Account
+Prompt:
+"Use my admin account to test the whole admin panel. Check that everything
+works and that the logic is correct, and find any problems."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #48]
+Topic: Fix the Problems Found in the Admin Panel Test
+Prompt:
+"Yes, fix all the problems found in the admin panel test on a new branch."
+--------------------------------------------------------------------------------

@@ -67,6 +67,13 @@
             .header__menu ul li { margin-right: 26px; }
             .header__menu ul li a { font-size: 16px; }
         }
+        /* Tablets: smaller menu so all items (incl. Admin Panel) stay on one line */
+        @media (min-width: 768px) and (max-width: 991px) {
+            .header__menu ul { white-space: nowrap; }
+            .header__menu ul li { margin-right: 12px; }
+            .header__menu ul li:last-child { margin-right: 0; }
+            .header__menu ul li a { font-size: 14px; }
+        }
         .mf-auth__forgot { text-align: right; margin: -14px 0 22px; font-size: 13px; }
         .mf-auth__forgot a { color: #6f6f6f; }
         .mf-auth__forgot a:hover { color: #e53637; }
