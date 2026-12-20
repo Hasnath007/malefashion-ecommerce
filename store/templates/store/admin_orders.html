@@ -20,6 +20,65 @@
     <div class="container">
         {% include "store/_admin_nav.html" %}
 
+        <div class="mf-admin-head">
+            <h5>Customer orders<small>{{ orders|length }} shown</small></h5>
+        </div>
+
+        <form method="get" class="mf-admin-toolbar">
+            <div>
+                <label class="mf-admin-label">Order status</label>
+                <select name="status" onchange="this.form.submit()">
+                    <option value="">All orders</option>
+                    {% for s in order_statuses %}<option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="mf-admin-label">Payment</label>
+                <select name="payment" onchange="this.form.submit()">
+                    <option value="">All payments</option>
+                    {% for s in payment_statuses %}<option value="{{ s }}" {% if payment_filter == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+                </select>
+            </div>
+            {% if status_filter or payment_filter %}<a href="{% url 'admin_orders' %}" class="mf-link mf-link--red">Clear filters</a>{% endif %}
+        </form>
+
+        <div class="table-responsive">
+            <table class="mf-admin-table">
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Customer</th>
+                        <th>Total</th>
+                        <th>Payment</th>
+                        <th>TrxID</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for o in orders %}
+                    <tr>
+                        <td style="white-space:nowrap;"><a href="{% url 'admin_order_detail' o.id %}" class="mf-strong">{{ o.id }}</a><span class="mf-sub">{{ o.created_at|date:"d M Y, h:i A" }}</span></td>
+                        <td><span class="mf-strong">{{ o.shipping.full_name }}</span><span class="mf-sub">{{ o.user_email }}</span></td>
+                        <td class="mf-price">৳{{ o.total|floatformat:"2g" }}</td>
+                        <td><span class="mf-sub" style="margin:0 0 6px;">{{ o.payment.method_label }}</span><span class="mf-badge mf-badge--{{ o.payment.status|status_class }}">{{ o.payment.status }}</span></td>
+                        <td>{% if o.payment.trx_id %}<code>{{ o.payment.trx_id }}</code>{% else %}<span class="mf-sub">—</span>{% endif %}</td>
+                        <td><span class="mf-badge mf-badge--{{ o.order_status|status_class }}">{{ o.order_status }}</span></td>
+                        <td><a href="{% url 'admin_order_detail' o.id %}" class="mf-link">Manage</a></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="mf-empty">No orders match these filters.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="spad">
+    <div class="container">
+        {% include "store/_admin_nav.html" %}
+
         <form method="get" class="d-flex flex-wrap align-items-end mb-4" style="gap:14px;">
             <div>
                 <label style="font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; display:block;">Order status</label>

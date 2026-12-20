@@ -1,24 +1,68 @@
+{# Admin panel: shared styles + summary cards + tabs. Styled after the MaleFashion theme (cart table, menu underline, #f3f2ee panels). #}
 <style>
-  .mf-admin-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 30px; }
-  .mf-stat { border: 1px solid var(--border); padding: 18px 20px; background: #fff; }
-  .mf-stat b { display: block; font-size: 28px; font-weight: 800; color: #111; line-height: 1.2; }
-  .mf-stat span { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
-  .mf-stat.alert b { color: var(--accent); }
-  .mf-admin-tabs { display: flex; gap: 0; margin-bottom: 30px; border-bottom: 2px solid #111; }
-  .mf-admin-tabs a { padding: 12px 26px; font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #111; }
-  .mf-admin-tabs a.active { background: #111; color: #fff; }
-  .mf-admin-table thead { background: #111; color: #fff; }
-  .mf-admin-table th { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; border-color: #111 !important; }
-  .mf-admin-table td { vertical-align: middle !important; font-size: 14px; }
-  @media (max-width: 767px) { .mf-admin-stats { grid-template-columns: repeat(2, 1fr); } }
+  /* Summary cards */
+  .mf-admin-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 45px; }
+  .mf-stat { background: #f3f2ee; padding: 24px 26px 22px; border-top: 3px solid #111111; }
+  .mf-stat.is-alert { border-top-color: #e53637; }
+  .mf-stat b { display: block; font-size: 32px; font-weight: 800; color: #111111; line-height: 1.1; margin-bottom: 8px; }
+  .mf-stat.is-alert b { color: #e53637; }
+  .mf-stat span { display: block; font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #6f6f6f; }
+
+  /* Tabs: same look as the theme's main menu (bold, red underline on the active item) */
+  .mf-admin-tabs { display: flex; flex-wrap: wrap; gap: 40px; margin-bottom: 40px; border-bottom: 1px solid #e5e5e5; }
+  .mf-admin-tabs a { position: relative; padding: 0 0 16px; font-size: 18px; font-weight: 700; color: #b7b7b7; transition: color .2s; }
+  .mf-admin-tabs a:hover, .mf-admin-tabs a.active { color: #111111; }
+  .mf-admin-tabs a.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: #e53637; }
+  .mf-admin-tabs sup { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; background: #e53637; color: #fff; font-size: 11px; line-height: 18px; border-radius: 9px; text-align: center; top: -.6em; }
+
+  /* Section heading row */
+  .mf-admin-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+  .mf-admin-head h5 { margin: 0; font-size: 20px; font-weight: 700; color: #111111; }
+  .mf-admin-head h5 small { font-size: 14px; font-weight: 600; color: #b7b7b7; margin-left: 6px; }
+
+  /* Tables: like the theme's shopping-cart table (no grid lines, light rows) */
+  .mf-admin-table { width: 100%; margin: 0; border-collapse: collapse; }
+  .mf-admin-table thead th { color: #111111; font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 0 12px 16px; border-bottom: 1px solid #e5e5e5; white-space: nowrap; }
+  .mf-admin-table tbody td { padding: 18px 12px; border-bottom: 1px solid #e5e5e5; vertical-align: middle; font-size: 15px; color: #3d3d3d; }
+  .mf-admin-table th:first-child, .mf-admin-table td:first-child { padding-left: 0; }
+  .mf-admin-table th:last-child, .mf-admin-table td:last-child { padding-right: 0; text-align: right; }
+  .mf-admin-table tbody tr:hover td { background: #fbfaf7; }
+  .mf-admin-table .mf-strong { display: block; color: #111111; font-weight: 700; }
+  .mf-admin-table .mf-sub { display: block; font-size: 13px; color: #6f6f6f; margin-top: 2px; }
+  .mf-admin-table .mf-price { color: #111111; font-weight: 700; white-space: nowrap; }
+  .mf-admin-table code { color: #111111; background: #f3f2ee; padding: 3px 7px; font-size: 13px; }
+  .mf-admin-table .mf-empty { text-align: center !important; padding: 50px 0; color: #6f6f6f; }
+
+  /* Row actions: quiet text links, like the theme's "Add to cart" link */
+  .mf-row-actions { display: inline-flex; align-items: center; gap: 18px; white-space: nowrap; }
+  .mf-row-actions form { margin: 0; }
+  .mf-link { background: none; border: none; padding: 0 0 2px; cursor: pointer; font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #111111; border-bottom: 2px solid #111111; }
+  .mf-link:hover { color: #e53637; border-bottom-color: #e53637; }
+  .mf-link--red { color: #e53637; border-bottom-color: transparent; }
+  .mf-link--red:hover { border-bottom-color: #e53637; }
+
+  /* Small form labels used in filters and status forms */
+  .mf-admin-label { display: block; font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #111111; margin-bottom: 8px; }
+  .mf-admin-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 18px; background: #f3f2ee; padding: 20px 24px; margin-bottom: 30px; }
+  .mf-admin-toolbar .nice-select { background: #ffffff; min-width: 190px; }
+  .mf-admin-toolbar .mf-link { margin-bottom: 12px; }
+
+  @media (max-width: 991px) { .mf-admin-stats { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 575px) {
+    .mf-admin-stats { gap: 12px; }
+    .mf-stat { padding: 18px; }
+    .mf-stat b { font-size: 26px; }
+    .mf-admin-tabs { gap: 26px; }
+    .mf-admin-tabs a { font-size: 16px; }
+  }
 </style>
 <div class="mf-admin-stats">
-    <div class="mf-stat {% if pending_payments %}alert{% endif %}"><b>{{ pending_payments }}</b><span>Payments to verify</span></div>
+    <div class="mf-stat {% if pending_payments %}is-alert{% endif %}"><b>{{ pending_payments }}</b><span>Payments to verify</span></div>
     <div class="mf-stat"><b>{{ open_orders }}</b><span>Open orders</span></div>
     <div class="mf-stat"><b>{{ order_total }}</b><span>Total orders</span></div>
-    <div class="mf-stat {% if low_stock %}alert{% endif %}"><b>{{ low_stock }}</b><span>Low stock (≤5)</span></div>
+    <div class="mf-stat {% if low_stock %}is-alert{% endif %}"><b>{{ low_stock }}</b><span>Low stock (≤5)</span></div>
 </div>
-<div class="mf-admin-tabs">
-    <a href="{% url 'admin_dashboard' %}" class="{% if tab == 'products' %}active{% endif %}">Products &amp; stock</a>
-    <a href="{% url 'admin_orders' %}" class="{% if tab == 'orders' %}active{% endif %}">Orders{% if pending_payments %} ({{ pending_payments }}){% endif %}</a>
-</div>
+<nav class="mf-admin-tabs">
+    <a href="{% url 'admin_dashboard' %}" class="{% if tab == 'products' %}active{% endif %}">Products &amp; Stock</a>
+    <a href="{% url 'admin_orders' %}" class="{% if tab == 'orders' %}active{% endif %}">Orders{% if pending_payments %}<sup title="Payments to verify">{{ pending_payments }}</sup>{% endif %}</a>
+</nav>

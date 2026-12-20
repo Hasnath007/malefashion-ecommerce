@@ -2,13 +2,20 @@
 {% load store_extras %}
 {% block title %}Male-Fashion | Admin · {{ order.id }}{% endblock %}
 {% block extra_head %}{% include "store/_order_styles.html" %}
+<style>
+  .mf-admin-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .mf-admin-head h5 { margin: 0; font-size: 20px; font-weight: 700; color: #111111; }
+  .mf-admin-label { display: block; font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #111111; margin-bottom: 8px; }
+  .mf-admin-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 18px; background: #f3f2ee; padding: 20px 24px 10px; margin-bottom: 30px; }
+  .mf-admin-toolbar .nice-select { background: #ffffff; min-width: 190px; margin-bottom: 6px; }
+</style>
 {% endblock %}
 
 {% block content %}
 <section class="breadcrumb-option">
     <div class="container">
         <div class="breadcrumb__text">
-            <h4>Order {{ order.id }}</h4>
+            <h4>Manage Order</h4>
             <div class="breadcrumb__links">
                 <a href="{% url 'admin_dashboard' %}">Admin</a>
                 <a href="{% url 'admin_orders' %}">Orders</a>
@@ -20,36 +27,46 @@
 
 <section class="spad">
     <div class="container">
-        <div class="d-flex justify-content-between align-items-center flex-wrap mb-4" style="gap:10px;">
-            <p style="margin:0; color:#6f6f6f;">Placed {{ order.created_at|date:"d M Y, h:i A" }} by <strong style="color:#111;">{{ order.user_name }}</strong> ({{ order.user_email }})</p>
-            <span class="mf-badge mf-badge--{{ order.order_status|status_class }}" style="font-size:13px;">{{ order.order_status }}</span>
+        <div class="mf-admin-head" style="padding-bottom:22px; border-bottom:1px solid #e5e5e5; margin-bottom:30px;">
+            <div>
+                <h5>Order {{ order.id }}</h5>
+                <span class="mf-sub" style="display:block; margin-top:6px; color:#6f6f6f;">Placed {{ order.created_at|date:"d M Y, h:i A" }} by <strong style="color:#111;">{{ order.user_name }}</strong> · {{ order.user_email }}</span>
+            </div>
+            <span class="mf-badge mf-badge--{{ order.order_status|status_class }}" style="font-size:12px; padding:7px 14px;">{{ order.order_status }}</span>
         </div>
 
         {% if order.payment.status == "Pending Verification" %}
         <div class="mf-notice">
             <h6>Verify {{ order.payment.method_label }} payment</h6>
-            <p>Check your {{ order.payment.method_label }} merchant account for <strong>৳{{ order.total|floatformat:2 }}</strong>
+            <p>Check your {{ order.payment.method_label }} merchant account for <strong>৳{{ order.total|floatformat:"2g" }}</strong>
                from <strong>{{ order.payment.sender_number }}</strong> with Transaction ID <strong>{{ order.payment.trx_id }}</strong>.</p>
-            <form method="post" style="display:inline-block; margin:8px 8px 0 0;">{% csrf_token %}<input type="hidden" name="action" value="verify_payment"><button class="mf-btn" type="submit">Payment received</button></form>
-            <form method="post" style="display:inline-block; margin-top:8px;" onsubmit="return confirm('Reject this payment? The order will be cancelled and stock restored.');">{% csrf_token %}<input type="hidden" name="action" value="reject_payment"><button class="mf-btn mf-btn--red" type="submit">Reject payment</button></form>
+            <div class="d-flex flex-wrap" style="gap:10px; margin-top:14px;">
+                <form method="post" style="margin:0;">{% csrf_token %}<input type="hidden" name="action" value="verify_payment"><button class="mf-btn mf-btn--sm" type="submit">✓ Payment received</button></form>
+                <form method="post" style="margin:0;" onsubmit="return confirm('Reject this payment? The order will be cancelled and stock restored.');">{% csrf_token %}<input type="hidden" name="action" value="reject_payment"><button class="mf-btn mf-btn--sm mf-btn--outline" type="submit">Reject payment</button></form>
+            </div>
         </div>
         {% endif %}
 
         {% if order.order_status != "Cancelled" %}
-        <form method="post" class="d-flex flex-wrap align-items-center mb-4" style="gap:12px;">
+        <form method="post" class="mf-admin-toolbar">
             {% csrf_token %}
             <input type="hidden" name="action" value="set_status">
-            <label style="margin:0; font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase;">Update order status</label>
-            <select name="order_status">
-                {% for s in order_statuses %}<option value="{{ s }}" {% if order.order_status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
-            </select>
-            <button type="submit" class="mf-btn mf-btn--sm">Save status</button>
+            <div>
+                <label class="mf-admin-label">Update order status</label>
+                <select name="order_status">
+                    {% for s in order_statuses %}<option value="{{ s }}" {% if order.order_status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="mf-btn mf-btn--sm" style="margin-bottom:6px;">Save status</button>
+            <p class="mf-form-note" style="margin:0 0 10px; flex-basis:100%;">Cancelling puts the items back in stock. A delivered Cash on Delivery order is marked as paid.</p>
         </form>
+        {% else %}
+        <div class="mf-notice mf-notice--dark"><p>This order is cancelled and its items are back in stock. It can no longer be changed.</p></div>
         {% endif %}
 
         {% include "store/_order_body.html" %}
 
-        <a href="{% url 'admin_orders' %}" class="mf-btn mf-btn--outline" style="margin-top:30px;">&larr; All orders</a>
+        <a href="{% url 'admin_orders' %}" class="mf-btn mf-btn--outline mf-btn--sm" style="margin-top:30px;">&larr; All orders</a>
     </div>
 </section>
 {% endblock %}
