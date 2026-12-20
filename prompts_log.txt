@@ -119,3 +119,180 @@ project, commit all source files (excluding secrets like .env and
 firebase-service-account.json via .gitignore), create a GitHub repository,
 and push the code."
 --------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #13]
+Topic: Shopping Cart Implementation (Per-User & Dynamic)
+Prompt:
+"Implement the full Shopping Cart feature using the MaleFashion theme:
+- Add items to cart from Home and Shop Catalog pages.
+- Update item quantities, remove items, and calculate live subtotals and total cost.
+- Persist each logged-in user's cart separately in Firebase Firestore (and use
+  Django sessions for guests).
+- Display the live cart item count and total price in the navigation bar on
+  every page."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #14]
+Topic: Professional Navbar & Auth/Cart UI Cleanup
+Prompt:
+"Refine the header navigation bar to eliminate duplicate links and match a
+clean, professional e-commerce layout:
+- Keep Sign in / Register (or User Profile / Logout) solely in the top bar.
+- Keep the center navigation clean (Home, Shop, and Profile when logged in).
+- Remove the duplicate 'Cart (0)' text link from the center menu and only
+  display the right-hand cart icon & total when the user is logged in."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #15]
+Topic: Theme-Matched Toast Notifications
+Prompt:
+"Replace the default Bootstrap alert banners (such as 'You have been logged
+out.') with sleek, theme-matched floating toast notifications in the
+MaleFashion palette (black, white, and red accents) with a close button and
+auto-dismiss so they never disrupt the page layout."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #16]
+Topic: Secure Customer-Only Registration & Admin Dashboard (MaleFashion Theme)
+Prompt:
+"Remove the public Admin/Seller role dropdown from registration so all public
+signups default securely to 'customer'. Then build a theme-matched, protected
+Admin Dashboard (/admin-dashboard/) accessible only to users whose Firestore
+role is 'admin', supporting adding, editing, stock-updating, and deleting
+products in real time."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #17]
+Topic: Dedicated Admin Login Page (No Public Registration)
+Prompt:
+"Create a dedicated, login-only Admin Sign In page (/admin-login/) styled in
+the MaleFashion theme with no registration link. Verify the user's role in
+Firebase Firestore is 'admin' (or 'seller') before granting access and
+redirecting to /admin-dashboard/."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #18]
+Topic: Continuing Development in Claude - Project Review, Prompt Logging & Run
+Prompt:
+"I started this clothing e-commerce project in Antigravity and will now
+continue development here. Keep following the same rule: log every prompt I
+give from now on in prompts_log.txt, each with a numbered headline, the topic
+name, and the refined English prompt. First, thoroughly review the entire
+project (README.md, commands.txt, the Python Django code, Firebase
+integration, templates, and static assets) to understand what has been built
+so far, then run the website and verify that it works."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #19]
+Topic: End-to-End QA Testing (Multi-User Login, Cart & Checkout) and Bug Fixing
+Prompt:
+"Thoroughly test the clothing e-commerce website against the project
+requirements document (User Accounts, Product Catalog, Shopping Cart,
+Checkout & Payment, Order Tracking, Product Management, Messaging, plus the
+non-functional requirements for security, usability and mobile-friendliness).
+- Register and log in with several different user accounts, and verify that
+  each user's session and cart are kept separate.
+- After logging in, select products, add them to the cart, update and remove
+  quantities, and check whether the order can proceed to checkout and payment.
+- Review every page and option for anything that does not match the
+  MaleFashion theme, looks out of place, or is broken, and fix those issues.
+- Keep logging each of my prompts in prompts_log.txt as an organized, refined
+  English prompt with a numbered headline and topic, so it can be presented
+  to my course instructor."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #20]
+Topic: Project Scope Lock & Checkout / Local Payment System Planning
+Prompt:
+"For the current phase, focus only on User Accounts, Product Catalog,
+Shopping Cart, and Checkout & Payment. Fix every remaining fault in these
+modules and keep the Admin side clean and well organized.
+After 'Add to Cart', the user should move through a professional checkout
+flow: a separate page to confirm the purchase and enter the shipping
+address, followed by a payment step that supports Bangladeshi mobile
+payment methods such as bKash and Nagad (sending money to the store's
+number), in the style of real e-commerce sites.
+Before writing any code, first explain in an organized way how the checkout
+and payment system will be structured. Continue recording each of my
+prompts in prompts_log.txt as a refined English prompt with a numbered
+headline and topic."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #21]
+Topic: Implementing Checkout, bKash/Nagad Payment & Remaining Fixes
+Prompt:
+"Proceed with the approved plan:
+1. Add a Product Details page with size selection (S/M/L/XL) and quantity.
+2. Make the cart size-aware, sortable catalog, POST-only cart removal, and
+   fix the remaining UI faults (toast position, newsletter form, checkout
+   button).
+3. Let users edit their profile, save a shipping address, and change their
+   password.
+4. Build a two-step checkout: a shipping address page with delivery charge
+   (inside Dhaka ৳60, outside ৳120), then a payment page supporting bKash,
+   Nagad (customer sends money to the store number and submits the sender
+   number and Transaction ID) and Cash on Delivery. On success, create the
+   order in Firestore, reduce stock safely, clear the cart, show an order
+   confirmation, and list orders on a 'My Orders' page with status.
+5. Add an Orders section to the Admin Dashboard to verify or reject payments
+   and update order status, plus a management command to create admin
+   accounts.
+Use demo store payment numbers for now, keep everything in the MaleFashion
+theme, and test the whole flow end to end."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #22]
+Topic: Men's-Only Clothing Catalog, Theme Consistency & Organized Forms
+Prompt:
+"This is a men's fashion clothing store, so the catalog must contain only
+men's clothing and footwear: shirts, t-shirts, polo shirts, pants, jeans,
+blazers, jackets, and shoes (a few sandals are acceptable). Remove all
+non-clothing items such as bags, backpacks, briefcases, perfume and
+cufflinks.
+Make sure every page and component follows the MaleFashion theme exactly:
+the same colour palette, fonts, buttons and spacing, so the whole site looks
+consistent and polished.
+Also reorganize all forms (sign in, register, admin sign in, profile,
+checkout, payment and admin product form) into a clean, consistent layout
+that is ready to present to my course instructor. Keep the scope as it is
+for now."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #23]
+Topic: Migrating Login to Firebase Authentication (Admin Access Fix)
+Prompt:
+"I created a user from the Firebase Console (Authentication > Add user), but
+I cannot sign in to the Admin panel with it. Explain why, and then switch
+the website's sign-in system to Firebase Authentication:
+- Register new customers in Firebase Authentication so Firebase stores and
+  protects the passwords.
+- Let any user created in the Firebase Console sign in to the website.
+- Keep user roles (customer / admin) in Firestore so an admin can be
+  promoted easily.
+- Automatically move the existing accounts to Firebase Authentication the
+  first time they sign in, without asking anyone to register again.
+- Update password change and the create_admin command to use Firebase
+  Authentication, and document the required Web API Key."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #24]
+Topic: Registering the Firebase Web App & Getting the Web API Key
+Prompt:
+"Explain where to find the Firebase Web API Key when the project has no apps
+yet. Guide me through registering a Web app in Firebase Project Settings,
+clarify whether the npm or <script> tag setup option is needed for a Django
+backend, and then add the Web API Key to the project's .env file and verify
+that Firebase Authentication sign-in works."
+--------------------------------------------------------------------------------

@@ -29,7 +29,7 @@ This platform supports core online clothing store workflows—browsing, searchin
 ## Non-Functional Requirements
 
 - **Performance:** Pages load quickly (under 2 seconds) even with multiple active users.
-- **Security:** Encrypted passwords (via Firebase Authentication) and HTTPS connections for all transactions.
+- **Security:** Passwords are stored and verified by Firebase Authentication (never in our database), CSRF protection on every form, POST-only actions for cart/order/product changes, and HTTPS in production.
 - **Usability:** Clean, intuitive, and mobile-friendly interface.
 - **Reliability:** High availability with proper error handling and regular data backups.
 - **Scalability:** Modular Django + Firebase architecture supporting growth in products and users.
@@ -40,9 +40,59 @@ This platform supports core online clothing store workflows—browsing, searchin
 
 Customers can interactively combine tops (shirts/t-shirts), bottoms (pants/jeans), and footwear in a single view to preview how items pair together, and add the complete curated outfit to their shopping cart with one click.
 
-## Setup Instructions (Planned)
+## Implementation Status (Current Phase)
 
-> Detailed environment variables and exact run commands will be updated as the Django project is scaffolded.
+| Module | Status | What works |
+|---|---|---|
+| User Accounts | Done | Firebase Authentication sign in/register, edit profile, saved shipping address, change password, Customer vs Admin/Seller roles |
+| Product Catalog | Done | Browse, search, filter (category, max price, rating), sort, product details page with sizes and stock |
+| Shopping Cart | Done | Size-aware items, quantity limits by stock, guest cart merged on sign in, per-user cart in Firestore |
+| Checkout & Payment | Done | Shipping address step, delivery charge (Dhaka ৳60 / outside ৳120), bKash / Nagad / Cash on Delivery |
+| Order status (My Orders) | Basic | Customers see their orders, payment status and delivery progress |
+| Admin / Seller Panel | Done | Products & stock management, order list with filters, payment verification, order status updates |
+| Messaging Service | Next phase | — |
+| Headline Feature | Next phase | — |
+
+### How the bKash / Nagad payment works
+
+The store uses the manual **Send Money + Transaction ID** method that many Bangladeshi online shops use:
+
+1. At checkout the customer chooses **bKash**, **Nagad**, or **Cash on Delivery**.
+2. For bKash/Nagad, the page shows the store's receiving number and the exact total.
+3. The customer sends the money from their own app, then enters their sending number and the **Transaction ID (TrxID)** from the SMS.
+4. The order is saved with payment status **Pending Verification**. Stock is reduced in a Firestore transaction so two buyers can't buy the last item twice. A TrxID can only be used once.
+5. The admin checks the merchant account and clicks **Payment received** (order moves to *Processing*) or **Reject payment** (order is cancelled and stock is restored).
+6. Cash on Delivery orders become **Paid** when the admin marks them *Delivered*.
+
+Store numbers are set in `.env` (`STORE_BKASH_NUMBER`, `STORE_NAGAD_NUMBER`). While `PAYMENT_DEMO_MODE=True` the payment page warns that the numbers are samples.
+
+### How sign-in works (Firebase Authentication)
+
+- **Passwords** are kept by **Firebase Authentication**. The site checks them through Firebase's sign-in API, so it needs the project's **Web API Key** (`FIREBASE_WEB_API_KEY` in `.env`).
+- **Profiles and roles** (`customer`, `seller`, `admin`) are kept in the Firestore `users` collection, one document per email.
+- Users added in **Firebase Console → Authentication → Add user** can sign in. They get a customer profile on their first sign-in.
+- To make someone an admin, run `python manage.py create_admin --email them@example.com --name "Name"`, or change their `role` to `admin` in Firestore.
+- Accounts from before Firebase Authentication (password hash in Firestore) are moved to Firebase Authentication automatically on their next sign-in.
+
+### Project structure
+
+```
+store/
+  auth_service.py          Sign in / register / password change with Firebase Authentication
+  firebase_service.py      Firestore access: user profiles, products, carts, orders, newsletter
+  views/
+    accounts.py            User Accounts
+    catalog.py             Product Catalog
+    cart.py                Shopping Cart
+    checkout.py            Checkout & Payment, My Orders
+    admin.py               Admin/Seller panel
+  templates/store/         MaleFashion-themed pages (partials start with "_")
+  templatetags/            Star ratings, size and status helpers
+  management/commands/     create_admin command
+seed_firebase.py           Uploads the sample products to Firestore
+```
+
+## Setup Instructions
 
 1. **Clone the repository:**
    ```bash
@@ -56,15 +106,24 @@ Customers can interactively combine tops (shirts/t-shirts), bottoms (pants/jeans
    ```
 3. **Install dependencies:**
    ```bash
-   pip install django firebase-admin python-dotenv
+   pip install -r requirements.txt
    ```
 4. **Configure Firebase:**
-   - Create a Firebase project and enable **Authentication**, **Firestore Database**, and **Storage**.
-   - Download the service account key JSON and configure its path in `.env` (never commit secrets to GitHub).
-5. **Run the development server:**
+   - Create a Firebase project and enable **Firestore Database** and **Authentication → Email/Password**.
+   - Download the service account key JSON into the project folder (never commit it).
+   - Copy `.env.example` to `.env` and set `FIREBASE_CREDENTIALS_PATH`, `FIREBASE_WEB_API_KEY` (Project settings → General → Web API Key) and the store payment numbers.
+5. **Load sample products and create an admin:**
    ```bash
+   python seed_firebase.py
+   python manage.py create_admin --email admin@yourstore.com --name "Store Admin" --set-password
+   ```
+   (Leave out `--set-password` to promote a user you already added in Firebase Console.)
+6. **Run the development server:**
+   ```bash
+   python manage.py migrate
    python manage.py runserver
    ```
+   Open http://127.0.0.1:8000/ (admin panel: http://127.0.0.1:8000/admin-login/).
 
 ## Submission Deliverables
 

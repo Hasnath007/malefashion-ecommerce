@@ -23,6 +23,116 @@
     <link rel="stylesheet" href="{% static 'css/owl.carousel.min.css' %}" type="text/css">
     <link rel="stylesheet" href="{% static 'css/slicknav.min.css' %}" type="text/css">
     <link rel="stylesheet" href="{% static 'css/style.css' %}" type="text/css">
+    <style>
+        :root {
+            --border: #e5e5e5;
+            --muted: #6f6f6f;
+            --accent: #e53637;
+        }
+        .product__item__pic .label.mf-soldout {
+            left: auto;
+            right: 0;
+            background: #111111;
+            color: #ffffff;
+        }
+        /* ===== MaleFashion UI kit (theme palette: #111111, #e53637, #f3f2ee, #6f6f6f, #b7b7b7) ===== */
+        /* Status badges (orders & payments) */
+        .mf-badge { display: inline-block; padding: 4px 10px; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; border: 1px solid; white-space: nowrap; }
+        .mf-badge--warn { color: #111111; border-color: #e5e5e5; background: #f3f2ee; }
+        .mf-badge--info { color: #ffffff; border-color: #111111; background: #111111; }
+        .mf-badge--ok { color: #111111; border-color: #111111; background: #ffffff; }
+        .mf-badge--ok::before { content: "\2713  "; }
+        .mf-badge--bad { color: #ffffff; border-color: #e53637; background: #e53637; }
+        /* Notices */
+        .mf-notice { background: #f3f2ee; border-left: 4px solid #e53637; padding: 18px 22px; margin-bottom: 28px; font-size: 14px; color: #3d3d3d; }
+        .mf-notice--dark { border-left-color: #111111; }
+        .mf-notice h5, .mf-notice h6 { font-weight: 800; color: #111111; margin-bottom: 6px; }
+        .mf-notice p:last-child { margin-bottom: 0; }
+        /* Buttons (same shape and type as the theme's primary-btn) */
+        .mf-btn { display: inline-block; border: 1px solid #111111; background: #111111; color: #ffffff; font-size: 13px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; padding: 13px 28px; cursor: pointer; line-height: 1.4; transition: all .2s; }
+        .mf-btn:hover { color: #ffffff; background: #e53637; border-color: #e53637; }
+        .mf-btn--outline { background: #ffffff; color: #111111; }
+        .mf-btn--outline:hover { background: #111111; border-color: #111111; color: #ffffff; }
+        .mf-btn--red { background: #e53637; border-color: #e53637; }
+        .mf-btn--red:hover { background: #111111; border-color: #111111; }
+        .mf-btn--sm { padding: 7px 14px; font-size: 11px; letter-spacing: 1.5px; }
+        .mf-btn--block { display: block; width: 100%; text-align: center; }
+        /* Form layout */
+        .mf-form-title { font-size: 13px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #111111; border-bottom: 1px solid #e1e1e1; padding-bottom: 14px; margin: 6px 0 24px; }
+        .mf-form-note { font-size: 13px; color: #6f6f6f; margin-top: -10px; margin-bottom: 22px; }
+        .mf-auth { max-width: 480px; margin: 0 auto; }
+        .mf-auth__foot { margin-top: 22px; padding-top: 18px; border-top: 1px solid #e5e5e5; text-align: center; font-size: 14px; color: #6f6f6f; }
+        .mf-auth__foot a { color: #111111; font-weight: 700; border-bottom: 2px solid #e53637; }
+        /* Checkout steps */
+        .mf-steps { display: flex; gap: 0; margin-bottom: 36px; border: 1px solid var(--border); }
+        .mf-steps li { flex: 1; list-style: none; padding: 14px 10px; text-align: center; font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #b7b7b7; border-right: 1px solid var(--border); }
+        .mf-steps li:last-child { border-right: none; }
+        .mf-steps li.done { color: #111; }
+        .mf-steps li.current { background: #111; color: #fff; }
+        .mf-error { color: var(--accent); font-size: 13px; margin-top: -18px; margin-bottom: 18px; }
+        .mf-panel { border: 1px solid var(--border); padding: 28px; background: #fff; }
+        .mf-panel h6 { font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 18px; }
+        .checkout__input select { width: 100%; height: 50px; border: 1px solid #e1e1e1; padding-left: 20px; font-size: 14px; color: #0d0d0d; margin-bottom: 30px; background: #fff; }
+        .checkout__input textarea { width: 100%; border: 1px solid #e1e1e1; padding: 12px 20px; font-size: 14px; color: #0d0d0d; margin-bottom: 30px; }
+        .checkout__input input { color: #111111; }
+        .checkout__input input:focus, .checkout__input textarea:focus { border-color: #111111; outline: none; }
+        .checkout__input .nice-select { float: none; width: 100%; height: 50px; line-height: 48px; border-radius: 0; border-color: #e1e1e1; margin-bottom: 30px; padding-left: 20px; font-size: 14px; }
+        .checkout__input .nice-select .list { width: 100%; border-radius: 0; max-height: 260px; overflow-y: auto; }
+        .mf-panel .checkout__input .nice-select { margin-bottom: 20px; }
+        /* Product name links must stay visible (theme hides every link in the card text) */
+        .product__item .product__item__text h6 a,
+        .product__item:hover .product__item__text h6 a { position: static; opacity: 1; visibility: visible; color: #111111; font-size: inherit; font-weight: inherit; }
+        /* Touch screens have no hover: always show the add-to-cart link */
+        @media (hover: none) {
+            .product__item .product__item__text a.add-cart { position: static; opacity: 1; visibility: visible; display: block; margin-bottom: 6px; }
+            .product__item:hover .product__item__text h6 { opacity: 1; }
+        }
+        .shop__product__option__right .nice-select .list { left: auto; right: 0; }
+        .mf-pay-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+        .mf-pay-badges span { border: 1px solid #3d3d3d; color: #b7b7b7; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 5px 10px; }
+        .shop__sidebar__categories ul { height: auto; overflow: visible; }
+        .shop__sidebar a.mf-active { color: #111111; font-weight: 700; }
+        .shop__sidebar a.mf-active::before { content: "\2014  "; color: #e53637; }
+        .mf-toast-container {
+            position: fixed;
+            top: 130px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 360px;
+            width: calc(100% - 48px);
+        }
+        .mf-toast {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            background: #111111;
+            color: #ffffff;
+            padding: 14px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+            border-left: 4px solid #e53637;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+        .mf-toast--success { border-left-color: #f3f2ee; }
+        .mf-toast--error { border-left-color: #e53637; }
+        .mf-toast--info { border-left-color: #6f6f6f; }
+        .mf-toast__close {
+            background: none;
+            border: none;
+            color: #aaaaaa;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0;
+        }
+        .mf-toast__close:hover { color: #ffffff; }
+    </style>
     {% block extra_head %}{% endblock %}
 </head>
 
@@ -48,13 +158,12 @@
         </div>
         <div class="offcanvas__nav__option">
             <a href="#" class="search-switch"><img src="{% static 'img/icon/search.png' %}" alt="Search"></a>
-            <a href="{% url 'catalog' %}"><img src="{% static 'img/icon/heart.png' %}" alt="Wishlist"></a>
-            <a href="{% url 'catalog' %}"><img src="{% static 'img/icon/cart.png' %}" alt="Cart"> <span>0</span></a>
-            <div class="price">৳0.00</div>
+            <a href="{% url 'cart' %}"><img src="{% static 'img/icon/cart.png' %}" alt="Cart"> <span>{{ cart_count }}</span></a>
+            <div class="price">৳{{ cart_total|floatformat:2 }}</div>
         </div>
         <div id="mobile-menu-wrap"></div>
         <div class="offcanvas__text">
-            <p>Free shipping, 30-day return or refund guarantee.</p>
+            <p>Men's fashion delivered across Bangladesh · Pay with bKash, Nagad or Cash on Delivery.</p>
         </div>
     </div>
     <!-- Offcanvas Menu End -->
@@ -66,7 +175,7 @@
                 <div class="row">
                     <div class="col-lg-6 col-md-7">
                         <div class="header__top__left">
-                            <p>Free shipping, 30-day return or refund guarantee.</p>
+                            <p>Men's fashion delivered across Bangladesh · Pay with bKash, Nagad or Cash on Delivery.</p>
                         </div>
                     </div>
                     <div class="col-lg-6 col-md-5">
@@ -102,16 +211,17 @@
                                 <a href="{% url 'catalog' %}">Shop</a>
                             </li>
                             {% if user_profile %}
+                            <li {% if request.resolver_match.url_name == 'orders' or request.resolver_match.url_name == 'order_detail' %}class="active"{% endif %}>
+                                <a href="{% url 'orders' %}">My Orders</a>
+                            </li>
                             <li {% if request.resolver_match.url_name == 'profile' %}class="active"{% endif %}>
                                 <a href="{% url 'profile' %}">Profile</a>
                             </li>
-                            {% else %}
-                            <li {% if request.resolver_match.url_name == 'login' %}class="active"{% endif %}>
-                                <a href="{% url 'login' %}">Login</a>
+                            {% if user_profile.role == 'admin' or user_profile.role == 'seller' %}
+                            <li {% if 'admin_' in request.resolver_match.url_name %}class="active"{% endif %}>
+                                <a href="{% url 'admin_dashboard' %}" style="color:#e53637;">Admin Panel</a>
                             </li>
-                            <li {% if request.resolver_match.url_name == 'register' %}class="active"{% endif %}>
-                                <a href="{% url 'register' %}">Register</a>
-                            </li>
+                            {% endif %}
                             {% endif %}
                         </ul>
                     </nav>
@@ -119,9 +229,8 @@
                 <div class="col-lg-3 col-md-3">
                     <div class="header__nav__option">
                         <a href="#" class="search-switch"><img src="{% static 'img/icon/search.png' %}" alt="Search"></a>
-                        <a href="{% url 'catalog' %}"><img src="{% static 'img/icon/heart.png' %}" alt="Wishlist"></a>
-                        <a href="{% url 'catalog' %}"><img src="{% static 'img/icon/cart.png' %}" alt="Cart"> <span>0</span></a>
-                        <div class="price">৳0.00</div>
+                        <a href="{% url 'cart' %}"><img src="{% static 'img/icon/cart.png' %}" alt="Cart"> <span>{{ cart_count }}</span></a>
+                        <div class="price">৳{{ cart_total|floatformat:2 }}</div>
                     </div>
                 </div>
             </div>
@@ -131,13 +240,26 @@
     <!-- Header Section End -->
 
     {% if messages %}
-    <div class="container" style="margin-top: 16px;">
+    <div class="mf-toast-container" id="mfToastContainer">
         {% for message in messages %}
-            <div class="alert {% if message.tags == 'error' %}alert-danger{% elif message.tags == 'success' %}alert-success{% else %}alert-info{% endif %}">
-                {{ message }}
+            <div class="mf-toast mf-toast--{% if message.tags == 'error' %}error{% elif message.tags == 'success' %}success{% else %}info{% endif %}" role="alert">
+                <span>{{ message }}</span>
+                <button type="button" class="mf-toast__close" onclick="this.parentElement.remove();" aria-label="Close">&times;</button>
             </div>
         {% endfor %}
     </div>
+    <script>
+        setTimeout(function () {
+            var c = document.getElementById('mfToastContainer');
+            if (c) {
+                Array.prototype.forEach.call(c.children, function (t) {
+                    t.style.opacity = '0';
+                    t.style.transform = 'translateX(20px)';
+                });
+                setTimeout(function () { if (c.parentNode) c.parentNode.removeChild(c); }, 400);
+            }
+        }, 4000);
+    </script>
     {% endif %}
 
     {% block content %}{% endblock %}
@@ -152,17 +274,18 @@
                             <a href="{% url 'home' %}"><img src="{% static 'img/footer-logo.png' %}" alt="MaleFashion"></a>
                         </div>
                         <p>The customer is at the heart of our unique business model, including our upcoming AI Outfit Builder.</p>
-                        <a href="#"><img src="{% static 'img/payment.png' %}" alt="Payments"></a>
+                        <div class="mf-pay-badges"><span>bKash</span><span>Nagad</span><span>Cash on Delivery</span></div>
                     </div>
                 </div>
                 <div class="col-lg-2 offset-lg-1 col-md-3 col-sm-6">
                     <div class="footer__widget">
                         <h6>Shopping</h6>
                         <ul>
-                            <li><a href="{% url 'catalog' %}">Clothing Store</a></li>
-                            <li><a href="{% url 'catalog' %}?category=Footwear">Trending Shoes</a></li>
-                            <li><a href="{% url 'catalog' %}?category=Accessories">Accessories</a></li>
-                            <li><a href="{% url 'catalog' %}">Full Catalog</a></li>
+                            <li><a href="{% url 'catalog' %}?category=Shirts">Shirts</a></li>
+                            <li><a href="{% url 'catalog' %}?category=T-Shirts">T-Shirts</a></li>
+                            <li><a href="{% url 'catalog' %}?category=Jackets">Jackets</a></li>
+                            <li><a href="{% url 'catalog' %}?category=Pants">Pants</a></li>
+                            <li><a href="{% url 'catalog' %}?category=Footwear">Footwear</a></li>
                         </ul>
                     </div>
                 </div>
@@ -173,6 +296,8 @@
                             <li><a href="{% url 'login' %}">Sign In</a></li>
                             <li><a href="{% url 'register' %}">Create Account</a></li>
                             <li><a href="{% url 'profile' %}">My Profile</a></li>
+                            <li><a href="{% url 'orders' %}">My Orders</a></li>
+                            <li><a href="{% url 'admin_login' %}">Admin Login</a></li>
                         </ul>
                     </div>
                 </div>
@@ -181,8 +306,9 @@
                         <h6>Newsletter</h6>
                         <div class="footer__newslatter">
                             <p>Be the first to know about new arrivals, look books, sales &amp; promos!</p>
-                            <form action="#">
-                                <input type="text" placeholder="Your email">
+                            <form action="{% url 'newsletter_subscribe' %}" method="post">
+                                {% csrf_token %}
+                                <input type="email" name="email" placeholder="Your email" required>
                                 <button type="submit"><span class="icon_mail_alt"></span></button>
                             </form>
                         </div>
@@ -222,6 +348,20 @@
     <script src="{% static 'js/mixitup.min.js' %}"></script>
     <script src="{% static 'js/owl.carousel.min.js' %}"></script>
     <script src="{% static 'js/main.js' %}"></script>
+
+    <!-- Quick "Add to Cart" for one-size products (sends a CSRF-protected POST) -->
+    <form id="mfQuickAddForm" method="post" style="display:none;">{% csrf_token %}<input type="hidden" name="quantity" value="1"></form>
+    <script>
+        document.addEventListener('click', function (e) {
+            var link = e.target.closest('.js-quick-add');
+            if (!link) return;
+            e.preventDefault();
+            var form = document.getElementById('mfQuickAddForm');
+            form.action = link.getAttribute('data-url');
+            form.submit();
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
 </body>
 
 </html>
