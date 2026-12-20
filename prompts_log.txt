@@ -296,3 +296,16 @@ clarify whether the npm or <script> tag setup option is needed for a Django
 backend, and then add the Web API Key to the project's .env file and verify
 that Firebase Authentication sign-in works."
 --------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #25]
+Topic: Forgot Password / Reset Password for Customers (Feature Branches on GitHub)
+Prompt:
+"A clothing store must let customers who forget their password reset it.
+Add a complete 'Forgot password' process for customers only (not admins):
+request a reset link by email, then choose a new password on the site.
+Do this work on its own Git branch, and organize the project's existing work
+into separate feature branches (one per functionality, e.g. catalog, cart,
+checkout, admin, authentication) so the GitHub history clearly shows that
+development was done across multiple branches."
+--------------------------------------------------------------------------------

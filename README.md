@@ -44,7 +44,7 @@ Customers can interactively combine tops (shirts/t-shirts), bottoms (pants/jeans
 
 | Module | Status | What works |
 |---|---|---|
-| User Accounts | Done | Firebase Authentication sign in/register, edit profile, saved shipping address, change password, Customer vs Admin/Seller roles |
+| User Accounts | Done | Firebase Authentication sign in/register, forgot/reset password by email, edit profile, saved shipping address, change password, Customer vs Admin/Seller roles |
 | Product Catalog | Done | Browse, search, filter (category, max price, rating), sort, product details page with sizes and stock |
 | Shopping Cart | Done | Size-aware items, quantity limits by stock, guest cart merged on sign in, per-user cart in Firestore |
 | Checkout & Payment | Done | Shipping address step, delivery charge (Dhaka ৳60 / outside ৳120), bKash / Nagad / Cash on Delivery |
@@ -73,6 +73,13 @@ Store numbers are set in `.env` (`STORE_BKASH_NUMBER`, `STORE_NAGAD_NUMBER`). Wh
 - Users added in **Firebase Console → Authentication → Add user** can sign in. They get a customer profile on their first sign-in.
 - To make someone an admin, run `python manage.py create_admin --email them@example.com --name "Name"`, or change their `role` to `admin` in Firestore.
 - Accounts from before Firebase Authentication (password hash in Firestore) are moved to Firebase Authentication automatically on their next sign-in.
+
+### Forgot password (customers)
+
+1. On **Sign in**, the customer clicks **Forgot password?** and enters their email (`/forgot-password/`).
+2. Firebase emails a one-time reset link (valid for 1 hour). The page shows the same message whether or not the email is registered, so it cannot be used to find out who has an account. One request per minute per browser.
+3. The link opens **Choose a new password** (`/reset-password/`), where the customer types the new password twice. Expired or already-used links show a clear message with a button to request a new one.
+4. To make the email link open our themed page instead of Firebase's default page: Firebase Console → **Authentication → Templates → Password reset → ✏️ → Customize action URL** → `http://localhost:8001/reset-password/` (use the live domain in production). Firebase's default page also works without this step.
 
 ### Project structure
 

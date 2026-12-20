@@ -1,4 +1,6 @@
-"""User Accounts: register, login, logout, profile, address and password."""
+"""User Accounts: register, login, logout, forgotten password, profile, address and password."""
+import time
+
 from django.contrib import messages
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
@@ -51,6 +53,68 @@ def login_view(request):
         return _redirect_after_login(request)
 
     return render(request, "store/login.html", base_context(request, next=request.GET.get("next", "")))
+
+
+RESET_EMAIL_COOLDOWN = 60  # seconds between reset emails from one browser
+
+
+def forgot_password_view(request):
+    """Step 1 of a password reset: Firebase emails the customer a one-time link."""
+    sent_to = request.session.get("reset_sent_to", "")
+    email = request.POST.get("email", "").strip().lower() if request.method == "POST" else sent_to
+
+    if request.method == "POST":
+        wait = RESET_EMAIL_COOLDOWN - int(time.time() - request.session.get("reset_sent_at", 0))
+        if wait > 0:
+            messages.error(request, f"Please wait {wait} seconds before requesting another email.")
+        else:
+            try:
+                auth_service.send_password_reset(email)
+            except auth_service.AuthError as exc:
+                messages.error(request, str(exc))
+            else:
+                request.session["reset_sent_to"] = email
+                request.session["reset_sent_at"] = time.time()
+                return redirect("forgot_password")
+
+    return render(request, "store/forgot_password.html", base_context(request, email=email, sent_to=sent_to))
+
+
+def reset_password_view(request):
+    """
+    Step 2: the link in the email opens this page (?mode=resetPassword&oobCode=...).
+    It works when Firebase's email template "action URL" points to /reset-password/.
+    """
+    oob_code = request.POST.get("oobCode") or request.GET.get("oobCode", "")
+    mode = request.GET.get("mode", "resetPassword")
+    ctx = {"oob_code": oob_code}
+
+    if request.method == "GET" and mode != "resetPassword":
+        ctx["link_error"] = "This link is not a password reset link."
+        return render(request, "store/reset_password.html", base_context(request, **ctx))
+
+    try:
+        ctx["account_email"] = auth_service.check_reset_code(oob_code)
+    except auth_service.AuthError as exc:
+        ctx["link_error"] = str(exc)
+        return render(request, "store/reset_password.html", base_context(request, **ctx))
+
+    if request.method == "POST":
+        new_password = request.POST.get("new_password", "")
+        if new_password != request.POST.get("confirm_password", ""):
+            messages.error(request, "The two passwords do not match.")
+        else:
+            try:
+                email = auth_service.reset_password(oob_code, new_password)
+            except auth_service.AuthError as exc:
+                messages.error(request, str(exc))
+            else:
+                for key in ("user", "reset_sent_to", "reset_sent_at"):
+                    request.session.pop(key, None)
+                messages.success(request, f"Your password has been changed. Sign in as {email} with your new password.")
+                return redirect("login")
+
+    return render(request, "store/reset_password.html", base_context(request, **ctx))
 
 
 def logout_view(request):
