@@ -59,10 +59,25 @@ def login_required(view):
     return wrapper
 
 
+def _refresh_role(request, user):
+    """
+    Re-read the role from Firestore so that removing someone's admin role
+    takes effect at once, not only after they sign out.
+    """
+    if not user or not firebase_service.is_firebase_connected():
+        return user
+    profile = firebase_service.get_user(user.get("email", ""))
+    role = (profile or {}).get("role", "customer")
+    if role != user.get("role"):
+        user = {**user, "role": role}
+        request.session["user"] = user
+    return user
+
+
 def admin_required(view):
     @wraps(view)
     def wrapper(request, *args, **kwargs):
-        user = current_user(request)
+        user = _refresh_role(request, current_user(request))
         if not is_admin(user):
             messages.error(request, "Admin access required.")
             return redirect("admin_login" if not user else "home")

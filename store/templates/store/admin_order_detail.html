@@ -35,7 +35,7 @@
             <span class="mf-badge mf-badge--{{ order.order_status|status_class }}" style="font-size:12px; padding:7px 14px;">{{ order.order_status }}</span>
         </div>
 
-        {% if order.payment.status == "Pending Verification" %}
+        {% if awaiting_payment %}
         <div class="mf-notice">
             <h6>Verify {{ order.payment.method_label }} payment</h6>
             <p>Check your {{ order.payment.method_label }} merchant account for <strong>৳{{ order.total|floatformat:"2g" }}</strong>
@@ -47,21 +47,27 @@
         </div>
         {% endif %}
 
-        {% if order.order_status != "Cancelled" %}
+        {% if next_statuses %}
         <form method="post" class="mf-admin-toolbar">
             {% csrf_token %}
             <input type="hidden" name="action" value="set_status">
             <div>
                 <label class="mf-admin-label">Update order status</label>
                 <select name="order_status">
-                    {% for s in order_statuses %}<option value="{{ s }}" {% if order.order_status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+                    <option value="{{ order.order_status }}" selected>{{ order.order_status }} (current)</option>
+                    {% for s in next_statuses %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
                 </select>
             </div>
             <button type="submit" class="mf-btn mf-btn--sm" style="margin-bottom:6px;">Save status</button>
-            <p class="mf-form-note" style="margin:0 0 10px; flex-basis:100%;">Cancelling puts the items back in stock. A delivered Cash on Delivery order is marked as paid.</p>
+            <p class="mf-form-note" style="margin:0 0 10px; flex-basis:100%;">
+                {% if awaiting_payment %}Verify the payment above before processing or shipping. The order can still be cancelled.
+                {% else %}Orders only move forward. Cancelling puts the items back in stock. A delivered Cash on Delivery order is marked as paid.{% endif %}
+            </p>
         </form>
-        {% else %}
+        {% elif order.order_status == "Cancelled" %}
         <div class="mf-notice mf-notice--dark"><p>This order is cancelled and its items are back in stock. It can no longer be changed.</p></div>
+        {% else %}
+        <div class="mf-notice mf-notice--dark"><p>This order has been delivered. Its status is final.</p></div>
         {% endif %}
 
         {% include "store/_order_body.html" %}

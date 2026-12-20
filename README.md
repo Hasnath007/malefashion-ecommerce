@@ -49,7 +49,7 @@ Customers can interactively combine tops (shirts/t-shirts), bottoms (pants/jeans
 | Shopping Cart | Done | Size-aware items, quantity limits by stock, guest cart merged on sign in, per-user cart in Firestore |
 | Checkout & Payment | Done | Shipping address step, delivery charge (Dhaka ৳60 / outside ৳120), bKash / Nagad / Cash on Delivery |
 | Order status (My Orders) | Basic | Customers see their orders, payment status and delivery progress |
-| Admin / Seller Panel | Done | Products & stock management, product photo upload with preview (JPG/PNG/WEBP, 5 MB, auto-resized to 1600 px), order list with filters, payment verification, order status updates |
+| Admin / Seller Panel | Done | Products & stock management (validated form: price > ৳0, whole-number stock, no duplicate names, category matching), orders move forward only and unpaid bKash/Nagad orders must be verified before shipping, admin role re-checked on every request, product photo upload with preview (JPG/PNG/WEBP, 5 MB, auto-resized to 1600 px), order list with filters, payment verification, order status updates |
 | Messaging Service | Next phase | — |
 | Headline Feature | Next phase | — |
 

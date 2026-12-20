@@ -48,32 +48,31 @@
             <div class="col-lg-4 mb-4">
                 <div class="mf-panel mf-admin-form mf-admin-form-panel mf-admin-form-sticky">
                     <h6 class="mf-form-title">{% if edit_product %}Edit product{% else %}Add new product{% endif %}</h6>
-                    <form method="post" action="{% if edit_product %}{% url 'admin_edit_product' edit_product.id %}{% else %}{% url 'admin_add_product' %}{% endif %}" enctype="multipart/form-data">
+                    <form method="post" action="{% if edit_product %}{% url 'admin_edit_product' edit_product.id %}{% else %}{% url 'admin_add_product' %}{% endif %}" enctype="multipart/form-data" id="mfProductForm">
                         {% csrf_token %}
                         <div class="checkout__input">
                             <p>Product name<span>*</span></p>
-                            <input type="text" name="name" required value="{{ edit_product.name|default:'' }}" placeholder="e.g. Slim Fit Linen Shirt">
+                            <input type="text" name="name" required value="{{ form.name|default:'' }}" placeholder="e.g. Slim Fit Linen Shirt">
                         </div>
                         <div class="checkout__input">
                             <p>Category<span>*</span></p>
-                            <input type="text" name="category" required list="mfCategories" value="{{ edit_product.category|default:'' }}" placeholder="Shirts, Pants, Blazers...">
+                            <input type="text" name="category" required list="mfCategories" value="{{ form.category|default:'' }}" placeholder="Shirts, Pants, Blazers...">
                             <datalist id="mfCategories">
-                                <option value="Shirts"><option value="T-Shirts"><option value="Polo Shirts">
-                                <option value="Sweatshirts"><option value="Jackets"><option value="Blazers">
-                                <option value="Pants"><option value="Jeans"><option value="Footwear">
+                                {% for c in categories %}<option value="{{ c }}">{% endfor %}
                             </datalist>
+                            <p class="mf-form-note" style="margin-top:-10px;">Pick from the list. A close spelling (e.g. "tshirt") is matched to the existing category.</p>
                         </div>
                         <div class="row">
                             <div class="col-6">
                                 <div class="checkout__input">
                                     <p>Price (৳)<span>*</span></p>
-                                    <input type="number" name="price" step="0.01" min="0" required value="{{ edit_product.price|default:'' }}">
+                                    <input type="number" name="price" step="0.01" min="0.01" required value="{{ form.price|default:'' }}">
                                 </div>
                             </div>
                             <div class="col-6">
                                 <div class="checkout__input">
                                     <p>Stock<span>*</span></p>
-                                    <input type="number" name="stock" min="0" required value="{{ edit_product.stock|default:'10' }}">
+                                    <input type="number" name="stock" min="0" required value="{% if form %}{{ form.stock }}{% else %}10{% endif %}">
                                 </div>
                             </div>
                         </div>
@@ -81,13 +80,13 @@
                             <div class="col-6">
                                 <div class="checkout__input">
                                     <p>Rating (1–5)</p>
-                                    <input type="number" name="rating" step="0.1" min="1" max="5" value="{{ edit_product.rating|default:'4.5' }}">
+                                    <input type="number" name="rating" step="0.1" min="1" max="5" value="{{ form.rating|default:'4.5' }}">
                                 </div>
                             </div>
                             <div class="col-6">
                                 <div class="checkout__input">
                                     <p>Sizes</p>
-                                    <input type="text" name="sizes" value="{{ edit_product.size_list|default:'' }}" placeholder="Auto">
+                                    <input type="text" name="sizes" value="{{ form.size_list|default:'' }}" placeholder="Auto">
                                 </div>
                             </div>
                         </div>
@@ -95,7 +94,7 @@
                         <div class="checkout__input mf-img-field">
                             <p>Product image</p>
                             <div class="mf-img-pick">
-                                <img class="mf-img-preview" id="mf-img-preview" src="{{ edit_product.image_url|default:'/static/img/product/product-2.jpg' }}" alt="Image preview">
+                                <img class="mf-img-preview" id="mf-img-preview" src="{{ form.image_url|default:'/static/img/product/product-2.jpg' }}" alt="Image preview">
                                 <div class="mf-img-pick__body">
                                     <label class="mf-btn mf-btn--outline mf-btn--sm mf-img-btn">
                                         Choose image
@@ -108,11 +107,11 @@
                         </div>
                         <div class="checkout__input">
                             <p>Or image URL</p>
-                            <input type="text" name="image_url" id="mf-img-url" value="{{ edit_product.image_url|default:'/static/img/product/product-2.jpg' }}">
+                            <input type="text" name="image_url" id="mf-img-url" value="{{ form.image_url|default:'/static/img/product/product-2.jpg' }}">
                         </div>
                         <div class="checkout__input">
                             <p>Description</p>
-                            <textarea name="description" rows="3" placeholder="Short product description...">{{ edit_product.description|default:'' }}</textarea>
+                            <textarea name="description" rows="3" placeholder="Short product description...">{{ form.description|default:'' }}</textarea>
                         </div>
                         <button type="submit" class="mf-btn mf-btn--block">{% if edit_product %}Save changes{% else %}+ Add product{% endif %}</button>
                         {% if edit_product %}
@@ -175,6 +174,14 @@
     </div>
 </section>
 <script>
+(function () {
+    // One click = one product: stop double submits.
+    var productForm = document.getElementById("mfProductForm");
+    if (productForm) productForm.addEventListener("submit", function () {
+        var btn = productForm.querySelector('button[type="submit"]');
+        if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
+    });
+})();
 (function () {
     var file = document.getElementById("mf-img-file");
     var url = document.getElementById("mf-img-url");
