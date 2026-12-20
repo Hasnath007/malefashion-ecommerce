@@ -1,0 +1,166 @@
+{% extends "store/base.html" %}
+{% block title %}Male-Fashion | Payment{% endblock %}
+
+{% block extra_head %}
+<style>
+  .mf-pay-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 28px; }
+  .mf-pay-option { position: relative; border: 2px solid var(--border); padding: 18px 14px; cursor: pointer; text-align: center; transition: border-color .2s; margin: 0; }
+  .mf-pay-option input { position: absolute; opacity: 0; }
+  .mf-pay-option strong { display: block; font-size: 17px; font-weight: 800; color: #111; }
+  .mf-pay-option small { color: var(--muted); font-size: 12px; }
+  .mf-pay-option .mf-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+  .mf-pay-option.is-active { border-color: #111; box-shadow: inset 0 0 0 1px #111; }
+  .mf-pay-panel { display: none; border: 1px solid var(--border); padding: 24px; margin-bottom: 26px; background: #fafafa; }
+  .mf-pay-panel.is-active { display: block; }
+  .mf-pay-panel ol { padding-left: 18px; margin-bottom: 20px; }
+  .mf-pay-panel ol li { font-size: 15px; color: #3d3d3d; margin-bottom: 8px; line-height: 1.6; }
+  .mf-number { display: inline-flex; align-items: center; gap: 10px; background: #111; color: #fff; padding: 6px 12px; font-weight: 800; letter-spacing: 1px; }
+  .mf-number button { background: none; border: 1px solid #555; color: #fff; font-size: 11px; padding: 2px 8px; cursor: pointer; letter-spacing: 1px; }
+  .mf-amount { font-weight: 800; color: var(--accent); }
+  .mf-ship-box { border: 1px solid var(--border); padding: 18px 20px; margin-bottom: 30px; font-size: 14px; line-height: 1.7; color: #3d3d3d; }
+  .mf-ship-box a { float: right; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--accent); }
+  @media (max-width: 575px) { .mf-pay-options { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="breadcrumb-option">
+    <div class="container">
+        <div class="breadcrumb__text">
+            <h4>Checkout</h4>
+            <div class="breadcrumb__links">
+                <a href="{% url 'home' %}">Home</a>
+                <a href="{% url 'checkout' %}">Shipping</a>
+                <span>Payment</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="checkout spad">
+    <div class="container">
+        <ul class="mf-steps">
+            <li class="done">1. Cart</li>
+            <li class="done">2. Shipping</li>
+            <li class="current">3. Payment</li>
+            <li>4. Done</li>
+        </ul>
+        <form method="post" novalidate id="mfPaymentForm">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-lg-8 col-md-6">
+                    <h6 class="checkout__title">Deliver to</h6>
+                    <div class="mf-ship-box">
+                        <a href="{% url 'checkout' %}">Change</a>
+                        <strong style="color:#111;">{{ shipping.full_name }}</strong> · {{ shipping.phone }}<br>
+                        {{ shipping.address }}, {{ shipping.area }}, {{ shipping.district }}, {{ shipping.division }}
+                        {% if shipping.note %}<br><em>Note: {{ shipping.note }}</em>{% endif %}
+                    </div>
+
+                    <h6 class="checkout__title">Payment method</h6>
+                    {% if demo_mode %}
+                    <div class="mf-notice"><strong style="color:#111;">Demo store:</strong> these are sample receiving numbers. Do not send real money — enter any test Transaction ID (8–12 letters/numbers).</div>
+                    {% endif %}
+
+                    <div class="mf-pay-options">
+                        <label class="mf-pay-option {% if form.method == 'bkash' %}is-active{% endif %}" data-target="bkash">
+                            <input type="radio" name="method" value="bkash" {% if form.method == 'bkash' %}checked{% endif %}>
+                            <strong><span class="mf-dot" style="background:#e2136e;"></span>bKash</strong>
+                            <small>Send Money</small>
+                        </label>
+                        <label class="mf-pay-option {% if form.method == 'nagad' %}is-active{% endif %}" data-target="nagad">
+                            <input type="radio" name="method" value="nagad" {% if form.method == 'nagad' %}checked{% endif %}>
+                            <strong><span class="mf-dot" style="background:#f7941d;"></span>Nagad</strong>
+                            <small>Send Money</small>
+                        </label>
+                        <label class="mf-pay-option {% if form.method == 'cod' %}is-active{% endif %}" data-target="cod">
+                            <input type="radio" name="method" value="cod" {% if form.method == 'cod' %}checked{% endif %}>
+                            <strong><span class="mf-dot" style="background:#111;"></span>Cash</strong>
+                            <small>On Delivery</small>
+                        </label>
+                    </div>
+                    {% if errors.method %}<p class="mf-error" style="margin-top:0;">{{ errors.method }}</p>{% endif %}
+
+                    <div class="mf-pay-panel {% if form.method == 'bkash' %}is-active{% endif %}" id="panel-bkash">
+                        <ol>
+                            <li>Open your bKash app (or dial *247#) and choose <strong>Send Money</strong>.</li>
+                            <li>Send <span class="mf-amount">৳{{ grand_total|floatformat:2 }}</span> to
+                                <span class="mf-number">{{ bkash_number }} <button type="button" data-copy="{{ bkash_number }}">Copy</button></span></li>
+                            <li>Write your name in the reference, then confirm with your PIN in the bKash app.</li>
+                            <li>Enter the number you sent from and the <strong>Transaction ID (TrxID)</strong> from the SMS below.</li>
+                        </ol>
+                    </div>
+                    <div class="mf-pay-panel {% if form.method == 'nagad' %}is-active{% endif %}" id="panel-nagad">
+                        <ol>
+                            <li>Open your Nagad app (or dial *167#) and choose <strong>Send Money</strong>.</li>
+                            <li>Send <span class="mf-amount">৳{{ grand_total|floatformat:2 }}</span> to
+                                <span class="mf-number">{{ nagad_number }} <button type="button" data-copy="{{ nagad_number }}">Copy</button></span></li>
+                            <li>Confirm with your PIN in the Nagad app.</li>
+                            <li>Enter the number you sent from and the <strong>Transaction ID</strong> from the SMS below.</li>
+                        </ol>
+                    </div>
+                    <div class="mf-pay-panel {% if form.method == 'cod' %}is-active{% endif %}" id="panel-cod">
+                        <p style="margin:0; font-size:15px;">Pay <span class="mf-amount">৳{{ grand_total|floatformat:2 }}</span> in cash to the delivery person when you receive your order.</p>
+                    </div>
+
+                    <div id="mfMobileFields" {% if form.method == 'cod' %}style="display:none;"{% endif %}>
+                        <div class="row">
+                            <div class="col-lg-6">
+                                <div class="checkout__input">
+                                    <p>Your sending number<span>*</span></p>
+                                    <input type="tel" name="sender_number" value="{{ form.sender_number }}" placeholder="01XXXXXXXXX">
+                                </div>
+                                {% if errors.sender_number %}<p class="mf-error">{{ errors.sender_number }}</p>{% endif %}
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="checkout__input">
+                                    <p>Transaction ID<span>*</span></p>
+                                    <input type="text" name="trx_id" value="{{ form.trx_id }}" placeholder="e.g. 9BG4KX2PQR" style="text-transform:uppercase;" maxlength="12">
+                                </div>
+                                {% if errors.trx_id %}<p class="mf-error">{{ errors.trx_id }}</p>{% endif %}
+                            </div>
+                        </div>
+                        <p style="font-size:13px; color:#6f6f6f;">Our team checks every Transaction ID before shipping. Your order shows <em>Payment Pending Verification</em> until then.</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    {% include "store/_checkout_summary.html" %}
+                    <button type="submit" class="site-btn" style="width:100%; margin-top:-10px;">Place order</button>
+                    <a href="{% url 'checkout' %}" style="display:block; text-align:center; margin-top:14px; color:#6f6f6f; font-size:14px;">&larr; Back to shipping</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        var options = document.querySelectorAll('.mf-pay-option');
+        var mobileFields = document.getElementById('mfMobileFields');
+        options.forEach(function (opt) {
+            opt.addEventListener('click', function () {
+                options.forEach(function (o) { o.classList.remove('is-active'); });
+                opt.classList.add('is-active');
+                opt.querySelector('input').checked = true;
+                document.querySelectorAll('.mf-pay-panel').forEach(function (p) { p.classList.remove('is-active'); });
+                document.getElementById('panel-' + opt.dataset.target).classList.add('is-active');
+                mobileFields.style.display = opt.dataset.target === 'cod' ? 'none' : '';
+            });
+        });
+        document.querySelectorAll('[data-copy]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                navigator.clipboard && navigator.clipboard.writeText(btn.dataset.copy.replace(/-/g, ''));
+                btn.textContent = 'Copied';
+                setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+            });
+        });
+        document.getElementById('mfPaymentForm').addEventListener('submit', function (e) {
+            var btn = this.querySelector('.site-btn');
+            btn.disabled = true;
+            btn.textContent = 'Placing order...';
+        });
+    })();
+</script>
+{% endblock %}

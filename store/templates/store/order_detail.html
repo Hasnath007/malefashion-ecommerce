@@ -1,0 +1,60 @@
+{% extends "store/base.html" %}
+{% load store_extras %}
+{% block title %}Male-Fashion | Order {{ order.id }}{% endblock %}
+{% block extra_head %}{% include "store/_order_styles.html" %}{% endblock %}
+
+{% block content %}
+<section class="breadcrumb-option">
+    <div class="container">
+        <div class="breadcrumb__text">
+            <h4>Order {{ order.id }}</h4>
+            <div class="breadcrumb__links">
+                <a href="{% url 'home' %}">Home</a>
+                <a href="{% url 'orders' %}">My Orders</a>
+                <span>{{ order.id }}</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="spad">
+    <div class="container">
+        {% if just_placed %}
+        <ul class="mf-steps">
+            <li class="done">1. Cart</li>
+            <li class="done">2. Shipping</li>
+            <li class="done">3. Payment</li>
+            <li class="current">4. Done</li>
+        </ul>
+        <div class="mf-notice mf-notice--dark">
+            <h5>Thank you! Your order has been placed.</h5>
+            <p>Order number <strong>{{ order.id }}</strong>.
+            {% if order.payment.status == "Pending Verification" %}We'll verify your {{ order.payment.method_label }} payment and start processing your order shortly.
+            {% else %}Please keep ৳{{ order.total|floatformat:2 }} ready for the delivery person.{% endif %}</p>
+        </div>
+        {% endif %}
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap mb-4" style="gap:10px;">
+            <p style="margin:0; color:#6f6f6f;">Placed on {{ order.created_at|date:"d M Y, h:i A" }}</p>
+            <span class="mf-badge mf-badge--{{ order.order_status|status_class }}" style="font-size:13px;">{{ order.order_status }}</span>
+        </div>
+
+        {% if order.order_status == "Cancelled" %}
+            <div class="mf-notice"><p>This order was cancelled{% if order.payment.status == "Rejected" %} because the payment could not be verified{% endif %}.</p></div>
+        {% else %}
+        <ul class="mf-track">
+            {% for step in steps %}
+            <li class="{% if forloop.counter0 <= order_step %}reached{% endif %}" data-step="{{ step }}">{{ step }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        {% include "store/_order_body.html" %}
+
+        <div style="margin-top:36px;">
+            <a href="{% url 'orders' %}" class="mf-btn">All my orders</a>
+            <a href="{% url 'catalog' %}" class="mf-btn mf-btn--outline" style="margin-left:10px;">Continue shopping</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

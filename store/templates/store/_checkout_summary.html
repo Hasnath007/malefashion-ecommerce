@@ -1,0 +1,16 @@
+<div class="checkout__order">
+    <h4 class="order__title">Your order</h4>
+    <div class="checkout__order__products">Product <span>Total</span></div>
+    <ul class="checkout__total__products">
+        {% for item in cart_items %}
+        <li>{{ forloop.counter|stringformat:"02d" }}. {{ item.name }}{% if item.size != "One Size" %} ({{ item.size }}){% endif %} × {{ item.quantity }} <span>৳{{ item.line_total|floatformat:2 }}</span></li>
+        {% endfor %}
+    </ul>
+    <ul class="checkout__total__all">
+        <li>Subtotal <span>৳{{ cart_subtotal|floatformat:2 }}</span></li>
+        <li>Delivery
+            <span id="mfDeliveryFee">{% if delivery_fee is not None %}৳{{ delivery_fee|floatformat:2 }}{% else %}—{% endif %}</span>
+        </li>
+        <li>Total <span id="mfGrandTotal">৳{{ grand_total|floatformat:2 }}</span></li>
+    </ul>
+</div>
