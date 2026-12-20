@@ -1,0 +1,73 @@
+{% extends "store/base.html" %}
+{% load store_extras %}
+{% block title %}Male-Fashion | Admin · Orders{% endblock %}
+
+{% block content %}
+<section class="breadcrumb-option">
+    <div class="container">
+        <div class="breadcrumb__text">
+            <h4>Admin Dashboard</h4>
+            <div class="breadcrumb__links">
+                <a href="{% url 'home' %}">Home</a>
+                <a href="{% url 'admin_dashboard' %}">Admin</a>
+                <span>Orders</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="spad">
+    <div class="container">
+        {% include "store/_admin_nav.html" %}
+
+        <form method="get" class="d-flex flex-wrap align-items-end mb-4" style="gap:14px;">
+            <div>
+                <label style="font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; display:block;">Order status</label>
+                <select name="status" onchange="this.form.submit()">
+                    <option value="">All</option>
+                    {% for s in order_statuses %}<option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+                </select>
+            </div>
+            <div>
+                <label style="font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; display:block;">Payment</label>
+                <select name="payment" onchange="this.form.submit()">
+                    <option value="">All</option>
+                    {% for s in payment_statuses %}<option value="{{ s }}" {% if payment_filter == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+                </select>
+            </div>
+            {% if status_filter or payment_filter %}<a href="{% url 'admin_orders' %}" style="font-size:13px; font-weight:700; color:var(--accent); padding-bottom:12px;">Clear filters</a>{% endif %}
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-bordered mf-admin-table">
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Customer</th>
+                        <th>Total</th>
+                        <th>Payment</th>
+                        <th>TrxID</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for o in orders %}
+                    <tr>
+                        <td><strong>{{ o.id }}</strong><br><small class="text-muted">{{ o.created_at|date:"d M Y, h:i A" }}</small></td>
+                        <td>{{ o.shipping.full_name }}<br><small class="text-muted">{{ o.user_email }}</small></td>
+                        <td><strong>৳{{ o.total|floatformat:2 }}</strong></td>
+                        <td>{{ o.payment.method_label }}<br><span class="mf-badge mf-badge--{{ o.payment.status|status_class }}">{{ o.payment.status }}</span></td>
+                        <td><code style="color:#111;">{{ o.payment.trx_id|default:"—" }}</code></td>
+                        <td><span class="mf-badge mf-badge--{{ o.order_status|status_class }}">{{ o.order_status }}</span></td>
+                        <td><a href="{% url 'admin_order_detail' o.id %}" class="mf-btn mf-btn--sm">Manage</a></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted" style="padding:40px;">No orders found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

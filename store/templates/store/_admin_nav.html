@@ -1,0 +1,24 @@
+<style>
+  .mf-admin-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 30px; }
+  .mf-stat { border: 1px solid var(--border); padding: 18px 20px; background: #fff; }
+  .mf-stat b { display: block; font-size: 28px; font-weight: 800; color: #111; line-height: 1.2; }
+  .mf-stat span { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+  .mf-stat.alert b { color: var(--accent); }
+  .mf-admin-tabs { display: flex; gap: 0; margin-bottom: 30px; border-bottom: 2px solid #111; }
+  .mf-admin-tabs a { padding: 12px 26px; font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #111; }
+  .mf-admin-tabs a.active { background: #111; color: #fff; }
+  .mf-admin-table thead { background: #111; color: #fff; }
+  .mf-admin-table th { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; border-color: #111 !important; }
+  .mf-admin-table td { vertical-align: middle !important; font-size: 14px; }
+  @media (max-width: 767px) { .mf-admin-stats { grid-template-columns: repeat(2, 1fr); } }
+</style>
+<div class="mf-admin-stats">
+    <div class="mf-stat {% if pending_payments %}alert{% endif %}"><b>{{ pending_payments }}</b><span>Payments to verify</span></div>
+    <div class="mf-stat"><b>{{ open_orders }}</b><span>Open orders</span></div>
+    <div class="mf-stat"><b>{{ order_total }}</b><span>Total orders</span></div>
+    <div class="mf-stat {% if low_stock %}alert{% endif %}"><b>{{ low_stock }}</b><span>Low stock (≤5)</span></div>
+</div>
+<div class="mf-admin-tabs">
+    <a href="{% url 'admin_dashboard' %}" class="{% if tab == 'products' %}active{% endif %}">Products &amp; stock</a>
+    <a href="{% url 'admin_orders' %}" class="{% if tab == 'orders' %}active{% endif %}">Orders{% if pending_payments %} ({{ pending_payments }}){% endif %}</a>
+</div>

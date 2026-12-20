@@ -1,0 +1,20 @@
+{% extends "store/_auth_layout.html" %}
+{% block title %}Male-Fashion | Admin Sign In{% endblock %}
+{% block auth_heading %}Admin Sign In{% endblock %}
+{% block auth_crumb %}Admin{% endblock %}
+{% block auth_title %}Administrator sign in{% endblock %}
+{% block auth_intro %}For store admins and sellers only. Manage products, stock, orders and payments.{% endblock %}
+{% block auth_fields %}
+<div class="checkout__input">
+    <p>Admin email<span>*</span></p>
+    <input type="email" name="email" required autocomplete="username" placeholder="admin@yourstore.com">
+</div>
+<div class="checkout__input">
+    <p>Password<span>*</span></p>
+    <input type="password" name="password" required autocomplete="current-password" placeholder="Enter password">
+</div>
+{% endblock %}
+{% block auth_submit %}Sign in to admin{% endblock %}
+{% block auth_footer %}
+Shopping as a customer? <a href="{% url 'login' %}">Customer sign in</a>
+{% endblock %}

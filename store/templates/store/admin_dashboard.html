@@ -1,0 +1,146 @@
+{% extends "store/base.html" %}
+{% load static %}
+{% block title %}Male-Fashion | Admin Dashboard{% endblock %}
+
+{% block extra_head %}
+<style>
+  .mf-admin-form .checkout__input input,
+  .mf-admin-form .checkout__input textarea,
+  .mf-admin-form .checkout__input .nice-select { margin-bottom: 18px; }
+  .mf-admin-form .checkout__input p { margin-bottom: 8px; }
+  .mf-admin-thumb { width: 52px; height: 52px; object-fit: cover; background: #f3f2ee; }
+  .mf-admin-actions { display: flex; flex-direction: column; gap: 6px; }
+  .mf-admin-actions .mf-btn { width: 100%; text-align: center; }
+  .mf-admin-actions form { margin: 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="breadcrumb-option">
+    <div class="container">
+        <div class="breadcrumb__text">
+            <h4>Admin Dashboard</h4>
+            <div class="breadcrumb__links">
+                <a href="{% url 'home' %}">Home</a>
+                <a href="{% url 'admin_dashboard' %}">Admin</a>
+                <span>Products &amp; Stock</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="spad">
+    <div class="container">
+        {% include "store/_admin_nav.html" %}
+        <div class="row">
+            <!-- Add / Edit product -->
+            <div class="col-lg-4 mb-4">
+                <div class="mf-panel mf-admin-form">
+                    <h6 class="mf-form-title">{% if edit_product %}Edit product{% else %}Add new product{% endif %}</h6>
+                    <form method="post" action="{% if edit_product %}{% url 'admin_edit_product' edit_product.id %}{% else %}{% url 'admin_add_product' %}{% endif %}">
+                        {% csrf_token %}
+                        <div class="checkout__input">
+                            <p>Product name<span>*</span></p>
+                            <input type="text" name="name" required value="{{ edit_product.name|default:'' }}" placeholder="e.g. Slim Fit Linen Shirt">
+                        </div>
+                        <div class="checkout__input">
+                            <p>Category<span>*</span></p>
+                            <input type="text" name="category" required list="mfCategories" value="{{ edit_product.category|default:'' }}" placeholder="Shirts, Pants, Blazers...">
+                            <datalist id="mfCategories">
+                                <option value="Shirts"><option value="T-Shirts"><option value="Polo Shirts">
+                                <option value="Sweatshirts"><option value="Jackets"><option value="Blazers">
+                                <option value="Pants"><option value="Jeans"><option value="Footwear">
+                            </datalist>
+                        </div>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="checkout__input">
+                                    <p>Price (৳)<span>*</span></p>
+                                    <input type="number" name="price" step="0.01" min="0" required value="{{ edit_product.price|default:'' }}">
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="checkout__input">
+                                    <p>Stock<span>*</span></p>
+                                    <input type="number" name="stock" min="0" required value="{{ edit_product.stock|default:'10' }}">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="checkout__input">
+                                    <p>Rating (1–5)</p>
+                                    <input type="number" name="rating" step="0.1" min="1" max="5" value="{{ edit_product.rating|default:'4.5' }}">
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="checkout__input">
+                                    <p>Sizes</p>
+                                    <input type="text" name="sizes" value="{{ edit_product.size_list|default:'' }}" placeholder="Auto">
+                                </div>
+                            </div>
+                        </div>
+                        <p class="mf-form-note">Sizes: comma separated (e.g. S, M, L). Leave empty to use the default for the category.</p>
+                        <div class="checkout__input">
+                            <p>Image URL</p>
+                            <input type="text" name="image_url" value="{{ edit_product.image_url|default:'/static/img/product/product-2.jpg' }}">
+                        </div>
+                        <div class="checkout__input">
+                            <p>Description</p>
+                            <textarea name="description" rows="3" placeholder="Short product description...">{{ edit_product.description|default:'' }}</textarea>
+                        </div>
+                        <button type="submit" class="mf-btn mf-btn--block">{% if edit_product %}Save changes{% else %}+ Add product{% endif %}</button>
+                        {% if edit_product %}
+                        <a href="{% url 'admin_dashboard' %}" class="mf-btn mf-btn--outline mf-btn--block" style="margin-top:10px;">Cancel</a>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+
+            <!-- Product list -->
+            <div class="col-lg-8">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="mf-form-title" style="border:none; margin:0; padding:0;">All products ({{ products|length }})</h6>
+                    <span class="mf-badge {% if firebase_connected %}mf-badge--ok{% else %}mf-badge--warn{% endif %}">{% if firebase_connected %}Live: Firestore{% else %}Local demo{% endif %}</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered mf-admin-table">
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Product</th>
+                                <th>Price</th>
+                                <th>Sizes</th>
+                                <th>Stock</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in products %}
+                            <tr>
+                                <td><img class="mf-admin-thumb" src="{{ p.image_url }}" alt="{{ p.name }}"></td>
+                                <td><strong>{{ p.name }}</strong><br><small style="color:#6f6f6f; letter-spacing:1px; text-transform:uppercase; font-size:11px;">{{ p.category }}</small></td>
+                                <td>৳{{ p.price|floatformat:2 }}</td>
+                                <td style="font-size:12px; color:#6f6f6f;">{{ p.size_list }}</td>
+                                <td>{% if p.stock|add:0 <= 0 %}<span class="mf-badge mf-badge--bad">Out</span>{% elif p.stock|add:0 <= 5 %}<span class="mf-badge mf-badge--warn">{{ p.stock }} left</span>{% else %}{{ p.stock }}{% endif %}</td>
+                                <td>
+                                    <div class="mf-admin-actions">
+                                        <a href="{% url 'admin_edit_product' p.id %}" class="mf-btn mf-btn--sm">Edit</a>
+                                        <form method="post" action="{% url 'admin_delete_product' p.id %}" onsubmit="return confirm('Delete {{ p.name|escapejs }}?');">
+                                            {% csrf_token %}
+                                            <button type="submit" class="mf-btn mf-btn--sm mf-btn--red">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="6" class="text-center" style="padding:40px; color:#6f6f6f;">No products yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
