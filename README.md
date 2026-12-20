@@ -13,7 +13,7 @@ This platform supports core online clothing store workflows—browsing, searchin
 - **Database & Cloud Services:** Firebase
   - **Cloud Firestore:** Products, users, shopping carts, orders, and inventory
   - **Firebase Authentication:** Secure user registration and login (Customer & Admin/Seller roles)
-  - **Product images:** Uploaded from the admin panel, saved in the project's `media/products/` folder; Firestore keeps their URL (Firebase Storage now needs the paid Blaze plan)
+  - **Product images:** Uploaded from the admin panel and stored in Firestore (`product_images` collection, served at `/images/<id>`), so they survive restarts on free hosts; Firebase Storage would need the paid Blaze plan
   - **Firestore / Realtime Database:** Real-time messaging between buyers and sellers/support
 
 ## Functional Requirements
@@ -49,7 +49,7 @@ Customers can interactively combine tops (shirts/t-shirts), bottoms (pants/jeans
 | Shopping Cart | Done | Size-aware items, quantity limits by the chosen size's stock, guest cart merged on sign in, per-user cart in Firestore |
 | Checkout & Payment | Done | Shipping address step, delivery charge (Dhaka ৳60 / outside ৳120), bKash / Nagad / Cash on Delivery |
 | Order status (My Orders) | Basic | Customers see their orders, payment status and delivery progress |
-| Admin / Seller Panel | Done | Products & per-size stock management (a stock box for every size, sold-out sizes highlighted; validated form: price > ৳0, whole-number stock, no duplicate names, category matching), orders move forward only and unpaid bKash/Nagad orders must be verified before shipping, admin role re-checked on every request, product photo upload with preview (JPG/PNG/WEBP, 5 MB, auto-resized to 1600 px), order list with filters, payment verification, order status updates |
+| Admin / Seller Panel | Done | Products & per-size stock management (a stock box for every size, sold-out sizes highlighted; validated form: price > ৳0, whole-number stock, no duplicate names, category matching), orders move forward only and unpaid bKash/Nagad orders must be verified before shipping, admin role re-checked on every request, product photo upload with preview (JPG/PNG/WEBP, 5 MB, auto-resized to 1600 px, stored in Firestore), order list with filters, payment verification, order status updates |
 | Messaging Service | Next phase | — |
 | Headline Feature | Next phase | — |
 
@@ -133,6 +133,15 @@ seed_firebase.py           Uploads the sample products to Firestore
    python manage.py runserver
    ```
    Open http://127.0.0.1:8000/ (admin panel: http://127.0.0.1:8000/admin-login/).
+
+## Deployment
+
+The site is ready for **Render's free plan** (one web service runs frontend and
+backend; data stays in Firebase). Step-by-step guide: [DEPLOY_RENDER.md](DEPLOY_RENDER.md).
+
+- `render.yaml` describes the service (build: install + `collectstatic` + `migrate`, start: `gunicorn`).
+- Production settings come from environment variables: `DJANGO_DEBUG=False`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS` (Render's own address is added automatically), HTTPS-only cookies and HSTS.
+- Static files are served by WhiteNoise; sessions are signed cookies; uploaded photos live in Firestore, so nothing is lost when the free server restarts.
 
 ## Submission Deliverables
 

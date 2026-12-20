@@ -7,6 +7,7 @@ urlpatterns = [
     path("", views.home, name="home"),
     path("catalog/", views.catalog, name="catalog"),
     path("product/<str:product_id>/", views.product_detail, name="product_detail"),
+    path("images/<str:image_id>.<str:ext>", views.product_image, name="product_image"),
     path("newsletter/", views.newsletter_subscribe, name="newsletter_subscribe"),
 
     # User Accounts

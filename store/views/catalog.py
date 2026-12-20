@@ -2,11 +2,15 @@
 import re
 
 from django.contrib import messages
-from django.http import Http404
+from functools import lru_cache
+
+from django.http import Http404, HttpResponse
+from django.views.decorators.cache import cache_control
+from django.views.decorators.http import require_GET
 from django.shortcuts import render
 from django.views.decorators.http import require_POST
 
-from .. import firebase_service
+from .. import firebase_service, image_upload
 from ._common import base_context, safe_back, to_float
 
 PRICE_RANGES = [
@@ -122,3 +126,22 @@ def newsletter_subscribe(request):
     else:
         messages.info(request, "This email is already subscribed.")
     return safe_back(request, "home")
+
+
+@lru_cache(maxsize=48)
+def _cached_image(image_id: str):
+    return image_upload.load_product_image(image_id)
+
+
+@require_GET
+@cache_control(public=True, max_age=60 * 60 * 24 * 365, immutable=True)
+def product_image(request, image_id, ext):
+    """Serve an admin-uploaded product photo stored in Firestore.
+    Every upload gets a new random id, so browsers may cache it forever."""
+    if not re.fullmatch(r"[0-9a-f]{32}", image_id):
+        raise Http404("Image not found")
+    found = _cached_image(image_id)
+    if not found:
+        raise Http404("Image not found")
+    data, content_type = found
+    return HttpResponse(data, content_type=content_type)

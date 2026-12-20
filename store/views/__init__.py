@@ -12,5 +12,5 @@ from .accounts import (forgot_password_view, login_view, logout_view, password_c
 from .admin import (admin_add_product, admin_dashboard, admin_delete_product, admin_edit_product,
                     admin_login_view, admin_order_detail, admin_orders)
 from .cart import cart_add, cart_remove, cart_update, cart_view
-from .catalog import catalog, home, newsletter_subscribe, product_detail
+from .catalog import catalog, home, newsletter_subscribe, product_detail, product_image
 from .checkout import checkout_view, order_detail, orders_list, payment_view

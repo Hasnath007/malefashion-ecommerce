@@ -37,7 +37,7 @@ def admin_login_view(request):
 KNOWN_CATEGORIES = ["Shirts", "T-Shirts", "Polo Shirts", "Sweatshirts", "Hoodies", "Jackets",
                     "Blazers", "Pants", "Jeans", "Footwear"]
 DEFAULT_IMAGE = "/static/img/product/product-1.jpg"
-IMAGE_URL_PREFIXES = ("/static/", "/media/", "https://", "http://")
+IMAGE_URL_PREFIXES = ("/static/", "/media/", "/images/", "https://", "http://")
 
 
 def _category_key(name: str) -> str:
@@ -116,7 +116,7 @@ def _product_form_data(request, product_id=None, fallback_image=""):
 
     image_url = form["image_url"] or fallback_image or DEFAULT_IMAGE
     if not image_url.lower().startswith(IMAGE_URL_PREFIXES):
-        errors.append("Image URL must start with https://, http://, /static/ or /media/.")
+        errors.append("Image URL must start with https://, http://, /static/, /media/ or /images/.")
 
     data = {
         "name": name,
