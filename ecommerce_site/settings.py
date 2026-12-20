@@ -67,6 +67,14 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"] if (BASE_DIR / "static").exists() else []
 
+# Product photos uploaded from the admin panel are saved here; Firestore keeps
+# only their URL (e.g. /media/products/<id>.jpg).
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+PRODUCT_IMAGE_MAX_MB = 5
+PRODUCT_IMAGE_MAX_SIDE = 1600  # larger photos are scaled down to keep pages fast
+DATA_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 FIREBASE_CREDENTIALS_PATH = os.getenv("FIREBASE_CREDENTIALS_PATH", "")

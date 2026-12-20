@@ -13,7 +13,7 @@ This platform supports core online clothing store workflows—browsing, searchin
 - **Database & Cloud Services:** Firebase
   - **Cloud Firestore:** Products, users, shopping carts, orders, and inventory
   - **Firebase Authentication:** Secure user registration and login (Customer & Admin/Seller roles)
-  - **Firebase Storage:** Product image storage
+  - **Product images:** Uploaded from the admin panel, saved in the project's `media/products/` folder; Firestore keeps their URL (Firebase Storage now needs the paid Blaze plan)
   - **Firestore / Realtime Database:** Real-time messaging between buyers and sellers/support
 
 ## Functional Requirements
@@ -45,11 +45,11 @@ Customers can interactively combine tops (shirts/t-shirts), bottoms (pants/jeans
 | Module | Status | What works |
 |---|---|---|
 | User Accounts | Done | Firebase Authentication sign in/register, forgot/reset password by email, edit profile, saved shipping address, change password, Customer vs Admin/Seller roles |
-| Product Catalog | Done | Browse, search, filter (category, max price, rating), sort, product details page with sizes and stock |
+| Product Catalog | Done | Browse, search, filter (category, max price, rating), sort, product details page with sizes and stock, hover-zoom and full-screen image viewer (zoom up to 400%, drag to move) |
 | Shopping Cart | Done | Size-aware items, quantity limits by stock, guest cart merged on sign in, per-user cart in Firestore |
 | Checkout & Payment | Done | Shipping address step, delivery charge (Dhaka ৳60 / outside ৳120), bKash / Nagad / Cash on Delivery |
 | Order status (My Orders) | Basic | Customers see their orders, payment status and delivery progress |
-| Admin / Seller Panel | Done | Products & stock management, order list with filters, payment verification, order status updates |
+| Admin / Seller Panel | Done | Products & stock management, product photo upload with preview (JPG/PNG/WEBP, 5 MB, auto-resized to 1600 px), order list with filters, payment verification, order status updates |
 | Messaging Service | Next phase | — |
 | Headline Feature | Next phase | — |
 
@@ -88,6 +88,7 @@ Store numbers are set in `.env` (`STORE_BKASH_NUMBER`, `STORE_NAGAD_NUMBER`). Wh
 store/
   auth_service.py          Sign in / register / password change with Firebase Authentication
   firebase_service.py      Firestore access: user profiles, products, carts, orders, newsletter
+  image_upload.py          Checks, resizes and saves admin-uploaded product photos
   views/
     accounts.py            User Accounts
     catalog.py             Product Catalog

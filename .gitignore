@@ -5,3 +5,4 @@ __pycache__/
 *.pyc
 venv/
 test_accounts.local.txt
+media/

@@ -4,8 +4,29 @@
 
 {% block extra_head %}
 <style>
-  .mf-detail-img { background: #f3f2ee; display: flex; align-items: center; justify-content: center; padding: 30px; }
-  .mf-detail-img img { max-width: 100%; max-height: 520px; object-fit: contain; }
+  .mf-detail-img { position: relative; overflow: hidden; background: #f3f2ee; display: flex; align-items: center; justify-content: center; padding: 30px; min-height: 360px; cursor: zoom-in; }
+  .mf-detail-img img { max-width: 100%; max-height: 520px; object-fit: contain; transition: transform .25s ease; will-change: transform; }
+  .mf-detail-img.is-zoomed img { transform: scale(2.2); transition: none; }
+  .mf-detail-img:focus-visible { outline: 2px solid #111111; outline-offset: 2px; }
+  .mf-zoom-hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); background: rgba(255,255,255,.92); color: #111111; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 7px 14px; white-space: nowrap; pointer-events: none; transition: opacity .2s; }
+  .mf-detail-img.is-zoomed .mf-zoom-hint { opacity: 0; }
+  .mf-zoom-hint .fa { margin-right: 6px; }
+  .mf-hint-touch { display: none; }
+  @media (hover: none) { .mf-hint-hover { display: none; } .mf-hint-touch { display: inline; } }
+
+  .mf-lightbox { position: fixed; inset: 0; z-index: 99999; background: rgba(17,17,17,.94); display: none; }
+  .mf-lightbox.is-open { display: block; }
+  .mf-lightbox__stage { position: absolute; top: 64px; left: 0; right: 0; bottom: 76px; overflow: auto; display: grid; place-items: center; cursor: zoom-in; touch-action: pan-x pan-y pinch-zoom; }
+  .mf-lightbox__stage.is-zoomed { display: block; cursor: grab; }
+  .mf-lightbox__stage.is-dragging { cursor: grabbing; }
+  .mf-lightbox__stage img { display: block; max-width: none; user-select: none; -webkit-user-drag: none; background: #f3f2ee; }
+  .mf-lightbox__close { position: absolute; top: 12px; right: 16px; width: 44px; height: 44px; border: none; background: transparent; color: #ffffff; font-size: 34px; line-height: 1; cursor: pointer; }
+  .mf-lightbox__title { position: absolute; top: 22px; left: 20px; right: 80px; color: #ffffff; font-size: 14px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mf-lightbox__bar { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; align-items: center; background: #ffffff; }
+  .mf-lightbox__bar button { width: 46px; height: 42px; border: none; background: #ffffff; color: #111111; font-size: 20px; font-weight: 700; cursor: pointer; }
+  .mf-lightbox__bar button:hover { background: #f3f2ee; }
+  .mf-lightbox__bar button:disabled { color: #b7b7b7; cursor: default; background: #ffffff; }
+  .mf-lightbox__bar span { min-width: 64px; text-align: center; font-size: 13px; font-weight: 700; color: #111111; }
   .product__details__text { text-align: left; }
   .product__details__text h3 { margin-bottom: 18px; }
   .product__details__option { text-align: left; }
@@ -42,7 +63,10 @@
     <div class="container">
         <div class="row">
             <div class="col-lg-6 mb-4">
-                <div class="mf-detail-img"><img src="{{ product.image_url }}" alt="{{ product.name }}"></div>
+                <div class="mf-detail-img" id="mfZoom" tabindex="0" role="button" aria-label="Open a larger view of {{ product.name }}">
+                    <img id="mfZoomImg" src="{{ product.image_url }}" alt="{{ product.name }}">
+                    <span class="mf-zoom-hint"><i class="fa fa-search-plus"></i><span class="mf-hint-hover">Hover to zoom &middot; click to enlarge</span><span class="mf-hint-touch">Tap to enlarge</span></span>
+                </div>
             </div>
             <div class="col-lg-6">
                 <div class="product__details__text">
@@ -116,6 +140,17 @@
         {% endif %}
     </div>
 </section>
+
+<div class="mf-lightbox" id="mfLightbox" role="dialog" aria-modal="true" aria-label="{{ product.name }} image" aria-hidden="true">
+    <div class="mf-lightbox__title">{{ product.name }}</div>
+    <button type="button" class="mf-lightbox__close" id="mfLbClose" aria-label="Close">&times;</button>
+    <div class="mf-lightbox__stage" id="mfLbStage"><img id="mfLbImg" src="{{ product.image_url }}" alt="{{ product.name }}"></div>
+    <div class="mf-lightbox__bar">
+        <button type="button" id="mfLbOut" aria-label="Zoom out">&minus;</button>
+        <span id="mfLbLevel">100%</span>
+        <button type="button" id="mfLbIn" aria-label="Zoom in">+</button>
+    </div>
+</div>
 {% endblock %}
 
 {% block extra_js %}
@@ -134,6 +169,140 @@
             document.getElementById('mfSizeHint').style.display = 'none';
         });
     });
+    // ---- Image zoom: hover magnifier + full-screen viewer ----
+    (function () {
+        var box = document.getElementById('mfZoom');
+        var img = document.getElementById('mfZoomImg');
+        var lb = document.getElementById('mfLightbox');
+        var stage = document.getElementById('mfLbStage');
+        var big = document.getElementById('mfLbImg');
+        var levelText = document.getElementById('mfLbLevel');
+        var btnIn = document.getElementById('mfLbIn');
+        var btnOut = document.getElementById('mfLbOut');
+        if (!box || !lb) return;
+        var canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        var LEVELS = [1, 1.5, 2, 3, 4];
+        var level = 0, baseW = 0, baseH = 0, lastFocus = null;
+
+        // Hover magnifier on the product photo (desktop)
+        if (canHover) {
+            box.addEventListener('mousemove', function (e) {
+                var r = img.getBoundingClientRect();
+                var x = Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1) * 100;
+                var y = Math.min(Math.max((e.clientY - r.top) / r.height, 0), 1) * 100;
+                img.style.transformOrigin = x + '% ' + y + '%';
+                box.classList.add('is-zoomed');
+            });
+            box.addEventListener('mouseleave', function () { box.classList.remove('is-zoomed'); });
+        }
+
+        function fit() {
+            var nw = big.naturalWidth || 600, nh = big.naturalHeight || 600;
+            var r = Math.min(stage.clientWidth / nw, stage.clientHeight / nh, 2);
+            baseW = nw * r; baseH = nh * r;
+        }
+        function apply(cx, cy) {
+            var z = LEVELS[level];
+            // keep the point under the cursor (or the centre) in place
+            var px = cx === undefined ? stage.clientWidth / 2 : cx;
+            var py = cy === undefined ? stage.clientHeight / 2 : cy;
+            var oldW = big.offsetWidth || baseW, oldH = big.offsetHeight || baseH;
+            var relX = (stage.scrollLeft + px - big.offsetLeft) / oldW;
+            var relY = (stage.scrollTop + py - big.offsetTop) / oldH;
+            big.style.width = (baseW * z) + 'px';
+            big.style.height = (baseH * z) + 'px';
+            stage.classList.toggle('is-zoomed', z > 1);
+            if (z > 1) {
+                var padX = Math.max((stage.clientWidth - baseW * z) / 2, 0);
+                var padY = Math.max((stage.clientHeight - baseH * z) / 2, 0);
+                big.style.margin = padY + 'px ' + padX + 'px';
+                stage.scrollLeft = relX * baseW * z + padX - px;
+                stage.scrollTop = relY * baseH * z + padY - py;
+            } else {
+                big.style.margin = '0';
+            }
+            levelText.textContent = Math.round(z * 100) + '%';
+            btnOut.disabled = level === 0;
+            btnIn.disabled = level === LEVELS.length - 1;
+        }
+        function open() {
+            lastFocus = document.activeElement;
+            lb.classList.add('is-open');
+            lb.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+            level = 0;
+            var start = function () { fit(); apply(); };
+            if (big.complete) start(); else big.onload = start;
+            document.getElementById('mfLbClose').focus();
+        }
+        function close() {
+            lb.classList.remove('is-open');
+            lb.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+            if (lastFocus) lastFocus.focus();
+        }
+        function zoomTo(next, cx, cy) {
+            next = Math.min(Math.max(next, 0), LEVELS.length - 1);
+            if (next === level) return;
+            level = next; apply(cx, cy);
+        }
+
+        box.addEventListener('click', open);
+        box.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+        });
+        document.getElementById('mfLbClose').addEventListener('click', close);
+        btnIn.addEventListener('click', function () { zoomTo(level + 1); });
+        btnOut.addEventListener('click', function () { zoomTo(level - 1); });
+        lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
+        document.addEventListener('keydown', function (e) {
+            if (!lb.classList.contains('is-open')) return;
+            if (e.key === 'Escape') close();
+            if (e.key === '+' || e.key === '=') zoomTo(level + 1);
+            if (e.key === '-') zoomTo(level - 1);
+        });
+        window.addEventListener('resize', function () {
+            if (lb.classList.contains('is-open')) { fit(); apply(); }
+        });
+
+        // Click the photo: zoom in where clicked; click again at full zoom to reset.
+        // Drag to move around a zoomed photo (touch screens scroll natively).
+        var drag = null, moved = false;
+        stage.addEventListener('mousedown', function (e) {
+            if (e.button !== 0) return;
+            moved = false;
+            if (level > 0) {
+                drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop };
+                stage.classList.add('is-dragging');
+                e.preventDefault();
+            }
+        });
+        window.addEventListener('mousemove', function (e) {
+            if (!drag) return;
+            var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+            if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
+            stage.scrollLeft = drag.l - dx;
+            stage.scrollTop = drag.t - dy;
+        });
+        window.addEventListener('mouseup', function () {
+            drag = null; stage.classList.remove('is-dragging');
+        });
+        stage.addEventListener('click', function (e) {
+            if (moved) { moved = false; return; }
+            if (e.target !== big) { if (level === 0) close(); return; }
+            var r = stage.getBoundingClientRect();
+            zoomTo(level === LEVELS.length - 1 ? 0 : level + 1, e.clientX - r.left, e.clientY - r.top);
+        });
+        stage.addEventListener('wheel', function (e) {
+            if (!e.ctrlKey && level === 0 && e.deltaY > 0) return;
+            if (e.ctrlKey || level === 0) {
+                e.preventDefault();
+                var r = stage.getBoundingClientRect();
+                zoomTo(level + (e.deltaY < 0 ? 1 : -1), e.clientX - r.left, e.clientY - r.top);
+            }
+        }, { passive: false });
+    })();
+
     var sizeForm = document.querySelector('form[action*="/cart/add/"]');
     if (sizeForm) {
         sizeForm.addEventListener('invalid', function () {

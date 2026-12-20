@@ -415,3 +415,62 @@ Prompt:
 "The reset email arrived in Spam, not in the main inbox. Why does this happen?
 Please fix it."
 --------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #39]
+Topic: Can I Test the Reset Email Now?
+Prompt:
+"Should I send a reset email now and check it?"
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #40]
+Topic: Step-by-Step Guide to Set EMAIL_HOST_USER and EMAIL_HOST_PASSWORD
+Prompt:
+"How do I set up EMAIL_HOST_USER and EMAIL_HOST_PASSWORD? Guide me step by
+step in Bengali."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #41]
+Topic: Checking That the Prompts Log Is Kept in an Organized Way
+Prompt:
+"Are you writing my prompts, part by part, into the text file in a clean and
+organized way?"
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #42]
+Topic: Changing the Sender Name Customers See on Reset Emails
+Prompt:
+"If I put my own Gmail here, can the name that customers see on the email be
+changed?"
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #43]
+Topic: Guest Cart Items Appearing After Login: Expected or a Bug?
+Prompt:
+"Keep the reset email on Firebase for now; we may switch later. Next issue:
+when I visit the site without logging in and add items to the cart, then log
+in, the cart already shows items worth about 2,400-2,500 taka. Shouldn't the
+cart be fresh after login so I can choose again? Is my logic correct?"
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #44]
+Topic: Where Product Images Are Stored, Admin Image Upload and Image Zoom
+Prompt:
+"Are the product images saved in my database? Can I upload new product images
+from the admin panel? Also, the images are static and cannot be zoomed;
+customers should be able to zoom in to look at them closely."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #45]
+Topic: Build Admin Product Image Upload and Product Image Zoom
+Prompt:
+"Yes, build it: let the admin upload product photos from the admin panel
+(saved in the project's media folder) and add zoom to the product page images,
+on a new branch, then push."
+--------------------------------------------------------------------------------
