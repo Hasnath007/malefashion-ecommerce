@@ -4,6 +4,7 @@ Views are split by module so each project requirement lives in its own file:
 - accounts.py : User Accounts (register, login, forgotten password, profile, password)
 - catalog.py  : Product Catalog (browse, search, filter, sort, details)
 - cart.py     : Shopping Cart
+- outfit.py   : Outfit Builder / Mix & Match Studio
 - checkout.py : Checkout & Payment, My Orders
 - admin.py    : Admin/Seller product, stock and order management
 """
@@ -14,3 +15,4 @@ from .admin import (admin_add_product, admin_dashboard, admin_delete_product, ad
 from .cart import cart_add, cart_remove, cart_update, cart_view
 from .catalog import catalog, home, newsletter_subscribe, product_detail, product_image
 from .checkout import checkout_view, order_detail, orders_list, payment_view
+from .outfit import outfit_add, outfit_builder, outfit_cutout

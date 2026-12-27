@@ -645,3 +645,43 @@ Topic: Password Reset Still Fails on Render After Redeploy
 Prompt:
 "Still the same problem."
 --------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #67]
+Topic: Adding the Firebase Key as a Render Secret File
+Prompt:
+"(Screenshot of Render's empty Secret Files section with an 'Add file'
+button) What do I do here?"
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #68]
+Topic: How to Clone the Project on Another Computer
+Prompt:
+"How do I git clone this on another computer? How do I clone the repo,
+and once I'm in the folder, what should I do first?"
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #69]
+Topic: Reviewing Where the Project Was Left Off
+Prompt:
+"How much of our e-commerce site had been completed as of last time?"
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #70]
+Topic: Spinning Outfit Picker Like a Reference Design
+Prompt:
+"(Screenshot of a 'SPIN' outfit page: a top and trousers in the center, with
+other clothes arranged around them on a wheel) Can we add something in this
+style to our site?"
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #71]
+Topic: Build the Outfit Builder (Mix & Match) Page
+Prompt:
+"Yes, start. Build the full page with the current product images; the AI
+suggestions come in the next phase."
+--------------------------------------------------------------------------------

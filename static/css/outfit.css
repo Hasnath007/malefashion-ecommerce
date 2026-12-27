@@ -1,0 +1,85 @@
+/* Outfit Builder / Mix & Match Studio */
+.outfit { padding: 40px 0 80px; }
+.outfit__head { margin-bottom: 24px; }
+.outfit__head h2 { font-weight: 800; color: #111111; }
+.outfit__head p { margin: 6px 0 0; }
+
+/* Stage: three rows of clothes that turn like wheels */
+.outfit__stage { position: relative; overflow: hidden; background: #f3f2ee; padding: 28px 0 24px; --step: 330px; }
+.outfit__gear { position: absolute; width: 620px; height: 620px; fill: none; stroke: #dcdad3; stroke-width: .6; transition: transform .7s cubic-bezier(.2, .7, .2, 1); }
+.outfit__gear--a { left: -170px; top: -150px; }
+.outfit__gear--b { right: -170px; bottom: -190px; }
+
+.outfit__row { position: relative; touch-action: pan-y; }
+.outfit__row--top { height: 270px; z-index: 2; }
+.outfit__row--bottom { height: 300px; margin-top: -34px; z-index: 1; }
+.outfit__row--shoes { height: 96px; margin-top: 14px; z-index: 2; }
+.outfit__track { position: absolute; inset: 0; }
+.outfit__item { position: absolute; inset: 0; margin: 0 auto; width: 280px; border: 0; padding: 0; background: none; opacity: 0; pointer-events: none; transition: transform .55s cubic-bezier(.2, .7, .2, 1), opacity .4s, filter .4s; }
+.outfit__item img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 5px 7px rgba(17, 17, 17, .22)); -webkit-user-drag: none; user-select: none; }
+.outfit__row--top .outfit__item img { object-position: center bottom; }
+.outfit__row--bottom .outfit__item img { object-position: center top; }
+.outfit__row--shoes .outfit__item { width: 190px; }
+.outfit__item.is-side { opacity: .42; filter: grayscale(1); pointer-events: auto; cursor: pointer; }
+.outfit__item.is-side:hover { opacity: .75; }
+.outfit__item.is-active { opacity: 1; z-index: 2; }
+.outfit.is-spinning .outfit__item { transition-duration: .13s; transition-timing-function: linear; }
+
+.outfit__arrow { position: absolute; top: 50%; z-index: 3; width: 44px; height: 44px; margin-top: -22px; border: 1px solid #111111; background: #ffffff; color: #111111; font-size: 24px; line-height: 1; transition: all .2s; }
+.outfit__arrow:hover { background: #111111; color: #ffffff; }
+.outfit__arrow--prev { left: calc(50% - 212px); }
+.outfit__arrow--next { right: calc(50% - 212px); }
+
+/* Bar under the stage: spin, chosen pieces, total */
+.outfit__bar { display: flex; border: 1px solid #e5e5e5; border-top: 0; background: #ffffff; }
+.outfit__spin { flex: 0 0 132px; border: 0; background: #e53637; color: #ffffff; font-size: 24px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; transition: background .2s; }
+.outfit__spin:hover { background: #111111; }
+.outfit__spin:disabled { background: #b7b7b7; }
+.outfit__lines { flex: 1; min-width: 0; padding: 8px 24px; }
+.outfit__line { display: flex; align-items: center; gap: 18px; padding: 12px 0; }
+.outfit__line + .outfit__line { border-top: 1px solid #e5e5e5; }
+.outfit__name { flex: 1; min-width: 0; }
+.outfit__name small { display: block; font-size: 12px; color: #6f6f6f; }
+.outfit__name a { color: #111111; font-weight: 700; }
+.outfit__name a:hover { color: #e53637; }
+.outfit__sizes { display: flex; flex-wrap: wrap; gap: 6px; }
+.outfit__size { min-width: 40px; height: 36px; padding: 0 8px; border: 1px solid #e5e5e5; background: #ffffff; color: #111111; font-size: 13px; font-weight: 700; }
+.outfit__size:hover { border-color: #111111; }
+.outfit__size[aria-pressed="true"] { background: #111111; border-color: #111111; color: #ffffff; }
+.outfit__size:disabled { color: #b7b7b7; text-decoration: line-through; border-color: #f0f0f0; }
+.outfit__line.needs-size .outfit__size:not(:disabled) { border-color: #e53637; }
+.outfit__price { flex: 0 0 90px; text-align: right; font-weight: 700; color: #111111; font-variant-numeric: tabular-nums; }
+.outfit__buy { flex: 0 0 270px; padding: 20px 24px; border-left: 1px solid #e5e5e5; display: flex; flex-direction: column; justify-content: center; }
+.outfit__buy .mf-btn { padding-left: 10px; padding-right: 10px; letter-spacing: 1.5px; }
+.outfit__total { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+.outfit__total strong { font-size: 24px; font-weight: 800; color: #111111; font-variant-numeric: tabular-nums; }
+.outfit__hint { min-height: 20px; margin: 8px 0 0; font-size: 13px; line-height: 20px; color: #e53637; }
+.outfit button:focus-visible, .outfit a:focus-visible { outline: 2px solid #e53637; outline-offset: 2px; }
+
+@media (max-width: 991px) {
+    .outfit__stage { --step: 250px; }
+    .outfit__bar { flex-wrap: wrap; }
+    .outfit__spin { flex: 0 0 110px; }
+    .outfit__lines { flex: 1 1 0; }
+    .outfit__line { flex-wrap: wrap; gap: 8px 12px; }
+    .outfit__sizes { order: 3; flex: 0 0 100%; }
+    .outfit__buy { flex: 1 0 100%; border-left: 0; border-top: 1px solid #e5e5e5; }
+}
+@media (max-width: 575px) {
+    .outfit { padding-top: 28px; }
+    .outfit__stage { --step: 190px; padding: 18px 0; }
+    .outfit__row--top { height: 200px; }
+    .outfit__row--bottom { height: 230px; margin-top: -26px; }
+    .outfit__row--shoes { height: 74px; }
+    .outfit__item { width: 200px; }
+    .outfit__row--shoes .outfit__item { width: 140px; }
+    .outfit__arrow--prev { left: 8px; }
+    .outfit__arrow--next { right: 8px; }
+    .outfit__spin { flex: 1 0 100%; height: 56px; }
+    .outfit__lines { flex: 1 0 100%; padding: 4px 16px; }
+    .outfit__size { min-width: 44px; height: 44px; }
+    .outfit__buy { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .outfit__item, .outfit__gear { transition: none; }
+}
