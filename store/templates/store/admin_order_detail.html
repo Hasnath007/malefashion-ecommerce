@@ -1,44 +1,15 @@
-{% extends "store/base.html" %}
+{% extends "store/admin_base.html" %}
 {% load store_extras %}
 {% block title %}Male-Fashion | Admin · {{ order.id }}{% endblock %}
 {% block extra_head %}{% include "store/_order_styles.html" %}
-<style>
-  .mf-admin-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .mf-admin-head h5 { margin: 0; font-size: 20px; font-weight: 700; color: #111111; }
-  .mf-admin-label { display: block; font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #111111; margin-bottom: 8px; }
-  .mf-admin-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 18px; background: #f3f2ee; padding: 20px 24px 10px; margin-bottom: 30px; }
-  .mf-admin-toolbar .nice-select { background: #ffffff; min-width: 190px; margin-bottom: 6px; }
-</style>
 {% endblock %}
 
-{% block content %}
-<section class="breadcrumb-option">
-    <div class="container">
-        <div class="breadcrumb__text">
-            <h4>Manage Order</h4>
-            <div class="breadcrumb__links">
-                <a href="{% url 'admin_dashboard' %}">Admin</a>
-                <a href="{% url 'admin_orders' %}">Orders</a>
-                <span>{{ order.id }}</span>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section class="spad">
-    <div class="container">
-        <div class="mf-admin-head" style="padding-bottom:22px; border-bottom:1px solid #e5e5e5; margin-bottom:30px;">
-            <div>
-                <h5>Order {{ order.id }}</h5>
-                <span class="mf-sub" style="display:block; margin-top:6px; color:#6f6f6f;">Placed {{ order.created_at|date:"d M Y, h:i A" }} by <strong style="color:#111;">{{ order.user_name }}</strong> · {{ order.user_email }}</span>
-            </div>
-            <span class="mf-badge mf-badge--{{ order.order_status|status_class }}" style="font-size:12px; padding:7px 14px;">{{ order.order_status }}</span>
-        </div>
-
+{% block admin %}
+<header class="adm-head"><div><a class="mf-back" href="{% url 'admin_orders' %}">Orders</a><h1>{{ order.id }}</h1><p>{{ order.created_at|date:"d M Y, h:i A" }}, {{ order.user_name }}, {{ order.user_email }}</p></div><span class="mf-badge mf-badge--{{ order.order_status|status_class }}">{{ order.order_status }}</span></header>
         {% if awaiting_payment %}
         <div class="mf-notice">
             <h6>Verify {{ order.payment.method_label }} payment</h6>
-            <p>Check your {{ order.payment.method_label }} merchant account for <strong>৳{{ order.total|floatformat:"2g" }}</strong>
+            <p>Check your {{ order.payment.method_label }} merchant account for <strong>৳{{ order.total|floatformat:"-2g" }}</strong>
                from <strong>{{ order.payment.sender_number }}</strong> with Transaction ID <strong>{{ order.payment.trx_id }}</strong>.</p>
             <div class="d-flex flex-wrap" style="gap:10px; margin-top:14px;">
                 <form method="post" style="margin:0;">{% csrf_token %}<input type="hidden" name="action" value="verify_payment"><button class="mf-btn mf-btn--sm" type="submit">✓ Payment received</button></form>
@@ -48,7 +19,7 @@
         {% endif %}
 
         {% if next_statuses %}
-        <form method="post" class="mf-admin-toolbar">
+        <form method="post" class="adm-box adm-pad adm-status">
             {% csrf_token %}
             <input type="hidden" name="action" value="set_status">
             <div>
@@ -72,7 +43,4 @@
 
         {% include "store/_order_body.html" %}
 
-        <a href="{% url 'admin_orders' %}" class="mf-btn mf-btn--outline mf-btn--sm" style="margin-top:30px;">&larr; All orders</a>
-    </div>
-</section>
 {% endblock %}

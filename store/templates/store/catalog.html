@@ -1,139 +1,68 @@
 {% extends "store/base.html" %}
 {% load static store_extras %}
-{% block title %}Male-Fashion | Shop Catalog{% endblock %}
+{% block title %}Male-Fashion | {{ selected_category|default:"Shop all" }}{% endblock %}
 
 {% block content %}
-<!-- Breadcrumb Section Begin -->
-<section class="breadcrumb-option">
+{% hanging category=selected_category count=5 as row %}
+<section class="mf-wall">
+    <div class="mf-wall__text">
+        <h1>{% if search %}Results for “{{ search }}”{% else %}{{ selected_category|default:"Shop all" }}{% endif %}</h1>
+        <p>{{ design_count }} design{{ design_count|pluralize }}{% if products|length > design_count %} in {{ products|length }} colours{% endif %}{% if selected_color %} in {{ selected_color }}{% endif %}{% if selected_size %}, size {{ selected_size }}{% endif %}</p>
+    </div>
+    {% include "store/_hanging.html" %}
+</section>
+
+<nav class="mf-strip" aria-label="Categories">
+    <a href="{% query_with category='' %}"{% if not selected_category %} class="is-on" aria-current="page"{% endif %}>All <small>{{ total_count }}</small></a>
+    {% for cat, count in categories %}<a href="{% query_with category=cat %}"{% if selected_category == cat %} class="is-on" aria-current="page"{% endif %}>{{ cat }} <small>{{ count }}</small></a>{% endfor %}
+</nav>
+
+<section class="mf-shop">
     <div class="container">
-        <div class="row">
-            <div class="col-lg-12">
-                <div class="breadcrumb__text">
-                    <h4>Shop Catalog</h4>
-                    <div class="breadcrumb__links">
-                        <a href="{% url 'home' %}">Home</a>
-                        <span>Shop</span>
-                    </div>
+        <details class="mf-filters">
+            <summary><span class="mf-btn mf-btn--outline">Filters</span></summary>
+            <div class="mf-filters__in">
+                {% if colors %}
+                <div><h2>Colour</h2>
+                    <div class="mf-dots mf-dots--filter">{% for name, hex in colors %}<a href="{% if selected_color|lower == name|lower %}{% query_with color='' %}{% else %}{% query_with color=name %}{% endif %}" style="--dye:{{ hex }}" title="{{ name }}" aria-label="{{ name }}" class="{% if selected_color|lower == name|lower %}is-on{% endif %}"></a>{% endfor %}</div>
+                </div>
+                {% endif %}
+                <div><h2>Size in stock</h2>
+                    <div class="mf-size-filter">{% for name in sizes %}<a href="{% if selected_size == name %}{% query_with size='' %}{% else %}{% query_with size=name %}{% endif %}" class="{% if selected_size == name %}is-on{% endif %}">{{ name }}</a>{% endfor %}</div>
+                </div>
+                <div><h2>Price</h2>
+                    <ul>{% for low, high, label in price_ranges %}<li><a href="{% query_with min_price=low max_price=high %}" class="{% if min_price == low and max_price == high %}is-on{% endif %}">{{ label }}</a></li>{% endfor %}</ul>
+                </div>
+                <div><h2>Rating</h2>
+                    <ul>{% for value, label in rating_options %}<li><a href="{% query_with min_rating=value %}" class="{% if min_rating == value %}is-on{% endif %}">{{ label }}</a></li>{% endfor %}</ul>
                 </div>
             </div>
+        </details>
+        <div class="mf-shop__bar">
+            <div class="mf-chips">
+                {% if search %}<a href="{% query_with q='' %}">“{{ search }}”</a>{% endif %}
+                {% if selected_color %}<a href="{% query_with color='' %}">{{ selected_color }}</a>{% endif %}
+                {% if selected_size %}<a href="{% query_with size='' %}">Size {{ selected_size }}</a>{% endif %}
+                {% if min_price or max_price %}<a href="{% query_with min_price='' max_price='' %}">{% if not min_price %}Under ৳{{ max_price }}{% elif not max_price %}৳{{ min_price }} and up{% else %}৳{{ min_price }} to ৳{{ max_price }}{% endif %}</a>{% endif %}
+                {% if min_rating %}<a href="{% query_with min_rating='' %}">Rated {{ min_rating }} and up</a>{% endif %}
+            </div>
+            <form method="get" action="{% url 'catalog' %}">
+                {% if search %}<input type="hidden" name="q" value="{{ search }}">{% endif %}
+                {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+                {% if min_price %}<input type="hidden" name="min_price" value="{{ min_price }}">{% endif %}
+                {% if max_price %}<input type="hidden" name="max_price" value="{{ max_price }}">{% endif %}
+                {% if min_rating %}<input type="hidden" name="min_rating" value="{{ min_rating }}">{% endif %}
+                {% if selected_color %}<input type="hidden" name="color" value="{{ selected_color }}">{% endif %}
+                {% if selected_size %}<input type="hidden" name="size" value="{{ selected_size }}">{% endif %}
+                <select name="sort" aria-label="Sort by" onchange="this.form.submit()">
+                    {% for value, label in sort_options %}<option value="{{ value }}" {% if sort == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+            </form>
+        </div>
+        <div class="mf-grid">
+            {% for item in products %}{% include "store/_product_card.html" %}
+            {% empty %}<div class="mf-grid__all mf-none"><h2>Nothing matches these filters</h2><a class="mf-btn" href="{% url 'catalog' %}">Show all clothes</a></div>{% endfor %}
         </div>
     </div>
 </section>
-<!-- Breadcrumb Section End -->
-
-<!-- Shop Section Begin -->
-<section class="shop spad">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-3">
-                <div class="shop__sidebar">
-                    <div class="shop__sidebar__search">
-                        <form method="get" action="{% url 'catalog' %}">
-                            <input type="text" name="q" value="{{ search }}" placeholder="Search...">
-                            {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
-                            {% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
-                            <button type="submit"><span class="icon_search"></span></button>
-                        </form>
-                    </div>
-                    <div class="shop__sidebar__accordion">
-                        <div class="accordion" id="mfFilters">
-                            <div class="card">
-                                <div class="card-heading"><a data-toggle="collapse" data-target="#mfCat">Categories</a></div>
-                                <div id="mfCat" class="collapse show">
-                                    <div class="card-body">
-                                        <div class="shop__sidebar__categories">
-                                            <ul>
-                                                <li><a href="{% query_with category='' %}" class="{% if not selected_category %}mf-active{% endif %}">All ({{ total_count }})</a></li>
-                                                {% for cat, count in categories %}
-                                                <li><a href="{% query_with category=cat %}" class="{% if selected_category == cat %}mf-active{% endif %}">{{ cat }} ({{ count }})</a></li>
-                                                {% endfor %}
-                                            </ul>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="card">
-                                <div class="card-heading"><a data-toggle="collapse" data-target="#mfPrice">Filter Price</a></div>
-                                <div id="mfPrice" class="collapse show">
-                                    <div class="card-body">
-                                        <div class="shop__sidebar__price">
-                                            <ul>
-                                                <li><a href="{% query_with min_price='' max_price='' %}" class="{% if not min_price and not max_price %}mf-active{% endif %}">Any price</a></li>
-                                                {% for low, high, label in price_ranges %}
-                                                <li><a href="{% query_with min_price=low max_price=high %}" class="{% if min_price == low and max_price == high %}mf-active{% endif %}">{{ label }}</a></li>
-                                                {% endfor %}
-                                            </ul>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="card">
-                                <div class="card-heading"><a data-toggle="collapse" data-target="#mfRating">Rating</a></div>
-                                <div id="mfRating" class="collapse show">
-                                    <div class="card-body">
-                                        <div class="shop__sidebar__price">
-                                            <ul>
-                                                <li><a href="{% query_with min_rating='' %}" class="{% if not min_rating %}mf-active{% endif %}">Any rating</a></li>
-                                                {% for value, label in rating_options %}
-                                                <li><a href="{% query_with min_rating=value %}" class="{% if min_rating == value %}mf-active{% endif %}">{{ label }}</a></li>
-                                                {% endfor %}
-                                            </ul>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    {% if search or selected_category or min_price or max_price or min_rating %}
-                    <a href="{% url 'catalog' %}" class="mf-btn mf-btn--outline mf-btn--block">Clear all filters</a>
-                    {% endif %}
-                </div>
-            </div>
-
-            <div class="col-lg-9">
-                <div class="shop__product__option">
-                    <div class="row">
-                        <div class="col-lg-6 col-md-6 col-sm-6">
-                            <div class="shop__product__option__left">
-                                <p>Showing {{ products|length }} product{{ products|length|pluralize }}</p>
-                            </div>
-                        </div>
-                        <div class="col-lg-6 col-md-6 col-sm-6">
-                            <div class="shop__product__option__right">
-                                <form method="get" action="{% url 'catalog' %}" id="mfSortForm">
-                                    <input type="hidden" name="q" value="{{ search }}">
-                                    <input type="hidden" name="category" value="{{ selected_category }}">
-                                    <input type="hidden" name="min_price" value="{{ min_price }}">
-                                    <input type="hidden" name="max_price" value="{{ max_price }}">
-                                    <input type="hidden" name="min_rating" value="{{ min_rating }}">
-                                    <p>Sort by:</p>
-                                    <select name="sort" onchange="this.form.submit()">
-                                        {% for value, label in sort_options %}
-                                        <option value="{{ value }}" {% if sort == value %}selected{% endif %}>{{ label }}</option>
-                                        {% endfor %}
-                                    </select>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    {% for item in products %}
-                    <div class="col-lg-4 col-md-6 col-sm-6">
-                    {% include "store/_product_card.html" %}
-                    </div>
-                    {% empty %}
-                    <div class="col-12">
-                        <div class="mf-notice" style="text-align:center;">
-                            <p>No products matched your filters. <a href="{% url 'catalog' %}" style="color:#111; font-weight:700; border-bottom:2px solid #e53637;">Clear filters</a></p>
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-<!-- Shop Section End -->
 {% endblock %}

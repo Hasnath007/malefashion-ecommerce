@@ -1,16 +1,13 @@
-<div class="checkout__order">
-    <h4 class="order__title">Your order</h4>
-    <div class="checkout__order__products">Product <span>Total</span></div>
-    <ul class="checkout__total__products">
-        {% for item in cart_items %}
-        <li>{{ forloop.counter|stringformat:"02d" }}. {{ item.name }}{% if item.size != "One Size" %} ({{ item.size }}){% endif %} × {{ item.quantity }} <span>৳{{ item.line_total|floatformat:2 }}</span></li>
-        {% endfor %}
-    </ul>
-    <ul class="checkout__total__all">
-        <li>Subtotal <span>৳{{ cart_subtotal|floatformat:2 }}</span></li>
-        <li>Delivery
-            <span id="mfDeliveryFee">{% if delivery_fee is not None %}৳{{ delivery_fee|floatformat:2 }}{% else %}—{% endif %}</span>
-        </li>
-        <li>Total <span id="mfGrandTotal">৳{{ grand_total|floatformat:2 }}</span></li>
-    </ul>
-</div>
+<h2>Your order</h2>
+<ul class="mf-sum__items">
+    {% for item in cart_items %}
+    <li><span class="mf-sum__pic"><img src="{{ item.image_url }}" alt=""><b>{{ item.quantity }}</b></span>
+        <span>{{ item.name }}{% if item.size != "One Size" %}<small>Size {{ item.size }}</small>{% endif %}</span>
+        <span>৳{{ item.line_total|floatformat:"-2g" }}</span></li>
+    {% endfor %}
+</ul>
+<dl>
+    <div><dt>Subtotal</dt><dd>৳{{ cart_subtotal|floatformat:"-2g" }}</dd></div>
+    <div><dt>Delivery</dt><dd id="mfDeliveryFee">{% if delivery_fee is not None %}৳{{ delivery_fee|floatformat:"-2g" }}{% else %}—{% endif %}</dd></div>
+    <div class="is-total"><dt>Total</dt><dd id="mfGrandTotal">৳{{ grand_total|floatformat:"-2g" }}</dd></div>
+</dl>

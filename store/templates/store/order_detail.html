@@ -20,17 +20,11 @@
 <section class="spad">
     <div class="container">
         {% if just_placed %}
-        <ul class="mf-steps">
-            <li class="done">1. Cart</li>
-            <li class="done">2. Shipping</li>
-            <li class="done">3. Payment</li>
-            <li class="current">4. Done</li>
-        </ul>
-        <div class="mf-notice mf-notice--dark">
+        <div class="mf-thanks">
             <h5>Thank you! Your order has been placed.</h5>
             <p>Order number <strong>{{ order.id }}</strong>.
             {% if order.payment.status == "Pending Verification" %}We'll verify your {{ order.payment.method_label }} payment and start processing your order shortly.
-            {% else %}Please keep ৳{{ order.total|floatformat:2 }} ready for the delivery person.{% endif %}</p>
+            {% else %}Please keep ৳{{ order.total|floatformat:"-2g" }} ready for the delivery person.{% endif %}</p>
         </div>
         {% endif %}
 

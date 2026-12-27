@@ -1,35 +1,34 @@
 {% extends "store/base.html" %}
+{% load store_extras %}
+{% block body_class %}is-auth{% endblock %}
 {# Shared layout for Sign in, Register, Admin Sign in and password reset forms #}
 {% block content %}
-<section class="breadcrumb-option">
-    <div class="container">
-        <div class="breadcrumb__text">
-            <h4>{% block auth_heading %}{% endblock %}</h4>
-            <div class="breadcrumb__links">
-                <a href="{% url 'home' %}">Home</a>
-                <span>{% block auth_crumb %}{% endblock %}</span>
-            </div>
-        </div>
+{% hanging count=5 as row %}
+<section class="mf-scene">
+    {% include "store/_hanging.html" %}
+    <div class="mf-door">
+        {% block auth_tabs %}{% endblock %}
+        <h1>{% block auth_title %}{% endblock %}</h1>
+        <p class="mf-door__intro">{% block auth_intro %}{% endblock %}</p>
+        {% block auth_form %}
+        <form method="post" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next|default:'' }}">
+            {% block auth_fields %}{% endblock %}
+            <button type="submit" class="mf-btn mf-btn--red mf-btn--block mf-btn--big">{% block auth_submit %}{% endblock %}</button>
+        </form>
+        {% endblock %}
+        <div class="mf-door__foot">{% block auth_footer %}{% endblock %}</div>
     </div>
 </section>
-
-<section class="checkout spad">
-    <div class="container">
-        <div class="mf-auth">
-            <div class="mf-panel">
-                <h6 class="mf-form-title">{% block auth_title %}{% endblock %}</h6>
-                <p class="mf-form-note" style="margin-top:-8px;">{% block auth_intro %}{% endblock %}</p>
-                {% block auth_form %}
-                <form method="post" novalidate>
-                    {% csrf_token %}
-                    <input type="hidden" name="next" value="{{ next|default:'' }}">
-                    {% block auth_fields %}{% endblock %}
-                    <button type="submit" class="site-btn" style="width:100%;">{% block auth_submit %}{% endblock %}</button>
-                </form>
-                {% endblock %}
-                <div class="mf-auth__foot">{% block auth_footer %}{% endblock %}</div>
-            </div>
-        </div>
-    </div>
-</section>
+{% endblock %}
+{% block extra_js %}
+<script>
+    document.querySelectorAll('.mf-door input[type=password]').forEach(function (box) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'mf-peek'; b.textContent = 'Show';
+        b.onclick = function () { var hidden = box.type === 'password'; box.type = hidden ? 'text' : 'password'; b.textContent = hidden ? 'Hide' : 'Show'; };
+        box.parentNode.appendChild(b);
+    });
+</script>
 {% endblock %}

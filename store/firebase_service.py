@@ -6,6 +6,8 @@ When FIREBASE_CREDENTIALS_PATH points to a valid Firebase service account JSON,
 this module reads and writes directly to Cloud Firestore. Otherwise, it falls
 back to local in-memory sample data so the site can be tested immediately.
 """
+import copy
+import time
 import os
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
@@ -96,13 +98,30 @@ def get_firestore():
     return _firestore_client
 
 
-def list_products(search="", category="", max_price=None, min_rating=None):
+# Every page lists the products, so the list is kept for a few seconds instead of
+# being read from Firestore each time. Stock is always checked live when it matters
+# (product page, cart and order), and any change made here clears the list at once.
+PRODUCT_LIST_SECONDS = 20
+_product_list = {"until": 0.0, "products": []}
+
+
+def _all_products() -> list[dict]:
     db = get_firestore()
-    if db is not None:
-        docs = db.collection("products").stream()
-        products = [{"id": d.id, **d.to_dict()} for d in docs]
-    else:
-        products = list(SAMPLE_PRODUCTS)
+    if db is None:
+        return [dict(p) for p in SAMPLE_PRODUCTS]
+    if time.monotonic() >= _product_list["until"]:
+        _product_list["products"] = [{"id": d.id, **d.to_dict()} for d in db.collection("products").stream()]
+        _product_list["until"] = time.monotonic() + PRODUCT_LIST_SECONDS
+    return copy.deepcopy(_product_list["products"])
+
+
+def _products_changed():
+    _product_list["until"] = 0.0
+
+
+def list_products(search="", category="", max_price=None, min_rating=None, include_hidden=False):
+    """Products on sale. `include_hidden` adds the ones the admin took off the shop front."""
+    products = [p for p in _all_products() if include_hidden or not p.get("hidden")]
 
     if search:
         q = search.lower()
@@ -169,6 +188,7 @@ def create_product(data: dict) -> str:
     db = get_firestore()
     if db is not None:
         _, doc_ref = db.collection("products").add(data)
+        _products_changed()
         return doc_ref.id
     new_id = f"p{len(SAMPLE_PRODUCTS) + 1}"
     SAMPLE_PRODUCTS.append({"id": new_id, **data})
@@ -185,6 +205,7 @@ def update_product(product_id: str, data: dict):
             ref.update(data)  # replaces each given field whole (e.g. the size_stock map)
         except NotFound:
             ref.set(data, merge=True)
+        _products_changed()
         return
     for p in SAMPLE_PRODUCTS:
         if p.get("id") == product_id:
@@ -196,6 +217,7 @@ def delete_product(product_id: str):
     db = get_firestore()
     if db is not None:
         db.collection("products").document(product_id).delete()
+        _products_changed()
         return
     for i, p in enumerate(SAMPLE_PRODUCTS):
         if p.get("id") == product_id:
@@ -222,9 +244,9 @@ def sizes_for(product: dict) -> list[str]:
     category = (product.get("category") or "").lower()
     if category in ("pants", "jeans", "trousers", "chinos"):
         return list(PANTS_SIZES)
-    if category in ("shirts", "t-shirts", "polo shirts", "sweatshirts", "jackets", "blazers", "hoodies"):
+    if category in ("shirts", "t-shirts", "polo shirts", "sweatshirts", "jackets", "blazers", "hoodies", "sweaters"):
         return list(CLOTHING_SIZES)
-    if category == "footwear":
+    if category in ("shoes", "footwear"):
         return list(FOOTWEAR_SIZES)
     return [ONE_SIZE]
 
@@ -395,7 +417,9 @@ def place_order(order: dict) -> str:
         transaction.set(db.collection("orders").document(new_id), order)
         return new_id
 
-    return _run(db.transaction())
+    order_id = _run(db.transaction())
+    _products_changed()
+    return order_id
 
 
 def _restock(order: dict):

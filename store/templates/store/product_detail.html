@@ -49,39 +49,41 @@
 {% endblock %}
 
 {% block content %}
-<section class="breadcrumb-option">
-    <div class="container">
-        <div class="breadcrumb__text">
-            <h4>{{ product.name }}</h4>
-            <div class="breadcrumb__links">
-                <a href="{% url 'home' %}">Home</a>
-                <a href="{% url 'catalog' %}">Shop</a>
-                <a href="{% url 'catalog' %}?category={{ product.category|urlencode }}">{{ product.category }}</a>
-                <span>{{ product.name }}</span>
-            </div>
-        </div>
-    </div>
-</section>
+<nav class="mf-crumbs" aria-label="Breadcrumb"><a href="{% url 'home' %}">Home</a><a href="{% url 'catalog' %}">Shop</a><a href="{% url 'catalog' %}?category={{ product.category|urlencode }}">{{ product.category }}</a><span>{{ title }}</span></nav>
 
-<section class="spad">
+<section class="mf-product">
     <div class="container">
         <div class="row">
-            <div class="col-lg-6 mb-4">
+            <div class="col-lg-7 mb-4">
                 <div class="mf-detail-img" id="mfZoom" tabindex="0" role="button" aria-label="Open a larger view of {{ product.name }}">
                     <img id="mfZoomImg" src="{{ product.image_url }}" alt="{{ product.name }}">
                     <span class="mf-zoom-hint"><i class="fa fa-search-plus"></i><span class="mf-hint-hover" id="mfZoomHint">Click to enlarge</span><span class="mf-hint-touch">Tap to enlarge</span></span>
                 </div>
+                <div class="mf-closer" aria-hidden="true">
+                    <span style="background-image:url('{{ product.image_url }}'); background-position:50% 24%"></span>
+                    <span style="background-image:url('{{ product.image_url }}'); background-position:40% 62%"></span>
+                </div>
             </div>
-            <div class="col-lg-6">
+            <div class="col-lg-5">
                 <div class="product__details__text">
-                    <h4>{{ product.name }}</h4>
+                    <h1>{{ title }}</h1>
                     <div class="rating">
                         {% for icon in product.rating|stars %}<i class="fa {{ icon }}"></i>{% endfor %}
                         <span> - {{ product.rating }} rating</span>
                     </div>
-                    <h3>৳{{ product.price|floatformat:2 }}</h3>
+                    <h3>৳{{ product.price|floatformat:"-2g" }}</h3>
                     <p>{{ product.description }}</p>
 
+                    {% if colors %}
+                    <div class="mf-pick">
+                        <p>Colour: <b>{{ product.color }}</b></p>
+                        <div class="mf-dots mf-dots--big">
+                            {% for c in colors %}<a href="{% url 'product_detail' c.id %}" style="--dye:{{ c.color_hex }}" title="{{ c.color }}{% if c.sold_out %} (sold out){% endif %}" aria-label="{{ c.color }}{% if c.sold_out %}, sold out{% endif %}" class="{% if c.id == product.id %}is-on{% endif %}{% if c.sold_out %} is-out{% endif %}"></a>{% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if product.hidden %}<p class="mf-stock out">This item is no longer sold.</p>{% else %}
                     {% with stock=product.stock|add:0 %}
                     <p class="mf-stock {% if stock <= 0 %}out{% elif stock <= 5 %}low{% else %}in{% endif %}" id="mfStockLine">
                         {% if stock <= 0 %}Out of stock{% elif stock <= 5 %}Only {{ stock }} left in stock{% else %}In stock ({{ stock }} available){% endif %}
@@ -122,12 +124,25 @@
                     </form>
                     {% endif %}
                     {% endwith %}
+                    {% endif %}
+
+                    {% if size_guide %}
+                    <details class="mf-guide">
+                        <summary>Size guide</summary>
+                        <div class="mf-guide__unit" role="group" aria-label="Unit"><button type="button" data-unit="in" aria-pressed="true">Inches</button><button type="button" data-unit="cm" aria-pressed="false">Centimetres</button></div>
+                        <table data-unit="in">
+                            <thead><tr><th>Size</th>{% for c in size_guide.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+                            <tbody>{% for size, cells in size_guide.rows %}<tr><th>{{ size }}</th>{% for inch, cm in cells %}<td><span class="in">{{ inch }}</span><span class="cm">{{ cm }}</span></td>{% endfor %}</tr>{% endfor %}</tbody>
+                        </table>
+                        <p>{{ size_guide.note }}</p>
+                    </details>
+                    {% endif %}
 
                     <div class="product__details__last__option">
                         <ul>
                             <li><span>Category:</span> {{ product.category }}</li>
                             <li><span>Sizes:</span> {{ sizes|join:", " }}</li>
-                            <li><span>Delivery:</span> Inside Dhaka ৳60 · Outside Dhaka ৳120</li>
+                            <li><span>Delivery:</span> Inside Dhaka ৳{{ inside_fee }} · Outside Dhaka ৳{{ outside_fee }}</li>
                             <li><span>Payment:</span> bKash, Nagad, Cash on Delivery</li>
                         </ul>
                     </div>
@@ -136,13 +151,9 @@
         </div>
 
         {% if related_products %}
-        <div class="row mt-5">
-            <div class="col-lg-12"><h3 class="related-title" style="text-align:center; margin-bottom:40px; font-weight:700;">Related Products</h3></div>
-            {% for item in related_products %}
-            <div class="col-lg-3 col-md-6 col-sm-6">
-                {% include "store/_product_card.html" %}
-            </div>
-            {% endfor %}
+        <div class="mf-section__head mf-related"><h2>Hangs well next to</h2></div>
+        <div class="mf-grid">
+            {% for item in related_products %}{% include "store/_product_card.html" %}{% endfor %}
         </div>
         {% endif %}
     </div>
@@ -339,6 +350,13 @@
             }
         }, { passive: false });
     })();
+
+    document.querySelectorAll('.mf-guide__unit button').forEach(function (b) {
+        b.addEventListener('click', function () {
+            document.querySelector('.mf-guide table').dataset.unit = b.dataset.unit;
+            b.parentNode.querySelectorAll('button').forEach(function (o) { o.setAttribute('aria-pressed', o === b); });
+        });
+    });
 
     var sizeForm = document.querySelector('form[action*="/cart/add/"]');
     if (sizeForm) {

@@ -24,7 +24,7 @@ class Command(BaseCommand):
             self.stderr.write("Firebase is not connected; nothing to migrate.")
             return
         changed = 0
-        for product in firebase_service.list_products():
+        for product in firebase_service.list_products(include_hidden=True):
             if isinstance(product.get("size_stock"), dict) and product["size_stock"]:
                 continue
             split = firebase_service.size_stock_of(product)

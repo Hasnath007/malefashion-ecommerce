@@ -1,0 +1,3 @@
+{# Garments on the brass rail, or shoes and ties on a shelf. Needs `row` from {% hanging %}. #}
+{% if row.0.shelf %}<div class="mf-shelf" aria-hidden="true">{% for g in row %}<img src="{{ g.image }}" alt="">{% endfor %}</div>
+{% else %}<div class="mf-line" aria-hidden="true">{% for g in row %}<span class="mf-hang{% if g.bottom %} is-bottom{% endif %}"><img src="{{ g.image }}" alt=""></span>{% endfor %}</div>{% endif %}

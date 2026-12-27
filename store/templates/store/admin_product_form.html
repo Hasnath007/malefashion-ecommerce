@@ -1,0 +1,170 @@
+{% extends "store/admin_base.html" %}
+{% block title %}Male-Fashion | Admin · {% if edit_product %}Edit product{% else %}Add product{% endif %}{% endblock %}
+{% block extra_head %}
+<style>
+  .mf-admin-form .checkout__input input,
+  .mf-admin-form .checkout__input textarea,
+  .mf-admin-form .checkout__input .nice-select { margin-bottom: 18px; }
+  .mf-admin-form .checkout__input p { margin-bottom: 8px; }
+  .mf-admin-product { display: flex; align-items: center; gap: 16px; }
+  .mf-admin-thumb { width: 64px; height: 64px; flex: 0 0 64px; object-fit: cover; background: #f3f2ee; }
+  .mf-admin-sizes { font-size: 13px; color: #6f6f6f; }
+  .mf-admin-form-panel { background: #f3f2ee; border: none; }
+  .mf-admin-form-panel .checkout__input input,
+  .mf-admin-form-panel .checkout__input textarea { background: #ffffff; }
+  @media (min-width: 992px) { .mf-admin-form-sticky { position: sticky; top: 20px; } }
+  .mf-img-pick { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+  .mf-img-preview { width: 92px; height: 92px; flex: 0 0 92px; object-fit: cover; background: #ffffff; border: 1px solid #e5e5e5; }
+  .mf-img-pick__body { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+  .mf-img-btn { position: relative; overflow: hidden; cursor: pointer; margin: 0; }
+  .mf-img-btn input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0 !important; }
+  .mf-img-name { font-size: 13px; color: #111111; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mf-img-hint { font-size: 12px; color: #6f6f6f; }
+  .mf-img-name.is-error { color: #e53637; }
+  .mf-size-stock { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-bottom: 18px; }
+  .mf-size-stock__row { display: flex; align-items: center; background: #ffffff; border: 1px solid #e1e1e1; margin: 0; }
+  .mf-size-stock__row span { flex: 0 0 auto; min-width: 34px; padding: 0 8px; font-size: 12px; font-weight: 800; color: #111111; text-align: center; border-right: 1px solid #e1e1e1; align-self: stretch; display: flex; align-items: center; justify-content: center; background: #f9f8f5; }
+  .mf-admin-form .checkout__input .mf-size-stock__row input { margin: 0; border: none; height: 40px; padding: 0 8px; min-width: 0; width: 100%; }
+  .mf-size-chip { display: inline-block; margin: 0 6px 4px 0; padding: 2px 7px; border: 1px solid #e1e1e1; font-size: 12px; color: #6f6f6f; white-space: nowrap; }
+  .mf-size-chip b { color: #111111; }
+  .mf-size-chip.is-low b { color: #c77700; }
+  .mf-size-chip.is-out { border-color: #f3c5c5; background: #fdf1f1; }
+  .mf-size-chip.is-out b { color: #e53637; }
+</style>
+{% endblock %}
+{% block admin %}
+<form method="post" action="{% if edit_product %}{% url 'admin_edit_product' edit_product.id %}{% else %}{% url 'admin_add_product' %}{% endif %}" enctype="multipart/form-data" id="mfProductForm" class="mf-admin-form">
+    {% csrf_token %}
+    <header class="adm-head"><div><a class="mf-back" href="{% url 'admin_dashboard' %}">Products</a><h1>{% if edit_product %}{{ form.name }}{% if form.color %}, {{ form.color }}{% endif %}{% elif form.copied %}New colour of {{ form.name }}{% else %}Add product{% endif %}</h1></div><button type="submit" class="mf-btn mf-btn--red">{% if edit_product %}Save changes{% else %}Add product{% endif %}</button></header>
+    <div class="adm-form">
+        <div>
+            <section class="adm-box adm-pad">
+                <h2>Design</h2>
+                <div class="checkout__input"><p>Name</p><input type="text" name="name" required value="{{ form.name|default:'' }}" placeholder="Slim Fit Linen Shirt" aria-label="Name"></div>
+                <div class="adm-pair">
+                    <div class="checkout__input"><p>Category</p><input type="text" name="category" list="mfCategories" required value="{{ form.category|default:'' }}" placeholder="Shirts" aria-label="Category" autocomplete="off"><datalist id="mfCategories">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist></div>
+                    <div class="checkout__input"><p>Price (৳)</p><input type="number" name="price" step="0.01" min="0.01" required value="{{ form.price|default:'' }}" aria-label="Price in taka"></div>
+                </div>
+                <div class="checkout__input"><p>Description</p><textarea name="description" rows="3" aria-label="Description" placeholder="Fabric, fit and details">{{ form.description|default:'' }}</textarea></div>
+                <div class="checkout__input adm-short"><p>Rating (1 to 5)</p><input type="number" name="rating" step="0.1" min="1" max="5" value="{{ form.rating|default:'4.5' }}" aria-label="Rating"></div>
+            </section>
+            <section class="adm-box adm-pad">
+                <h2>Sizes and stock</h2>
+                <div class="checkout__input"><p>Sizes</p><input type="text" name="sizes" id="mfSizesInput" value="{{ form.size_list|default:'' }}" placeholder="Filled in from the category" aria-label="Sizes"></div>
+                <p class="mf-form-note">Separate with commas, like S, M, L. Leave empty to use the usual sizes.</p>
+                <div class="checkout__input"><p>How many of each</p>
+                    <div class="mf-size-stock" id="mfSizeStock">{% for row in form.size_rows %}<label class="mf-size-stock__row"><span>{{ row.0 }}</span><input type="hidden" name="size_name" value="{{ row.0 }}"><input type="number" name="size_qty" min="0" step="1" required value="{{ row.1 }}"></label>{% endfor %}</div></div>
+                <p class="mf-form-note">Total <strong id="mfStockTotal">0</strong>. A size with 0 is crossed out in the shop.</p>
+            </section>
+        </div>
+        <div>
+            <section class="adm-box adm-pad">
+                <h2>Photo</h2>
+                <img class="adm-photo" id="mf-img-preview" src="{{ form.image_url|default:'/static/img/product/product-2.jpg' }}" alt="Photo preview">
+                <label class="mf-btn mf-btn--outline mf-btn--block mf-img-btn">Choose a photo<input type="file" name="image_file" id="mf-img-file" accept="image/jpeg,image/png,image/webp"></label>
+                <p class="mf-form-note"><span class="mf-img-name" id="mf-img-name">No file chosen</span><br>JPG, PNG or WEBP, up to 5 MB. 1000 px or larger looks sharp when zoomed.</p>
+                <details class="adm-more"><summary>Use a link instead</summary><div class="checkout__input"><input type="text" name="image_url" id="mf-img-url" value="{{ form.image_url|default:'' }}" placeholder="https://" aria-label="Photo link"></div></details>
+            </section>
+            <section class="adm-box adm-pad">
+                <h2>Colour</h2>
+                <div class="checkout__input"><div class="mf-color-field"><input type="text" name="color" value="{{ form.color|default:'' }}" placeholder="Navy" maxlength="30" aria-label="Colour name"><input type="color" name="color_hex" value="{{ form.color_hex|default:'#1f2b47' }}" aria-label="Colour of the button in the shop"></div></div>
+                <p class="mf-form-note">The same name in another colour becomes a colour button on the same product.</p>
+            </section>
+            <section class="adm-box adm-pad">
+                <h2>Where it shows</h2>
+                <label class="mf-check"><input type="checkbox" name="visible" value="1" {% if not form.hidden %}checked{% endif %}><span><strong>In the shop</strong>Untick to hide it without deleting it.</span></label>
+                <label class="mf-check"><input type="checkbox" name="on_rail" value="1" {% if form.on_rail %}checked{% endif %}><span><strong>On the home page rail</strong>Needs a photo of the garment alone on a plain background.</span></label>
+            </section>
+        </div>
+    </div>
+</form>
+{% endblock %}
+{% block extra_js %}
+{{ category_sizes|json_script:"mfCategorySizes" }}
+<script>
+(function () {
+    // One click = one product: stop double submits.
+    var productForm = document.getElementById("mfProductForm");
+    if (productForm) productForm.addEventListener("submit", function () {
+        var btn = productForm.querySelector('button[type="submit"]');
+        if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
+    });
+})();
+(function () {
+    // Rebuild the per-size stock boxes when the sizes or the category change.
+    var grid = document.getElementById("mfSizeStock");
+    var sizesInput = document.getElementById("mfSizesInput");
+    var categoryInput = document.querySelector('#mfProductForm input[name="category"]');
+    var totalEl = document.getElementById("mfStockTotal");
+    if (!grid) return;
+    var defaults = JSON.parse(document.getElementById("mfCategorySizes").textContent);
+
+    function currentValues() {
+        var values = {};
+        grid.querySelectorAll(".mf-size-stock__row").forEach(function (row) {
+            values[row.querySelector('input[name="size_name"]').value] = row.querySelector('input[name="size_qty"]').value;
+        });
+        return values;
+    }
+    function wantedSizes() {
+        var typed = sizesInput.value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+        if (typed.length) return typed;
+        return defaults[(categoryInput.value || "").trim().toLowerCase()] || defaults.__default__;
+    }
+    function updateTotal() {
+        var total = 0;
+        grid.querySelectorAll('input[name="size_qty"]').forEach(function (i) { total += Math.max(parseInt(i.value, 10) || 0, 0); });
+        totalEl.textContent = total;
+    }
+    function rebuild() {
+        var values = currentValues();
+        var sizes = wantedSizes();
+        if (sizes.join("|") === Object.keys(values).join("|")) { updateTotal(); return; }
+        grid.innerHTML = "";
+        sizes.forEach(function (size) {
+            var row = document.createElement("label");
+            row.className = "mf-size-stock__row";
+            var name = document.createElement("span"); name.textContent = size;
+            var hidden = document.createElement("input"); hidden.type = "hidden"; hidden.name = "size_name"; hidden.value = size;
+            var qty = document.createElement("input"); qty.type = "number"; qty.name = "size_qty"; qty.min = "0"; qty.step = "1"; qty.required = true;
+            qty.value = values[size] !== undefined ? values[size] : "0";
+            row.appendChild(name); row.appendChild(hidden); row.appendChild(qty);
+            grid.appendChild(row);
+        });
+        updateTotal();
+    }
+    sizesInput.addEventListener("input", rebuild);
+    categoryInput.addEventListener("input", rebuild);
+    categoryInput.addEventListener("change", rebuild);
+    grid.addEventListener("input", updateTotal);
+    rebuild();
+})();
+(function () {
+    var file = document.getElementById("mf-img-file");
+    var url = document.getElementById("mf-img-url");
+    var preview = document.getElementById("mf-img-preview");
+    var label = document.getElementById("mf-img-name");
+    if (!file || !preview) return;
+    var maxBytes = {{ image_max_mb|default:5 }} * 1024 * 1024;
+    var allowed = ["image/jpeg", "image/png", "image/webp"];
+
+    file.addEventListener("change", function () {
+        var f = file.files[0];
+        label.classList.remove("is-error");
+        if (!f) { label.textContent = "No file chosen"; preview.src = url.value; return; }
+        if (allowed.indexOf(f.type) === -1 || f.size > maxBytes) {
+            label.textContent = allowed.indexOf(f.type) === -1 ? "Please pick a JPG, PNG or WEBP image" : "Image is larger than 5 MB";
+            label.classList.add("is-error");
+            file.value = "";
+            preview.src = url.value;
+            return;
+        }
+        label.textContent = f.name;
+        preview.src = URL.createObjectURL(f);
+    });
+    url.addEventListener("change", function () {
+        if (!file.files.length && url.value.trim()) preview.src = url.value.trim();
+    });
+})();
+</script>
+{% endblock %}

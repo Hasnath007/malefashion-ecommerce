@@ -45,6 +45,8 @@ Customers can interactively combine tops (shirts/t-shirts), bottoms (pants/jeans
 | Module | Status | What works |
 |---|---|---|
 | User Accounts | Done | Firebase Authentication sign in/register, forgot/reset password by email, edit profile, saved shipping address, change password, Customer vs Admin/Seller roles |
+| Clothing rail (home page) | Done | 3D rail (three.js) with every design from Firestore: garments turn to face you one by one, colour buttons re-dye them, a click opens the photo, and the garment leaves its hanger when it is added to the cart |
+| Designs, colours, sizes | Done | One Firestore document per colour, grouped into designs by `style`; each colour has its own photo, sizes and stock. Colour and size filters, size guide in inches/cm |
 | Product Catalog | Done | Browse, search, filter (category, max price, rating), sort, product details page with per-size availability (sold-out sizes crossed out, "only N left" per size), hover-zoom and full-screen image viewer (drag to move); zoom never goes past the photo's real resolution, so it stays sharp (upload photos 1000 px+ for deep zoom) |
 | Shopping Cart | Done | Size-aware items, quantity limits by the chosen size's stock, guest cart merged on sign in, per-user cart in Firestore |
 | Checkout & Payment | Done | Shipping address step, delivery charge (Dhaka ৳60 / outside ৳120), bKash / Nagad / Cash on Delivery |
@@ -98,7 +100,8 @@ store/
   templates/store/         MaleFashion-themed pages (partials start with "_")
   templatetags/            Star ratings, size and status helpers
   management/commands/     create_admin command
-seed_firebase.py           Uploads the sample products to Firestore
+seed_photos/               Photos and cut-outs used by the seed_catalogue command
+seed_firebase.py           Uploads the older sample products to Firestore
 ```
 
 ## Setup Instructions
@@ -123,7 +126,7 @@ seed_firebase.py           Uploads the sample products to Firestore
    - Copy `.env.example` to `.env` and set `FIREBASE_CREDENTIALS_PATH`, `FIREBASE_WEB_API_KEY` (Project settings → General → Web API Key) and the store payment numbers.
 5. **Load sample products and create an admin:**
    ```bash
-   python seed_firebase.py
+   python manage.py seed_catalogue      # 14 designs in 48 colours, with photos and stock
    python manage.py create_admin --email admin@yourstore.com --name "Store Admin" --set-password
    ```
    (Leave out `--set-password` to promote a user you already added in Firebase Console.)

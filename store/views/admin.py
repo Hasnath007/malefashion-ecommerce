@@ -1,11 +1,12 @@
 """Admin / Seller panel: products, stock, and order + payment management."""
 import math
+import re
 
 from django.contrib import messages
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
-from .. import auth_service, firebase_service
+from .. import auth_service, designs, firebase_service, rail
 from ..image_upload import SHARP_ZOOM_SIDE, ImageUploadError, delete_product_image, save_product_image
 from .catalog import sort_products
 from ._common import admin_required, base_context, current_user, is_admin, to_float, to_int
@@ -34,8 +35,8 @@ def admin_login_view(request):
     return render(request, "store/admin_login.html", base_context(request))
 
 
-KNOWN_CATEGORIES = ["Shirts", "T-Shirts", "Polo Shirts", "Sweatshirts", "Hoodies", "Jackets",
-                    "Blazers", "Pants", "Jeans", "Footwear"]
+KNOWN_CATEGORIES = ["Shirts", "T-Shirts", "Polo Shirts", "Sweatshirts", "Hoodies", "Sweaters", "Jackets",
+                    "Blazers", "Pants", "Jeans", "Shoes", "Ties"]
 DEFAULT_IMAGE = "/static/img/product/product-1.jpg"
 IMAGE_URL_PREFIXES = ("/static/", "/media/", "/images/", "https://", "http://")
 
@@ -62,15 +63,20 @@ def _product_form_data(request, product_id=None, fallback_image=""):
     """
     post = request.POST
     form = {key: post.get(key, "").strip() for key in
-            ("name", "category", "price", "rating", "sizes", "image_url", "description")}
+            ("name", "color", "color_hex", "category", "price", "rating", "sizes", "image_url", "description")}
     form["size_list"] = form["sizes"]
+    form["on_rail"] = bool(post.get("on_rail"))
+    form["hidden"] = not post.get("visible")
     if product_id:
         form["id"] = product_id
     errors = []
-    products = firebase_service.list_products()
+    products = firebase_service.list_products(include_hidden=True)
 
-    name = " ".join(form["name"].split())
-    if not name:
+    color = " ".join(form["color"].split()).title()
+    color_hex = form["color_hex"] if re.fullmatch(r"#[0-9a-fA-F]{6}", form["color_hex"]) else "#111111"
+    design = designs.style_fields(" ".join(form["name"].split()), color, color_hex)
+    name = design["name"]
+    if not form["name"]:
         errors.append("Product name is required.")
     elif len(name) > 120:
         errors.append("Product name is too long (120 characters at most).")
@@ -119,13 +125,15 @@ def _product_form_data(request, product_id=None, fallback_image=""):
         errors.append("Image URL must start with https://, http://, /static/, /media/ or /images/.")
 
     data = {
-        "name": name,
+        **design,
         "category": category,
         "price": round(price, 2) if price else 0,
         "rating": rating if rating is not None else 4.5,
         "image_url": image_url,
         "description": form["description"],
         "sizes": sizes,
+        "on_rail": form["on_rail"],
+        "hidden": form["hidden"],
         **firebase_service.stock_fields(size_stock),
     }
     if new_category and not errors:
@@ -146,48 +154,79 @@ def _apply_uploaded_image(request, data):
             )
 
 
+def _warn_if_not_hangable(request, product):
+    """Tell the admin at once when a product was ticked for the rail but cannot be shown there."""
+    if not product.get("on_rail"):
+        return
+    if not rail.hangs(product):
+        messages.warning(request, "Only clothes that are in stock can hang on the home page rail.")
+    elif rail.cutout_of(product) is None:
+        messages.warning(request, "This photo cannot be shown on the home page rail. Use a photo of the garment "
+                                  "alone, hanging or laid flat, on a plain background.")
+
+
 def _remove_unused_image(url):
     """Delete an uploaded photo once no product points to it any more."""
-    if url and not any(p.get("image_url") == url for p in firebase_service.list_products()):
+    if url and not any(p.get("image_url") == url for p in firebase_service.list_products(include_hidden=True)):
         delete_product_image(url)
 
 
 def _dashboard_stats():
     orders = firebase_service.list_orders()
-    products = firebase_service.list_products()
+    products = firebase_service.list_products(include_hidden=True)
     return {
         "low_stock": sum(1 for p in products if to_int(p.get("stock")) <= 5),
         "sizes_out": sum(1 for p in products for qty in firebase_service.size_stock_of(p).values() if qty == 0),
         "pending_payments": sum(1 for o in orders if o.get("payment", {}).get("status") == "Pending Verification"),
         "open_orders": sum(1 for o in orders if o.get("order_status") in ("Pending", "Processing", "Shipped")),
-        "order_total": len(orders),
+        "sales": sum(float(o.get("total") or 0) for o in orders if o.get("order_status") != "Cancelled"),
     }
 
 
 @admin_required
-def admin_dashboard(request, edit_product=None, form=None):
-    products = sort_products(firebase_service.list_products(), "")
+def admin_dashboard(request):
+    products = sorted(sort_products(firebase_service.list_products(include_hidden=True), ""), key=lambda p: bool(p.get("hidden")))
+    groups = {}
     for p in products:
-        p["size_list"] = ", ".join(firebase_service.sizes_for(p))
         p["size_rows"] = list(firebase_service.size_stock_of(p).items())
+        group = groups.setdefault(designs.key(p), {"title": designs.title(p), "items": [], "stock": 0})
+        group["items"].append(p)
+        group["stock"] += to_int(p.get("stock"))
+    for group in groups.values():
+        items = group["items"]
+        group["flags"] = " ".join(name for name, wanted in (
+            ("low", any(0 < qty <= 2 for p in items for _, qty in p["size_rows"])),
+            ("out", any(qty == 0 for p in items for _, qty in p["size_rows"])),
+            ("hidden", any(p.get("hidden") for p in items)),
+        ) if wanted)
+    return render(request, "store/admin_dashboard.html", base_context(
+        request, tab="products", groups=list(groups.values()), color_count=len(products), **_dashboard_stats(),
+    ))
+
+
+def _product_form(request, form=None, edit_product=None):
+    """The add / edit page."""
+    products = firebase_service.list_products(include_hidden=True)
     categories = sorted({*KNOWN_CATEGORIES, *(p.get("category") for p in products if p.get("category"))})
     category_sizes = {c.lower(): firebase_service.sizes_for({"category": c}) for c in categories}
     category_sizes["__default__"] = [firebase_service.ONE_SIZE]
-    return render(request, "store/admin_dashboard.html", base_context(
-        request,
-        tab="products",
-        products=products,
-        edit_product=edit_product,
-        form=form or edit_product,
-        categories=categories,
-        category_sizes=category_sizes,
-        **_dashboard_stats(),
+    return render(request, "store/admin_product_form.html", base_context(
+        request, tab="products" if edit_product else "add", edit_product=edit_product, form=form or edit_product,
+        categories=categories, category_sizes=category_sizes, **_dashboard_stats(),
     ))
 
 
 @admin_required
-@require_POST
 def admin_add_product(request):
+    if request.method != "POST":
+        # "Add a colour" starts from another colour of the same design
+        source = firebase_service.get_product(request.GET["copy"]) if request.GET.get("copy") else None
+        form = None
+        if source:
+            form = {k: source.get(k) for k in ("category", "price", "rating", "description", "on_rail")}
+            form.update(name=designs.title(source), size_list=", ".join(source.get("sizes") or []),
+                        size_rows=[(size, 0) for size in firebase_service.sizes_for(source)], copied=True)
+        return _product_form(request, form=form)
     data, errors, form = _product_form_data(request)
     if not errors:
         try:
@@ -197,8 +236,9 @@ def admin_add_product(request):
     if errors:
         for error in errors:
             messages.error(request, error)
-        return admin_dashboard(request, form=form)
+        return _product_form(request, form=form)
     firebase_service.create_product(data)
+    _warn_if_not_hangable(request, data)
     messages.success(request, f"Added product '{data['name']}'.")
     return redirect("admin_dashboard")
 
@@ -220,17 +260,23 @@ def admin_edit_product(request, product_id):
             except ImageUploadError as exc:
                 errors.append(str(exc))
         if not errors:
+            old_cutout = product.get("cutout_url", "")
+            if data["image_url"] != old_image and old_cutout:
+                data["cutout_url"] = ""  # it was cut from the old photo
             firebase_service.update_product(product_id, data)
             if data["image_url"] != old_image:
                 _remove_unused_image(old_image)
+                delete_product_image(old_cutout)
+            _warn_if_not_hangable(request, {**product, **data})
             messages.success(request, f"Updated product '{data['name']}'.")
             return redirect("admin_dashboard")
         for error in errors:
             messages.error(request, error)
 
+    product["name"] = designs.title(product)  # the colour has its own box
     product["size_list"] = ", ".join(product.get("sizes") or [])
     product["size_rows"] = list(firebase_service.size_stock_of(product).items())
-    return admin_dashboard(request, edit_product=product, form=form)
+    return _product_form(request, form=form, edit_product=product)
 
 
 @admin_required
@@ -239,6 +285,7 @@ def admin_delete_product(request, product_id):
     product = firebase_service.get_product(product_id) or {}
     firebase_service.delete_product(product_id)
     _remove_unused_image(product.get("image_url", ""))
+    delete_product_image(product.get("cutout_url", ""))
     messages.info(request, "Product deleted.")
     return redirect("admin_dashboard")
 
