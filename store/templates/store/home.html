@@ -6,7 +6,7 @@
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/rail.css' %}">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","mf/garment":"{% static 'js/rail-garment.js' %}","mf/panel":"{% static 'js/rail-panel.js' %}","mf/rail":"{% static 'js/rail.js' %}","mf/phone":"{% static 'js/rail-phone.js' %}"}}</script>
-{# A phone never downloads the 3D code: it gets the real photos, one at a time. #}
+{# A phone never downloads the 3D code: it gets ready-made pictures instead. #}
 <link rel="modulepreload" media="(min-width:821px)" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
 <link rel="modulepreload" media="(max-width:820px)" href="{% static 'js/rail-phone.js' %}">
 {% if rail_items %}<link rel="preload" as="image" media="(max-width:820px)" href="{{ rail_items.0.colors.0.cutout }}" fetchpriority="high">{% endif %}
@@ -16,9 +16,9 @@
 <section class="rail" id="rail" aria-label="The clothing rail">
     <canvas id="rail-c" aria-label="Clothes hanging on a rail. Drag to turn the garment in front."></canvas>
     <div class="strip" id="rail-strip" tabindex="0" role="group" aria-label="Clothes, one at a time. Swipe for the next."></div>
-    <span class="count" id="rail-count" aria-hidden="true"></span>
     <nav id="rail-nav" aria-label="Kinds of clothes on the rail"></nav>
     <div class="buy">
+        <span class="count" id="rail-count" aria-hidden="true"></span>
         <div class="what" id="rail-what">
             <h1 id="rail-name"></h1>
             <p><b id="rail-price"></b><span id="rail-stock"></span></p>

@@ -98,18 +98,19 @@
 .rail.is-flat::after { content:""; position:absolute; left:0; right:0; top:134px; height:9px; background:linear-gradient(#f0dcb0,#c9a868 45%,#8b6d38); box-shadow:0 5px 8px rgba(60,55,50,.18); pointer-events:none; }
 .rail.is-flat canvas { display:none; } .rail.is-flat .load { display:none; }
 .rail.is-flat .strip { position:relative; z-index:1; flex:1; min-height:0; display:block; overflow:hidden; overflow:clip; touch-action:pan-y pinch-zoom; }
-.rail .clothes { display:flex; height:100%; will-change:transform; }
-.rail .slide { flex:0 0 100%; height:100%; }
+.rail .clothes { position:relative; height:100%; }
+.rail .slide { position:absolute; inset:0; transform-origin:50% 0; pointer-events:none; } .rail .slide.is-near { will-change:transform; }
 .rail .hanger { position:relative; height:100%; padding-top:64px; display:flex; justify-content:center; align-items:flex-start; transform-origin:50% 14px; }
 .rail .slide[hidden] { display:none; }
 .rail .hanger::before { content:""; position:absolute; left:50%; top:3px; width:26px; height:78px; margin-left:-13px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 78' fill='none' stroke='%23b08d4f' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M4 13a9 9 0 1 1 13 8c-3 2-4 4-4 8v48'/%3E%3C/svg%3E") no-repeat; }
-.rail .slide .cloth { position:relative; display:block; height:100%; max-width:88%; }
-.rail .slide img { display:block; height:100%; width:auto; max-width:100%; object-fit:contain; object-position:50% 0; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
-.rail .slide.is-bottom .hanger { padding-top:72px; } .rail .slide.is-bottom .cloth::before { content:""; position:absolute; z-index:1; left:2%; right:2%; top:-7px; height:10px; border-radius:5px; background:#a8743f; }
-.rail.is-flat .count { display:block; position:absolute; z-index:2; right:20px; top:152px; font-size:13px; font-weight:700; opacity:.6; }
+.rail .slide .cloth { position:relative; display:block; flex:none; pointer-events:auto; }
+.rail .cloth > * { position:absolute; top:0; left:0; visibility:hidden; } .rail .is-near .cloth > * { will-change:transform,opacity; } .rail .front { inset:0; } .rail .cloth .side, .rail .step { top:-4%; height:104%; max-width:none; background-repeat:no-repeat; }
+.rail .front img { display:block; width:100%; height:100%; } .rail .slide img { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+.rail .slide.is-bottom .hanger { padding-top:72px; } .rail .slide.is-bottom .front::before { content:""; position:absolute; z-index:1; left:2%; right:2%; top:-7px; height:10px; border-radius:5px; background:#a8743f; }
+.rail.is-flat .count { display:block; position:absolute; z-index:2; left:20px; bottom:calc(100% + 2px); font-size:13px; font-weight:700; opacity:.6; }
 .rail.is-flat .buy { position:relative; padding-top:14px; }
 /* the garment gets the room: a one-line name, and the photo button becomes a round one beside the clothes */
-.rail.is-flat { min-height:620px; padding-top:114px; } .rail.is-flat::after { top:126px; } .rail.is-flat .count { top:144px; }
+.rail.is-flat { min-height:620px; padding-top:114px; } .rail.is-flat::after { top:126px; }
 .rail.is-flat h1 { min-height:0; display:block; font-size:min(30px,7.2vw); } .rail.is-flat .what p { margin-top:6px; font-size:16px; } .rail.is-flat .buy, .rail.is-flat .act { gap:11px; }
 .rail.is-flat .see { position:absolute; right:20px; bottom:calc(100% - 4px); width:46px; height:46px; margin:0; padding:0; justify-content:center; border-radius:50%; font-size:0; gap:0; } .rail.is-flat .see[hidden] { display:none; }
 @media (max-height:700px) { .rail .hanger { padding-top:54px; } .rail .slide.is-bottom .hanger { padding-top:62px; } }
@@ -117,3 +118,4 @@ html:has(.rail.is-flat) { overscroll-behavior-x:none; }
 /* name and price keep to one line each, so the clothes stay the same size from one to the next */
 .rail.is-flat h1, .rail.is-flat .what p { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .rail.is-flat h1 { height:36px; line-height:36px; } .rail.is-flat .what { min-width:0; }
 .rail.is-flat.long-name h1 { font-size:min(24px,5.9vw); }
+.rail.is-flat .colors[hidden] { display:flex; visibility:hidden; height:34px; } /* one colour only: the clothes keep their size */

@@ -1167,3 +1167,32 @@ Prompt:
 the next, it starts to shake after it arrives: it shows the new one, then the
 previous shirt again, then the trousers again. Please find the cause and fix it."
 --------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #111]
+Topic: Should Phones Show Many Hanging Clothes Again?
+Prompt:
+"An older friend reviewed the website and said that the earlier version, with many
+clothes hanging together on the rail, was unique, and that I should keep it and try
+to make it smooth. What do you think? Would it look bad on the mobile version?"
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #112]
+Topic: Build the Combined Phone Rail
+Prompt:
+"Okay, build the combined version for phones: one large garment facing the front in
+the middle and other clothes hanging sideways on both sides. Let us see how it
+looks. If there is a problem, we will go back to the previous version."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #113]
+Topic: Push the Combined Phone Rail to the Live Site
+Prompt:
+"Push it to the live site when it is ready, there is no problem with that. If it
+does not work well, I will tell you to go back to how it was before."
+--------------------------------------------------------------------------------
