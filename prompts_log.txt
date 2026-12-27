@@ -685,3 +685,18 @@ Prompt:
 "Yes, start. Build the full page with the current product images; the AI
 suggestions come in the next phase."
 --------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #72]
+Topic: Local Link to the Outfit Builder
+Prompt:
+"First give me the localhost link to what you just built, so I can take a look
+at it."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #73]
+Topic: Remove the Outfit Builder
+Prompt:
+"I don't like this at all. Put the site back the way it was before."
+--------------------------------------------------------------------------------
