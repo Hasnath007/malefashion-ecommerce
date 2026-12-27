@@ -1,11 +1,13 @@
 {% extends "store/base.html" %}
-{% load static %}
+{% load static store_extras %}
 {% block title %}Male-Fashion | Men's clothing in Bangladesh{% endblock %}
 {% block body_class %}is-home{% endblock %}
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/rail.css' %}">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","mf/garment":"{% static 'js/rail-garment.js' %}","mf/rail":"{% static 'js/rail.js' %}"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","mf/garment":"{% static 'js/rail-garment.js' %}","mf/rail":"{% static 'js/rail.js' %}"}}</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"><link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js">
+<link rel="modulepreload" href="{% static 'js/rail-garment.js' %}"><link rel="modulepreload" href="{% static 'js/rail.js' %}">
 {% endblock %}
 
 {% block content %}
@@ -55,9 +57,9 @@
         <div class="mf-kinds">
             {% for kind in categories %}
             <a class="mf-kind{% if kind.shelf %} is-shelf{% endif %}" href="{% url 'catalog' %}?category={{ kind.name|urlencode }}">
-                {% if kind.shelf %}<span class="mf-kind__shelf"><img src="{{ kind.cutout|default:kind.image }}" alt="" loading="lazy"></span>
-                {% elif kind.cutout %}<span class="mf-hang{% if kind.bottom %} is-bottom{% endif %}"><img src="{{ kind.cutout }}" alt="" loading="lazy"></span>
-                {% else %}<img class="mf-kind__photo" src="{{ kind.image }}" alt="" loading="lazy">{% endif %}
+                {% if kind.shelf %}<span class="mf-kind__shelf"><img src="{{ kind.cutout|default:kind.image|small }}" alt="" loading="lazy"></span>
+                {% elif kind.cutout %}<span class="mf-hang{% if kind.bottom %} is-bottom{% endif %}"><img src="{{ kind.cutout|small }}" alt="" loading="lazy"></span>
+                {% else %}<img class="mf-kind__photo" src="{{ kind.image|small }}" alt="" loading="lazy">{% endif %}
                 <b>{{ kind.name }}</b><small>{{ kind.count }} design{{ kind.count|pluralize }}</small>
             </a>
             {% endfor %}
@@ -72,7 +74,7 @@
         <div class="mf-rack">
             {% for shoe in shoes %}
             <a href="{% url 'product_detail' shoe.id %}">
-                <span><img src="{{ shoe.cutout_url|default:shoe.image_url }}" alt="" loading="lazy"></span>
+                <span><img src="{{ shoe.cutout_url|default:shoe.image_url|small }}" alt="" loading="lazy"></span>
                 <b>{{ shoe.title }}</b><small>৳{{ shoe.price|floatformat:"-2g" }}</small>
             </a>
             {% endfor %}

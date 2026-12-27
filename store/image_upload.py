@@ -24,6 +24,8 @@ FOLDER = "products"
 FORMATS = {"JPEG": "jpg", "PNG": "png", "WEBP": "webp"}
 CONTENT_TYPES = {"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp"}
 COLLECTION = "product_images"
+SMALL_COLLECTION = "product_images_small"  # light copies for phones and product cards
+SMALL_SIDE = 640
 IMAGE_URL_PREFIX = "/images/"
 FIRESTORE_LIMIT = 900_000  # bytes; a Firestore document may hold at most 1 MiB
 
@@ -127,6 +129,31 @@ def load_product_image(image_id: str) -> tuple[bytes, str] | None:
     return bytes(record["data"]), record.get("content_type", "image/jpeg")
 
 
+def small_url(url: str) -> str:
+    """Address of the light copy of a photo, for cards and phones."""
+    return f"{url}?small=1" if url and url.startswith(IMAGE_URL_PREFIX) and "?" not in url else url
+
+
+def load_small_image(image_id: str) -> tuple[bytes, str] | None:
+    """The light copy of a photo. It is made once, then kept in Firestore."""
+    db = firebase_service.get_firestore()
+    if db is None:
+        return None
+    ref = db.collection(SMALL_COLLECTION).document(image_id)
+    doc = ref.get()
+    if doc.exists:
+        return bytes(doc.to_dict()["data"]), "image/webp"
+    full = load_product_image(image_id)
+    if full is None:
+        return None
+    with Image.open(io.BytesIO(full[0])) as image:
+        image = image.convert("RGBA" if "A" in image.getbands() or "transparency" in image.info else "RGB")
+    image.thumbnail((SMALL_SIDE, SMALL_SIDE), Image.Resampling.LANCZOS)
+    data = _save(image, "WEBP", quality=80)
+    ref.set({"data": data})
+    return data, "image/webp"
+
+
 def delete_product_image(url: str):
     """Remove a photo this module saved (static theme images are never touched)."""
     if url and url.startswith(IMAGE_URL_PREFIX):
@@ -134,6 +161,7 @@ def delete_product_image(url: str):
         db = firebase_service.get_firestore()
         if db is not None and image_id.isalnum():
             db.collection(COLLECTION).document(image_id).delete()
+            db.collection(SMALL_COLLECTION).document(image_id).delete()
         return
     prefix = f"{settings.MEDIA_URL}{FOLDER}/"
     if not url or not url.startswith(prefix):

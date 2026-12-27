@@ -1134,3 +1134,14 @@ Prompt:
 "This is the link to our live website: https://malefashion-nujx.onrender.com/
 Check that the new version is online and that everything works."
 --------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #108]
+Topic: Fix the Slow and Shaky Mobile Version
+Prompt:
+"I am checking the website on my own phone. The mobile version is very slow and
+shaky. When I switch from one item to the next, the new one takes a long time to
+arrive, and the page lags when I scroll down. Find out why this happens and make
+the mobile version fast and smooth."
+--------------------------------------------------------------------------------

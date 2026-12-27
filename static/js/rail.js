@@ -10,18 +10,22 @@ const DESIGNS = JSON.parse(document.getElementById('rail-data').textContent);
 const taka = n => '৳' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
 const stage = document.getElementById('rail'), $ = id => document.getElementById('rail-' + id), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const mix = (a,b,t) => a + (b-a)*t;
+// Phones get a lighter rail: simpler shapes, smaller photos, a smaller shadow and quicker moves.
+const LITE = matchMedia('(max-width:820px), (pointer:coarse)').matches, QUICK = LITE ? 1.6 : 1;
+const dress = (design, c) => ({ ...design, ...c, cutout: LITE ? c.small : c.cutout, detail: LITE ? 72 : 120 });
+const hang = async p => { const g = await buildPhotoGarment(p, metal, wood); g.textures.forEach(t => renderer.initTexture(t)); return g; };
 
 /* ---------- scene ---------- */
-const canvas = $('c'), renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const canvas = $('c'), renderer = new THREE.WebGLRenderer({ canvas, antialias:true, powerPreference:'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, LITE ? 1.75 : 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = LITE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = !LITE;
 renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, .1, 40);
 const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .42;
 const wallMat = new THREE.MeshStandardMaterial({ roughness:.95, envMapIntensity:.25, color:'#dcdad5', emissive:'#dcdad5', emissiveIntensity:.5 });
 const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 20), wallMat); wall.position.z = -.62; wall.receiveShadow = true; scene.add(wall);
 const key = new THREE.SpotLight('#fff1de', 66, 0, .27, 1, 2); key.position.set(-2.3, 3.1, 5.2); key.castShadow = true;
-key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 7; key.shadow.bias = -.0006; key.shadow.normalBias = .02; key.shadow.camera.near = 2; key.shadow.camera.far = 11;
+key.shadow.mapSize.setScalar(LITE ? 1024 : 2048); key.shadow.radius = 7; key.shadow.bias = -.0006; key.shadow.normalBias = .02; key.shadow.camera.near = 2; key.shadow.camera.far = 11;
 scene.add(key, key.target);
 const fill = new THREE.DirectionalLight('#dfe8ff', .55); fill.position.set(3, 1.5, 4); scene.add(fill);
 const rim = new THREE.DirectionalLight('#ffffff', 1.1); rim.position.set(3, 2, -.4); scene.add(rim);
@@ -38,8 +42,8 @@ function tagTexture(p) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 async function makeItem(design) {
-  const p = { ...design, ...design.colors[0] };
-  const root = new THREE.Group(), spin = new THREE.Group(), g = await buildPhotoGarment(p, metal, wood);
+  const p = dress(design, design.colors[0]);
+  const root = new THREE.Group(), spin = new THREE.Group(), g = await hang(p);
   // the hook stays over the rail; everything under it turns
   const R = .036, pts = [];
   for (let a = -.35; a <= Math.PI; a += .2) pts.push(new THREE.Vector3(0, Math.sin(a)*R, -Math.cos(a)*R));
@@ -65,14 +69,14 @@ const STEP = .56, gap = () => Math.max(.16, list[act].p.w/2 - .3);
 const baseX = i => (i - (list.length-1)/2) * STEP;
 function wantScroll() { if (view.w < 2.8) return -baseX(act); const span = (list.length-1)/2*STEP + gap() + .25, room = Math.max(0, span - view.w/2); return Math.max(-room, Math.min(room, -baseX(act))); }
 function resize() {
-  const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); cam.aspect = w/h;
+  const w = canvas.clientWidth, h = canvas.clientHeight; if (w!==size.w || h!==size.h) { size = { w, h }; renderer.setSize(w, h, false); } cam.aspect = w/h;
   const phone = w <= 820, box = stage.getBoundingClientRect(), under = $('nav').getBoundingClientRect().bottom - box.top + (phone ? 26 : 34);
   // on phones the whole garment ends above its name, however short the screen is
   buyTop = Math.min(buyTop, stage.querySelector('.buy').getBoundingClientRect().top - box.top); const room = buyTop - under - 6;
   view.h = Math.max(phone ? 1.72*h/Math.max(170, room) : 2.9, 1.52/cam.aspect); view.w = view.h*cam.aspect;
   const cy = RAIL + under/h*view.h - view.h/2, d = view.h/2/Math.tan(cam.fov*Math.PI/360); cam.position.set(0, cy, d); cam.lookAt(0, cy, 0); cam.updateProjectionMatrix(); target = wantScroll();
 }
-let target = 0, ready = false, buyTop = 1e5; addEventListener('resize', () => { buyTop = 1e5; if (ready) resize(); });
+let size = {}, target = 0, ready = false, buyTop = 1e5; addEventListener('resize', () => { buyTop = 1e5; if (ready) resize(); });
 new ResizeObserver(() => { if (ready && canvas.clientWidth <= 820) resize(); }).observe(stage.querySelector('.buy')); // a longer name takes more room
 
 /* ---------- product panel ---------- */
@@ -81,7 +85,7 @@ function show() {
   const it = list[act], p = it.p; wallC.set(p.wall); stage.style.setProperty('--wall-now', p.wall); $('what').classList.add('swap');
   clearTimeout(show.t); show.t = setTimeout(() => {
     $('name').textContent = p.name; $('price').textContent = taka(p.price); $('photos').hidden = false; stockText(it); $('what').classList.remove('swap');
-  }, calm ? 0 : 210);
+  }, calm ? 0 : LITE ? 110 : 210);
   sizeButtons($('sizes'), it); colourButtons($('colors'), it);
 }
 function sizeButtons(box, it) {
@@ -96,9 +100,9 @@ function colourButtons(box, it) {
 // Another colour of the same design: the garment twirls and comes round in the new cloth.
 async function dye(it, i) {
   if (i===it.ci || it.dyeing || it.fly>=0) return; it.dyeing = true; hold(12);
-  const p = { ...it.design, ...it.design.colors[i] }, size = it.size==null ? null : it.p.sizes[it.size][0];
+  const p = dress(it.design, it.design.colors[i]), size = it.size==null ? null : it.p.sizes[it.size][0];
   try {
-    const g = it.made[i] ??= await buildPhotoGarment(p, metal, wood); p.w ??= it.p.w; g.wall ??= wallFor(p.hex, g.colour);
+    const g = it.made[i] ??= await hang(p); p.w ??= it.p.w; g.wall ??= wallFor(p.hex, g.colour);
     if (!calm && !viewer.open) { it.vr += 14; await new Promise(done => setTimeout(done, 240)); }
     it.spin.remove(it.cloth, it.hanger); it.spin.add(g.cloth, g.hanger); g.cloth.add(it.tag);
     Object.assign(it, { cloth:g.cloth, hanger:g.hanger, twist:g.twist, sway:g.sway, ci:i, p }); p.wall = g.wall;
@@ -174,35 +178,36 @@ function pick(e) { const x = worldX(e); if (Math.abs(x-list[act].x) < list[act].
 let down = null;
 canvas.addEventListener('pointerdown', e => { const i = pick(e); down = { x:e.clientX, last:e.clientX, i, t:e.pointerType, moved:0 }; try { canvas.setPointerCapture(e.pointerId); } catch {} canvas.classList.add('drag'); hold(); });
 canvas.addEventListener('pointermove', e => {
-  if (down) { const dx = e.clientX-down.last; down.last = e.clientX; down.moved = Math.max(down.moved, Math.abs(e.clientX-down.x)); if (down.i===act && down.t==='mouse') { const it = list[act]; it.rot += dx*.011; it.vr = dx*.35; } return; }
+  if (down) { const dx = e.clientX-down.last; down.last = e.clientX; down.moved = Math.max(down.moved, Math.abs(e.clientX-down.x)); if (down.t!=='mouse' && !down.done && down.moved>26) { down.done = true; go(act + (e.clientX<down.x ? 1 : -1)); } if (down.i===act && down.t==='mouse') { const it = list[act]; it.rot += dx*.011; it.vr = dx*.35; } return; }
   if (e.pointerType==='mouse' && overRail(e)) { const i = pick(e); if (i>=0) { if (i!==act) go(i,false); hold(3); } }
 });
 const up = e => { if (!down) return; const d = down; down = null; canvas.classList.remove('drag');
   if (e.type==='pointercancel') return;
   if (d.moved<8) { if (d.i===act) reveal();  else if (d.i>=0) go(d.i); }
-  else if (d.t!=='mouse') go(act + (e.clientX<d.x ? 1 : -1)); };
+  };
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 
 /* ---------- motion ---------- */
 let onScreen = true; new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (ready) renderer.setAnimationLoop(onScreen ? frame : null); }).observe(stage);
 const v3 = new THREE.Vector3(), clock = new THREE.Clock();
 function step(dt, t) {
-  if (!down && !calm && !document.hidden) { wait += dt; if (wait>3.4) go(act+1); }
-  scroll = mix(scroll, target, 1-Math.exp(-dt*3.4));
+  if (!down && !calm && !document.hidden && scrollY<60) { wait += dt; if (wait>3.4) go(act+1); }
+  scroll = mix(scroll, target, 1-Math.exp(-dt*3.4*QUICK));
   for (const it of items) {
     const i = list.indexOf(it), here = i>=0, on = here && it.on;
     const goal = here ? baseX(i) + scroll + Math.sign(i-act)*gap() : -view.w/2-1.6;
-    const ax = (goal-it.x)*46 - it.vx*11; it.vx += ax*dt; it.x += it.vx*dt;
+    const ax = (goal-it.x)*46*QUICK*QUICK - it.vx*11*QUICK; it.vx += ax*dt; it.x += it.vx*dt;
     if (!here && it.x < -view.w/2-1) it.root.visible = false;
     if (!it.root.visible) continue;
-    it.open = mix(it.open, on?1:0, 1-Math.exp(-dt*4.5));
+    it.spin.visible = Math.abs(it.x) < view.w/2+.9; // nothing is drawn for clothes past the edge
+    it.open = mix(it.open, on?1:0, 1-Math.exp(-dt*4.5*QUICK));
     // turn: a soft spring to the nearest front-facing (or resting) angle
     if (!(down && down.i===act && on && down.t==='mouse')) {
       const face = on ? 0 : REST - Math.atan(it.x/cam.position.z), tgt = face + Math.round((it.rot-face)/(Math.PI*2))*Math.PI*2;
-      const free = Math.abs(it.vr)>7; it.vr += ((free?0:(tgt-it.rot)*19) - it.vr*(free?1.5:5))*dt; it.rot += it.vr*dt;
+      const free = Math.abs(it.vr)>7; it.vr += ((free?0:(tgt-it.rot)*19*QUICK*QUICK) - it.vr*(free?1.5:5*QUICK))*dt; it.rot += it.vr*dt;
     }
     it.tw = mix(it.tw, -it.vr*.075, 1-Math.exp(-dt*7));
-    it.vs += (-it.swing*52 - it.vs*2.6 - ax*.035)*dt; it.swing += it.vs*dt; it.swing = Math.max(-.32, Math.min(.32, it.swing));
+    it.vs += (-it.swing*52 - it.vs*2.6 - ax*.035/(QUICK*QUICK))*dt; it.swing += it.vs*dt; it.swing = Math.max(-.32, Math.min(.32, it.swing));
     const idle = calm ? 0 : Math.sin(t*1.1 + it.seed*1.7)*.008;
     it.root.position.x = it.x; it.root.position.z = it.open*.2; it.root.rotation.z = it.swing + idle;
     it.spin.rotation.y = it.rot; it.twist.value = Math.max(-.55, Math.min(.55, it.tw*.6)) + idle*4; it.sway.value = it.swing*.35;
@@ -221,20 +226,34 @@ function step(dt, t) {
   wallMat.emissive.lerp(wallC, 1-Math.exp(-dt*2.2)); wallMat.color.copy(wallMat.emissive).multiplyScalar(.5); // half its own light, so edges stay clean and shadows soft
   const a = list[act]; key.target.position.x = mix(key.target.position.x, a.x, 1-Math.exp(-dt*3)); key.target.position.y = .1; key.position.x = key.target.position.x-2.3;
 }
-function frame() { let dt = Math.min(clock.getDelta(), .1); const t = clock.elapsedTime; while (dt>0) { const h = Math.min(dt, 1/90); step(h, t); dt -= h; } renderer.render(scene, cam); }
+// While a finger scrolls the page the rail holds still, so the page moves freely.
+let scrolled = -1e9, drawn = 0; addEventListener('scroll', () => { scrolled = performance.now(); }, { passive:true });
+// A device that cannot keep up gets fewer pixels, then no shadows, until it moves smoothly.
+const EASE = [() => renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25)), () => { key.castShadow = false; }, () => renderer.setPixelRatio(1)];
+let last = 0, slow = 0, seen = 0;
+function keepUp(now) {
+  const ms = now-last; last = now; if (!ready || ms>400) return;
+  slow += ms; if (++seen<40 && slow<900) return;
+  if (slow/seen>26 && EASE.length) EASE.shift()(); slow = seen = 0;
+}
+function frame(now) {
+  if (LITE && now-scrolled<140) { last = now; return; }
+  keepUp(now); if (LITE) renderer.shadowMap.needsUpdate = drawn++ % 2 === 0;
+  let dt = Math.min(clock.getDelta(), .1); const t = clock.elapsedTime; while (dt>0) { const h = Math.min(dt, 1/90); step(h, t); dt -= h; } renderer.render(scene, cam); }
 
 await document.fonts.load('900 40px "Nunito Sans"').catch(()=>{});
-DESIGNS.forEach(d => { new Image().src = d.colors[0].cutout; });
+const FIRST = Math.min(LITE ? 3 : 5, DESIGNS.length), fetchPhotos = list => list.forEach(d => { new Image().src = dress(d, d.colors[0]).cutout; });
+fetchPhotos(DESIGNS.slice(0, FIRST));
 // The rail opens as soon as a few garments are up; the rest slide in from the right as they load.
-const FIRST = Math.min(5, DESIGNS.length);
-function open() { list = items; resize(); buyTop = 1e5; items.forEach((it,i) => { it.x = baseX(i) + view.w*.9; }); choose('All'); ready = true; renderer.setAnimationLoop(frame); $('load').classList.add('done'); }
+function open() { list = items; resize(); buyTop = 1e5; items.forEach((it,i) => { it.x = baseX(i) + view.w*.9; }); choose('All'); ready = true; renderer.setAnimationLoop(frame); $('load').classList.add('done'); fetchPhotos(DESIGNS.slice(FIRST)); }
 for (const d of DESIGNS) {
   try {
     const it = await makeItem(d); it.made[0].wall = it.p.wall = wallFor(it.p.hex, it.colour); it.on = false; items.push(it);
     if (ready) { const all = $('nav').querySelector('[aria-pressed=true]').textContent; if (all==='All' || all===d.category) { if (list!==items) list.push(it); it.x = view.w/2 + 1.2; target = wantScroll(); } else it.root.visible = false; }
   } catch { /* this photo cannot hang: leave it out */ }
   if (!ready && items.length===FIRST) open();
-  await new Promise(done => setTimeout(done));
+  // the rest are made in quiet moments, never in the middle of a scroll
+  do await new Promise(done => ready && window.requestIdleCallback ? requestIdleCallback(done, { timeout:250 }) : setTimeout(done, ready && LITE ? 60 : 0)); while (LITE && performance.now()-scrolled<200);
 }
 if (!items.length) throw new Error('nothing to hang');
 if (!ready) open();

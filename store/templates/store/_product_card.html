@@ -1,7 +1,7 @@
 {% load store_extras %}
 <article class="mf-card">
     <a class="mf-card__pic" href="{% url 'product_detail' item.id %}">
-        <img src="{{ item.image_url }}" alt="{{ item.title|default:item.name }}{% if item.color %} in {{ item.color }}{% endif %}" loading="lazy">
+        <img src="{{ item.image_url|small }}" alt="{{ item.title|default:item.name }}{% if item.color %} in {{ item.color }}{% endif %}" loading="lazy">
         {% if not item.any_stock %}<span class="mf-card__flag">Sold out</span>{% endif %}
     </a>
     <div class="mf-card__text">
@@ -10,7 +10,7 @@
     </div>
     {% if item.colors|length > 1 %}
     <div class="mf-dots" aria-label="{{ item.colors|length }} colours">
-        {% for c in item.colors %}<a href="{% url 'product_detail' c.id %}" style="--dye:{{ c.color_hex }}" data-pic="{{ c.image_url }}" title="{{ c.color }}" aria-label="{{ c.color }}"{% if c.id == item.id %} class="is-on"{% endif %}></a>{% endfor %}
+        {% for c in item.colors %}<a href="{% url 'product_detail' c.id %}" style="--dye:{{ c.color_hex }}" data-pic="{{ c.image_url|small }}" title="{{ c.color }}" aria-label="{{ c.color }}"{% if c.id == item.id %} class="is-on"{% endif %}></a>{% endfor %}
     </div>
     {% elif item.color %}<div class="mf-dots mf-dots--one">{{ item.color }}</div>{% endif %}
 </article>

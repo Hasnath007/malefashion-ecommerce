@@ -16,16 +16,16 @@ function distances(mask, w, h, cell) {
 }
 
 function shape(img, p, meta) {
-  const nx = 170, ny = Math.round(nx * meta.h / meta.w), cv = document.createElement('canvas'); cv.width = nx; cv.height = ny;
-  const c = cv.getContext('2d', { willReadFrequently: true }); c.drawImage(img, 0, 0, nx, ny);
-  const px = c.getImageData(0, 0, nx, ny).data, mask = new Uint8Array(nx * ny); for (let i = 0; i < mask.length; i++) mask[i] = px[i * 4 + 3] > 127 ? 1 : 0;
+  const nx = p.detail || 120, ny = Math.round(nx * meta.h / meta.w), cv = document.createElement('canvas'); cv.width = nx; cv.height = ny;
+  const c = cv.getContext('2d', { willReadFrequently: true }); c.imageSmoothingQuality = 'high'; c.drawImage(img, 0, 0, nx, ny);
+  const px = c.getImageData(0, 0, nx, ny).data, mask = new Uint8Array(nx * ny); for (let i = 0; i < mask.length; i++) mask[i] = px[i * 4 + 3] > 70 ? 1 : 0;
   const W = p.w, H = W * meta.h / meta.w, D = p.depth || .125, R = p.round || .16, dist = distances(mask, nx, ny, W / nx);
   let z = dist.map(v => { const k = 1 - Math.min(1, v / R); return D * Math.sqrt(1 - k * k); });
-  for (let pass = 0; pass < 5; pass++) { const o = z.slice(); for (let y = 1; y < ny - 1; y++) for (let x = 1; x < nx - 1; x++) { const i = y * nx + x; if (mask[i]) z[i] = [i - 1, i + 1, i - nx, i + nx].reduce((t, k) => t + (mask[k] ? o[k] : o[i]), o[i] * 4) / 8; } }
-  // pull the outer ring of points onto the exact outline, where front and back meet
+  for (let pass = 0; pass < Math.max(1, Math.round(5 * (nx / 170) ** 2)); pass++) { const o = z.slice(); for (let y = 1; y < ny - 1; y++) for (let x = 1; x < nx - 1; x++) { const i = y * nx + x; if (mask[i]) z[i] = [i - 1, i + 1, i - nx, i + nx].reduce((t, k) => t + (mask[k] ? o[k] : o[i]), o[i] * 4) / 8; } }
+  // pull the outer ring of points to just outside the outline, where front and back meet; the photo itself cuts the exact edge
   const alpha = i => px[i * 4 + 3], ex = new Float32Array(mask.length), ey = new Float32Array(mask.length);
   for (let y = 1; y < ny - 1; y++) for (let x = 1; x < nx - 1; x++) { const i = y * nx + x; if (mask[i]) continue; let k = 0, sx = 0, sy = 0;
-    for (let dy = -1; dy < 2; dy++) for (let dx = -1; dx < 2; dx++) { const j = i + dy * nx + dx; if (!mask[j]) continue; const t = (127 - alpha(i)) / Math.max(1, alpha(j) - alpha(i)); sx += dx * t; sy += dy * t; k++; }
+    for (let dy = -1; dy < 2; dy++) for (let dx = -1; dx < 2; dx++) { const j = i + dy * nx + dx; if (!mask[j]) continue; const t = Math.max(0, Math.min(1, (127 - alpha(i)) / Math.max(1, alpha(j) - alpha(i))) - .55); sx += dx * t; sy += dy * t; k++; }
     if (k) { ex[i] = sx / k; ey[i] = sy / k; } }
   const pos = [], uv = [], back = [], idx = [], n = nx * ny;
   for (const s of [1, -1]) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {
@@ -76,22 +76,25 @@ function measure(img) {
 }
 
 export async function buildPhotoGarment(p, metal, wood) {
-  const map = await load(p.cutout), meta = measure(map.image), ar = meta.w / meta.h, cloth = meta.cloth;
+  const map = await load(p.cutout); await map.image.decode?.().catch(() => {}); // unpacked off the main thread, so nothing stutters
+  const meta = measure(map.image), ar = meta.w / meta.h, cloth = meta.cloth;
   p.w = p.bottom ? 1.39 * ar : Math.min(1.42, 1.28 * ar); p.depth = p.bottom ? .1 : .13; p.round = p.bottom ? .13 : .16;
   const twist = { value: 0 }, sway = { value: 0 }, geo = shape(map.image, p, meta);
-  const mat = new THREE.MeshBasicMaterial({ map, toneMapped: false, side: THREE.DoubleSide });
+  const mat = new THREE.MeshBasicMaterial({ map, toneMapped: false, side: THREE.DoubleSide, alphaToCoverage: true });
   mat.onBeforeCompile = s => {
     Object.assign(s.uniforms, { uTwist: twist, uSway: sway, uCloth: { value: cloth }, uTile: { value: new THREE.Vector2(meta.tile * p.w, meta.tile * p.w) } });
-    s.vertexShader = 'attribute float aBack; uniform float uTwist, uSway; varying vec3 vN, vP; varying float vSide;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-      vP = position; vSide = max(aBack, 1. - smoothstep(.22, .5, abs(normal.z)));
+    s.vertexShader = 'attribute float aBack; uniform float uTwist, uSway; varying vec3 vN, vP; varying float vSide, vFace;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      vFace = smoothstep(.35, .75, abs(modelMatrix[2].z) / length(modelMatrix[2].xyz)); vP = position; vSide = max(aBack, 1. - smoothstep(.22, .5, abs(normal.z)));
       float tw = uTwist * position.y * position.y, tc = cos(tw), ts = sin(tw); mat2 tm = mat2(tc, -ts, ts, tc);
       transformed.xz = tm * transformed.xz; transformed.x += uSway * position.y * position.y;
       vec3 bn = normal; bn.xz = tm * bn.xz; vN = mat3(modelMatrix) * bn;`);
-    s.fragmentShader = 'uniform sampler2D uCloth; uniform vec2 uTile; varying vec3 vN, vP; varying float vSide;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    s.fragmentShader = 'uniform sampler2D uCloth; uniform vec2 uTile; varying vec3 vN, vP; varying float vSide, vFace;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      // seen from the front, the photo's own outline is the edge; from the side the cloth stays closed
+      float rim = 1. - smoothstep(.6, .98, diffuseColor.a), edge = clamp((diffuseColor.a - mix(-.8, .5, vFace)) / max(fwidth(diffuseColor.a), .001) + .5, 0., 1.); if (edge < .02) discard; diffuseColor.a = edge;
       vec3 plain = texture2D(uCloth, vec2(vP.x - vP.z, vP.y) / uTile).rgb;
-      diffuseColor.rgb = mix(diffuseColor.rgb, plain, gl_FrontFacing ? vSide : 1.);
+      diffuseColor.rgb = mix(diffuseColor.rgb, plain, gl_FrontFacing ? max(vSide, rim) : 1.);
       float lit = max(0., dot(normalize(vN), vec3(-.33, .3, .895)));
-      diffuseColor.rgb *= gl_FrontFacing ? min(1.06, .3 + .782 * lit) : .5; // the inside, seen through a cuff or hem`);
+      diffuseColor.rgb *= gl_FrontFacing ? min(1.06, .3 + .782 * lit) : .72; // the inside, seen through a cuff or hem`);
   };
   const g = new THREE.Group(), m = new THREE.Mesh(geo, mat); m.castShadow = true; g.add(m);
   const hanger = new THREE.Group();
@@ -102,5 +105,5 @@ export async function buildPhotoGarment(p, metal, wood) {
     const arm = new THREE.CatmullRomCurve3([[-.3, -.185], [-.17, -.125], [0, -.05], [.17, -.125], [.3, -.185]].map(q => new THREE.Vector3(q[0], q[1], 0)));
     const a = new THREE.Mesh(new THREE.TubeGeometry(arm, 50, .017, 12), wood); a.castShadow = true; hanger.add(a);
   }
-  return { cloth: g, hanger, twist, sway, colour: meta.colour };
+  return { cloth: g, hanger, twist, sway, colour: meta.colour, textures: [map, cloth] };
 }

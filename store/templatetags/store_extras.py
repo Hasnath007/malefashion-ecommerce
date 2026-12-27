@@ -4,6 +4,13 @@ register = template.Library()
 
 
 @register.filter
+def small(url):
+    """The light copy of a product photo, for cards and phones."""
+    from store.image_upload import small_url
+    return small_url(url)
+
+
+@register.filter
 def stars(rating):
     """Turn a 0-5 rating into five Font Awesome icon names (full, half, empty)."""
     try:
