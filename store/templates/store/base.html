@@ -340,7 +340,7 @@
                 d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
             });
             // A form that came back with a mistake opens at that field
-            var bad = document.querySelector('.mf-error'), field = bad && bad.parentElement;
+            var bad = Array.from(document.querySelectorAll('.mf-error')).find(function (e) { return e.offsetParent; }), field = bad && bad.parentElement;
             if (field && field.offsetParent) field.scrollIntoView({ block: 'center' });
             // Messages leave by themselves; errors stay longer
             document.querySelectorAll('.mf-toast').forEach(function (t) {
