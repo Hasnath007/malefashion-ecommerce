@@ -1125,3 +1125,12 @@ Topic: Push All Finished Work to GitHub
 Prompt:
 "Okay, push everything you have finished so far to GitHub."
 --------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #107]
+Topic: Check the Live Website on Render
+Prompt:
+"This is the link to our live website: https://malefashion-nujx.onrender.com/
+Check that the new version is online and that everything works."
+--------------------------------------------------------------------------------
