@@ -51,7 +51,7 @@ Customers can interactively combine tops (shirts/t-shirts), bottoms (pants/jeans
 | Order status (My Orders) | Basic | Customers see their orders, payment status and delivery progress |
 | Admin / Seller Panel | Done | Products & per-size stock management (a stock box for every size, sold-out sizes highlighted; validated form: price > ৳0, whole-number stock, no duplicate names, category matching), orders move forward only and unpaid bKash/Nagad orders must be verified before shipping, admin role re-checked on every request, product photo upload with preview (JPG/PNG/WEBP, 5 MB, auto-resized to 1600 px, stored in Firestore), order list with filters, payment verification, order status updates |
 | Messaging Service | Next phase | — |
-| Headline Feature | Next phase | — |
+| Outfit Builder (Headline Feature) | Mix & Match done, AI next phase | `/outfit/`: turn tops, bottoms and footwear like wheels (arrows or swipe), **Spin** for a random look, per-item sizes and total, add the whole outfit to the cart in one click (all items or none, within stock). Product photos get their plain background removed automatically, including new admin uploads. AI suggestions are not built yet |
 
 ### How the bKash / Nagad payment works
 
@@ -89,10 +89,12 @@ store/
   auth_service.py          Sign in / register / password change with Firebase Authentication
   firebase_service.py      Firestore access: user profiles, products, carts, orders, newsletter
   image_upload.py          Checks, resizes and saves admin-uploaded product photos
+  outfit.py                Outfit slots and automatic photo cut-outs (hand-made ones: static/img/outfit/)
   views/
     accounts.py            User Accounts
     catalog.py             Product Catalog
     cart.py                Shopping Cart
+    outfit.py              Outfit Builder page and one-click add
     checkout.py            Checkout & Payment, My Orders
     admin.py               Admin/Seller panel
   templates/store/         MaleFashion-themed pages (partials start with "_")

@@ -64,15 +64,17 @@
         .mf-auth__foot { margin-top: 22px; padding-top: 18px; border-top: 1px solid #e5e5e5; text-align: center; font-size: 14px; color: #6f6f6f; }
         /* Keep the main menu on one line on laptop widths (it has an extra item for admins) */
         @media (min-width: 992px) and (max-width: 1199px) {
-            .header__menu ul li { margin-right: 26px; }
-            .header__menu ul li a { font-size: 16px; }
+            .header__menu ul { white-space: nowrap; }
+            .header__menu ul li { margin-right: 18px; }
+            .header__menu ul li a { font-size: 15px; }
         }
         /* Tablets: smaller menu so all items (incl. Admin Panel) stay on one line */
         @media (min-width: 768px) and (max-width: 991px) {
             .header__menu ul { white-space: nowrap; }
             .header__menu ul li { margin-right: 12px; }
             .header__menu ul li:last-child { margin-right: 0; }
-            .header__menu ul li a { font-size: 14px; }
+            .header__menu ul li a { font-size: 13px; }
+            .mf-nav-long { display: none; }
         }
         .mf-auth__forgot { text-align: right; margin: -14px 0 22px; font-size: 13px; }
         .mf-auth__forgot a { color: #6f6f6f; }
@@ -226,6 +228,9 @@
                             <li {% if request.resolver_match.url_name == 'catalog' %}class="active"{% endif %}>
                                 <a href="{% url 'catalog' %}">Shop</a>
                             </li>
+                            <li {% if request.resolver_match.url_name == 'outfit' %}class="active"{% endif %}>
+                                <a href="{% url 'outfit' %}">Outfit<span class="mf-nav-long"> Builder</span></a>
+                            </li>
                             {% if user_profile %}
                             <li {% if request.resolver_match.url_name == 'orders' or request.resolver_match.url_name == 'order_detail' %}class="active"{% endif %}>
                                 <a href="{% url 'orders' %}">My Orders</a>
@@ -289,7 +294,7 @@
                         <div class="footer__logo">
                             <a href="{% url 'home' %}"><img src="{% static 'img/footer-logo.png' %}" alt="MaleFashion"></a>
                         </div>
-                        <p>The customer is at the heart of our unique business model, including our upcoming AI Outfit Builder.</p>
+                        <p>The customer is at the heart of our unique business model, including our mix &amp; match Outfit Builder.</p>
                         <div class="mf-pay-badges"><span>bKash</span><span>Nagad</span><span>Cash on Delivery</span></div>
                     </div>
                 </div>
