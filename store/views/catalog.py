@@ -70,6 +70,7 @@ def _rail_item(design):
             "sizes": list(firebase_service.size_stock_of(p).items()),
             "photo": p["image_url"],
             "cutout": _cutout_url(p),
+            "small": image_upload.small_url(_cutout_url(p)),
             "url": reverse("product_detail", args=[p["id"]]),
             "add": reverse("cart_add", args=[p["id"]]),
         } for p in colors],
@@ -224,8 +225,8 @@ def newsletter_subscribe(request):
 
 
 @lru_cache(maxsize=200)
-def _cached_image(image_id: str):
-    return image_upload.load_product_image(image_id)
+def _cached_image(image_id: str, small: bool = False):
+    return image_upload.load_small_image(image_id) if small else image_upload.load_product_image(image_id)
 
 
 @require_GET
@@ -235,7 +236,7 @@ def product_image(request, image_id, ext):
     Every upload gets a new random id, so browsers may cache it forever."""
     if not re.fullmatch(r"[0-9a-f]{32}", image_id):
         raise Http404("Image not found")
-    found = _cached_image(image_id)
+    found = _cached_image(image_id, "small" in request.GET)
     if not found:
         raise Http404("Image not found")
     data, content_type = found
