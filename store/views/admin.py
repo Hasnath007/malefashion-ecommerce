@@ -260,13 +260,14 @@ def admin_edit_product(request, product_id):
             except ImageUploadError as exc:
                 errors.append(str(exc))
         if not errors:
-            old_cutout = product.get("cutout_url", "")
-            if data["image_url"] != old_image and old_cutout:
-                data["cutout_url"] = ""  # it was cut from the old photo
+            old_cuts = {field: product[field] for field in CUT_FIELDS if product.get(field)}
+            if data["image_url"] != old_image:
+                data.update(dict.fromkeys(old_cuts, ""))  # they were made from the old photo
             firebase_service.update_product(product_id, data)
             if data["image_url"] != old_image:
                 _remove_unused_image(old_image)
-                delete_product_image(old_cutout)
+                for url in old_cuts.values():
+                    delete_product_image(url)
             _warn_if_not_hangable(request, {**product, **data})
             messages.success(request, f"Updated product '{data['name']}'.")
             return redirect("admin_dashboard")
@@ -285,11 +286,13 @@ def admin_delete_product(request, product_id):
     product = firebase_service.get_product(product_id) or {}
     firebase_service.delete_product(product_id)
     _remove_unused_image(product.get("image_url", ""))
-    delete_product_image(product.get("cutout_url", ""))
+    for field in CUT_FIELDS:
+        delete_product_image(product.get(field, ""))
     messages.info(request, "Product deleted.")
     return redirect("admin_dashboard")
 
 
+CUT_FIELDS = ("cutout_url", "side_url", "turn_url")  # pictures made from the product photo
 ORDER_FLOW = ["Pending", "Processing", "Shipped", "Delivered"]
 
 

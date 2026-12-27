@@ -1,5 +1,6 @@
-// The clothing rail on phones: the real photos hang from the rail, one at a time.
-// One row moves under the finger and glides once to its place; nothing else may move it, so it never shakes.
+// The clothing rail on phones: one garment faces you in its real photo, the others hang
+// side-on around it. A swipe turns the next one to the front. Nothing is drawn in 3D here:
+// the turned pictures were made beforehand (tools/make_turns.mjs), so the phone only moves them.
 import { makePanel } from 'mf/panel';
 
 const DESIGNS = JSON.parse(document.getElementById('rail-data').textContent);
@@ -18,64 +19,113 @@ function wallFor(hex) {
 const dress = (design, i) => ({ ...design, ...design.colors[i], wall: wallFor(design.colors[i].hex) });
 const photo = async url => { const img = new Image(); img.src = url; await img.decode(); return img; };
 
+/* ---------- the garments: the photo, four steps of a turn, and the side view ---------- */
+const STEPS = [15, 30, 45, 60], SIDE = 75, rad = d => d * Math.PI / 180;
+const cell = d => (Math.cos(rad(d)) + .5 * Math.sin(rad(d))) * 1.04; // width of each picture, in photo widths
+const seen = d => Math.cos(rad(d)) + .24 * Math.sin(rad(d));         // how wide the garment looks at that angle
+const TOTAL = STEPS.reduce((t, d) => t + cell(d), 0);
+const layer = (tag, name) => { const e = document.createElement(tag); e.className = name; e.draggable = false; return e; };
+
 const items = DESIGNS.map(design => {
-  const slide = document.createElement('div'), hanger = document.createElement('div'), cloth = document.createElement('button'), img = document.createElement('img');
-  slide.className = 'slide' + (design.bottom ? ' is-bottom' : ''); cloth.type = 'button'; cloth.className = 'cloth'; img.alt = design.name; img.draggable = false; 
-  cloth.setAttribute('aria-label', `${design.name}: see the photo`); hanger.className = 'hanger'; cloth.append(img); hanger.append(cloth); slide.append(hanger); row.append(slide);
-  const it = { design, p: dress(design, 0), ci: 0, size: null, slide, hanger, cloth, img, busy: false };
-  img.onerror = () => { if (!img.src) return; slide.remove(); items.splice(items.indexOf(it), 1); list = list.filter(x => x !== it); act = Math.min(act, list.length - 1); if (list.length) { place(); settle(); } };
-  cloth.onclick = () => { if (!dragged) panel.openPhoto(it); };
+  const slide = layer('div', 'slide' + (design.bottom ? ' is-bottom' : '')), hanger = layer('div', 'hanger'), cloth = layer('button', 'cloth'), front = layer('div', 'front'), img = layer('img', ''), side = layer('img', 'side');
+  cloth.type = 'button'; cloth.setAttribute('aria-label', design.name); img.alt = design.name; side.alt = '';
+  const steps = STEPS.map(() => layer('i', 'step')); front.append(img); cloth.append(side, ...steps.toReversed(), front); hanger.append(cloth); slide.append(hanger); row.append(slide);
+  const it = { design, p: dress(design, 0), ci: 0, size: null, slide, hanger, cloth, img, front, side, steps, ratio: 0, turned: false, busy: false };
+  img.onload = () => { it.ratio = img.naturalWidth / img.naturalHeight; fit(it); draw(); };
+  side.onload = () => { it.ratio ||= side.naturalWidth / side.naturalHeight / (cell(SIDE) / 1.04); fit(it); draw(); };
+  img.onerror = () => { if (!img.src) return; slide.remove(); items.splice(items.indexOf(it), 1); const at = list.indexOf(it); list = list.filter(x => x !== it); if (!list.length) return; if (at < act) act--; act = Math.min(act, list.length - 1); place(); settle(); };
+  cloth.onclick = () => { if (dragged) return; const d = Math.round(away(list.indexOf(it))); if (d) go(d); else panel.openPhoto(it); };
   return it;
 });
-let list = items, act = 0;
+let list = items, act = 0, pos = 0, box = { w: 0, h: 0 };
+// Six or more garments go round without an end, so there is always one on either side.
+const ring = () => list.length > 5, wrap = i => ((i % list.length) + list.length) % list.length;
+const away = i => { const n = list.length, d = i - pos; return ring() ? ((d + n / 2) % n + n) % n - n / 2 : d; };
+const near = k => ring() || (act + k >= 0 && act + k < list.length) ? list[wrap(act + k)] : null;
+
+function fit(it) { // as tall as the space allows, but never wider than most of the screen
+  if (!it.ratio || !box.w) return; const free = box.h - parseFloat(getComputedStyle(it.hanger).paddingTop), h = Math.min(free, box.w * .7 / it.ratio), w = h * it.ratio; it.cloth.style.width = `${w}px`; it.cloth.style.height = `${h}px`;
+  const put = (e, d) => { e.style.width = `${w * cell(d)}px`; e.style.left = `${w * (1 - cell(d)) / 2}px`; }; put(it.side, SIDE); let x = 0;
+  it.steps.forEach((e, i) => { put(e, STEPS[i]); e.style.backgroundSize = `${w * TOTAL}px 100%`; e.style.backgroundPosition = `${-x * w}px 0`; x += cell(STEPS[i]); });
+}
 const load = it => { if (it && !it.img.src) { it.img.src = it.p.cutout; it.img.decode().catch(() => {}); } };
+const loadSide = it => { if (it?.p.side && !it.side.src) it.side.src = it.p.side; };
+function loadTurn(it) {
+  if (!it?.p.turn || it.turned) return; it.turned = true; const url = it.p.turn;
+  photo(url).then(() => { if (it.p.turn !== url) return; it.steps.forEach(e => { e.style.backgroundImage = `url(${url})`; }); it.ready = true; draw(); }).catch(() => { it.turned = false; });
+}
+
+/* ---------- drawing: everything follows one number, the place on the rail ---------- */
+function show(e, seeing, stretch) {
+  const o = seeing > .995 ? 1 : +seeing.toFixed(3), key = o ? `${o} ${stretch.toFixed(4)}` : ''; if (e.key === key) return; e.key = key;
+  e.style.visibility = o ? 'visible' : 'hidden'; if (o) { e.style.opacity = o; e.style.transform = `scaleX(${stretch.toFixed(4)})`; }
+}
+function draw() {
+  const first = Math.min(box.w * .375, 230), next = Math.min(box.w * .125, 78);
+  list.forEach((it, i) => {
+    const d = away(i), a = Math.abs(d), x = a <= 1 ? a * first : first + (a - 1) * next, on = it.ratio && x - 90 < box.w / 2;
+    if (on !== it.on) { it.on = on; it.slide.style.visibility = on ? '' : 'hidden'; it.slide.classList.toggle('is-near', !!on); } if (!on) { [it.front, it.side, ...it.steps].forEach(e => show(e, 0, 1)); return; }
+    const t = Math.min(1, a), turn = SIDE * t * t * (3 - 2 * t);
+    it.slide.style.transform = `translate3d(${(Math.sign(d) * x).toFixed(2)}px,0,0) scale(${(1 - .12 * t).toFixed(4)})`; it.slide.style.zIndex = 50 - Math.round(a * 8);
+    // the two pictures nearest to this angle, one melting into the other
+    const has = [[0, it.front, it.img.naturalWidth], ...STEPS.map((s, k) => [s, it.steps[k], it.ready]), [SIDE, it.side, it.side.naturalWidth]].filter(q => q[2]);
+    let k = has.length - 1; while (k > 0 && has[k][0] > turn) k--; const lo = has[k], hi = has[k + 1];
+    const part = hi ? Math.max(0, Math.min(1, ((turn - lo[0]) / (hi[0] - lo[0]) - .2) / .6)) : 0;
+    [it.front, it.side, ...it.steps].forEach(e => { if (e === lo?.[1]) show(e, part >= 1 ? 0 : 1, seen(turn) / seen(lo[0])); else if (e === hi?.[1]) show(e, part, seen(turn) / seen(hi[0])); else show(e, 0, 1); });
+  });
+}
 
 const panel = makePanel({ stage, current: () => list[act], hold() {}, dye, busy: it => it.busy, leave });
 
 function settle() {
-  const it = list[act]; [0, 1, -1, 2].forEach(k => load(list[act + k])); stage.style.backgroundColor = it.p.wall; stage.classList.toggle('long-name', it.p.name.length > 22); $('count').textContent = `${act + 1} / ${list.length}`; panel.show();
+  const it = list[act], far = Math.min(5, 1 + Math.ceil(Math.max(0, box.w / 2 + 90 - box.w * .375) / Math.max(1, Math.min(box.w * .125, 78))));
+  load(it); for (let k = 1; k <= far; k++) { loadSide(near(k)); loadSide(near(-k)); if (!near(k)?.p.side) load(near(k)); if (!near(-k)?.p.side) load(near(-k)); }
+  [1, -1, 2].forEach(k => load(near(k))); [0, 1, -1].forEach(k => { loadSide(near(k)); loadTurn(near(k)); });
+  stage.style.backgroundColor = it.p.wall; stage.classList.toggle('long-name', it.p.name.length > 22); $('count').textContent = `${act + 1} / ${list.length}`; panel.show();
+  list.forEach(x => x.cloth.setAttribute('aria-label', x === it ? `${x.design.name}: see the photo` : x.design.name));
   // once somebody stays with a garment, its other colours are fetched, so they change at a touch
   clearTimeout(settle.t); if (!thrifty) settle.t = setTimeout(() => it.design.colors.forEach(c => { new Image().src = c.cutout; }), 1200);
 }
 // a small swing on the hanger as the garment arrives
 const swing = (it, way) => { if (!calm) it.hanger.animate([0, 1.6, -.5, 0].map(a => ({ rotate: `${a * way}deg` })), { duration: 750, easing: 'ease-in-out' }); };
-/* ---------- moving: the row follows the finger, then glides to exactly one garment ---------- */
-let dragged = false, touch = null, gliding = null;
-const width = () => strip.clientWidth, where = () => new DOMMatrix(getComputedStyle(row).transform).e;
-const put = x => { row.style.transform = `translate3d(${x}px,0,0)`; };
-function place() { gliding?.cancel(); gliding = null; put(-act * width()); }
-function glide(from, ms) {
-  const to = -act * width(); gliding?.cancel(); put(to); if (calm || Math.abs(from - to) < 1) return gliding = null;
-  const move = gliding = row.animate([{ transform: `translate3d(${from}px,0,0)` }, { transform: `translate3d(${to}px,0,0)` }], { duration: ms, easing: 'cubic-bezier(.22,.8,.3,1)' });
-  move.onfinish = () => { if (gliding === move) gliding = null; };
+
+/* ---------- moving: the rail follows the finger, then glides once to exactly one garment ---------- */
+let dragged = false, touch = null, gliding = 0;
+const stop = () => { cancelAnimationFrame(gliding); gliding = 0; };
+function place() { stop(); pos = act; draw(); }
+function glide(to, ms) {
+  stop(); const from = pos, begun = performance.now(); if (calm || Math.abs(to - from) < .002) { pos = act; return draw(); }
+  const tick = now => { const t = Math.min(1, Math.max(0, now - begun) / ms); pos = from + (to - from) * (1 - (1 - t) ** 3); if (t < 1) gliding = requestAnimationFrame(tick); else { gliding = 0; pos = act; } draw(); };
+  gliding = requestAnimationFrame(tick);
 }
-function go(i, from = where(), ms = 340) {
-  const n = list.length, to = (i + n) % n, way = Math.sign(i - act), far = Math.abs(to - act) > 1; if (to === act) return glide(from, 240);
-  act = to; settle(); if (far) place(); else glide(from, ms); swing(list[act], way);
+// k garments further (or back); the rail always takes the short way there
+function go(k, ms = 380) {
+  const n = list.length, to = ring() ? wrap(act + k) : Math.max(0, Math.min(n - 1, act + k)), base = act; if (to === act) return glide(pos + away(act), 240);
+  act = to; settle(); const goal = pos + away(to); if (Math.abs(goal - pos) > 4) place(); else glide(goal, ms); swing(list[act], Math.sign(k) || Math.sign(to - base));
 }
 strip.addEventListener('pointerdown', e => {
-  dragged = false; if (!e.isPrimary || e.button) return; const x = where();
-  touch = { id: e.pointerId, x: e.clientX, y: e.clientY, start: x, now: x, on: false, last: e.clientX, t: e.timeStamp, v: 0 };
+  dragged = false; if (!e.isPrimary || e.button) return;
+  touch = { id: e.pointerId, x: e.clientX, y: e.clientY, start: pos, on: false, last: e.clientX, t: e.timeStamp, v: 0 };
 });
 strip.addEventListener('pointermove', e => {
   if (!touch || e.pointerId !== touch.id) return; const dx = e.clientX - touch.x;
-  if (!touch.on) { if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - touch.y)) return; touch.on = dragged = true; touch.x = e.clientX; touch.start = where(); gliding?.cancel(); gliding = null; put(touch.start); try { strip.setPointerCapture(e.pointerId); } catch {} return; }
+  if (!touch.on) { if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - touch.y)) return; stop(); touch.on = dragged = true; touch.x = e.clientX; touch.start = pos; touch.home = pos + away(act); try { strip.setPointerCapture(e.pointerId); } catch {} return; }
   const dt = e.timeStamp - touch.t; if (dt > 0) { touch.v = touch.v * .5 + (e.clientX - touch.last) / dt * .5; touch.last = e.clientX; touch.t = e.timeStamp; }
-  // past the first or last garment the row resists; a pull never shows more than the next one
-  let x = touch.start + dx; const w = width(), lo = -(list.length - 1) * w; if (x > 0) x *= .3; if (x < lo) x = lo + (x - lo) * .3;
-  touch.now = Math.max(-(act + 1) * w, Math.min(-(act - 1) * w, x)); put(touch.now);
+  // a pull never goes past the next garment, and a short row resists at its ends
+  let p = Math.max(touch.home - 1, Math.min(touch.home + 1, touch.start - dx / Math.min(box.w * .5, 300))); const end = list.length - 1;
+  if (!ring()) { if (p < 0) p *= .3; if (p > end) p = end + (p - end) * .3; } pos = p; cancelAnimationFrame(touch.frame); touch.frame = requestAnimationFrame(draw);
 });
 function release(e) {
-  if (!touch || e.pointerId !== touch.id) return; const { on, now, v, t } = touch; touch = null; if (!on) return;
-  const off = now + act * width(), speed = e.timeStamp - t > 90 ? 0 : v, i = act + (Math.abs(off) > width() * .2 || Math.abs(speed) > .3 && Math.sign(speed) === Math.sign(off) ? -Math.sign(off) : 0);
-  if (Math.abs(speed) > .3 && Math.sign(speed) !== Math.sign(off) || i < 0 || i >= list.length) return glide(now, 240);
-  go(i, now, 300);
+  if (!touch || e.pointerId !== touch.id) return; const { on, v, t, home, frame } = touch; touch = null; if (!on) return; cancelAnimationFrame(frame);
+  const off = pos - home, speed = e.timeStamp - t > 90 ? 0 : -v, k = Math.abs(speed) > .3 && Math.abs(off) > .18 ? (Math.sign(speed) === Math.sign(off) ? Math.sign(off) : 0) : Math.abs(off) > .3 ? Math.sign(off) : 0;
+  if (k && (ring() || (act + k >= 0 && act + k < list.length))) go(k, 320); else glide(home, 240);
 }
 strip.addEventListener('pointerup', release); strip.addEventListener('pointercancel', release);
-$('prev').onclick = () => go(act - 1); $('next').onclick = () => go(act + 1);
-strip.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(act + 1); if (e.key === 'ArrowLeft') go(act - 1); });
-// only a turned phone changes the width; the address bar sliding away must not touch the row
-let wide = 0; new ResizeObserver(() => { if (width() !== wide) { wide = width(); touch = null; place(); } }).observe(strip);
+const turnTo = k => go(!ring() && (act + k < 0 || act + k >= list.length) ? -k * (list.length - 1) : k);
+$('prev').onclick = () => turnTo(-1); $('next').onclick = () => turnTo(1);
+strip.addEventListener('keydown', e => { if (e.key === 'ArrowRight') turnTo(1); if (e.key === 'ArrowLeft') turnTo(-1); });
+// a turned phone changes the sizes, never the place on the rail
+new ResizeObserver(() => { const w = strip.clientWidth, h = strip.clientHeight; if (w === box.w && h === box.h) return; box = { w, h }; items.forEach(fit); draw(); }).observe(strip);
 
 function choose(c) {
   [...$('nav').children].forEach(b => { const on = b.textContent === c; b.setAttribute('aria-pressed', on); if (on) $('nav').scrollTo({ left: b.offsetLeft - $('nav').clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' }); });
@@ -91,7 +141,7 @@ async function dye(it, i) {
   try {
     await photo(p.cutout);
     if (!calm && !panel.viewer.open) await it.cloth.animate([{ scale: '1 1' }, { scale: '0 1' }], { duration: 130, easing: 'ease-in' }).finished;
-    it.img.src = p.cutout; it.p = p; it.ci = i; const k = p.sizes.findIndex(([name, left]) => name === size && left); it.size = k < 0 ? null : k;
+    it.p = p; it.ci = i; it.ready = it.turned = false; it.side.removeAttribute('src'); it.img.src = p.cutout; const k = p.sizes.findIndex(([name, left]) => name === size && left); it.size = k < 0 ? null : k;
     if (!calm && !panel.viewer.open) it.cloth.animate([{ scale: '0 1' }, { scale: '1 1' }], { duration: 190, easing: 'ease-out' });
     if (list[act] === it) { settle(); if (panel.viewer.open) panel.fillViewer(it); }
   } catch { if (list[act] === it) $('stock').textContent = 'This colour could not be loaded'; }
@@ -108,4 +158,4 @@ async function leave(it) {
 }
 
 if (!items.length) throw new Error('nothing to hang');
-choose('All'); $('load').classList.add('done');
+box = { w: strip.clientWidth, h: strip.clientHeight }; choose('All'); $('load').classList.add('done');

@@ -113,6 +113,9 @@ def _products():
             }
 
 
+TURNED = {"side_url": "-side.webp", "turn_url": "-turn.webp"}  # made by tools/make_turns.mjs, for phones
+
+
 class Command(BaseCommand):
     help = "Save the shop's designs, colours, stock and photos in Firebase"
 
@@ -130,6 +133,12 @@ class Command(BaseCommand):
             for name in pool.map(self._save, missing):
                 self.stdout.write(self.style.SUCCESS(f"Saved: {name}"))
         self.stdout.write(f"{len(missing)} saved, {len(wanted) - len(missing)} already there.")
+        # products saved before the phone rail had turned pictures get them now
+        flat = [entry for entry in wanted if entry[0] in saved and not saved[entry[0]].get("side_url")
+                and saved[entry[0]].get("cutout_url") and (PHOTOS / f"{entry[1]}-side.webp").exists()]
+        with ThreadPoolExecutor(6) as pool:
+            list(pool.map(lambda entry: firebase_service.update_product(entry[0], self._store(entry[1], TURNED)), flat))
+        self.stdout.write(f"{len(flat)} got their turned pictures.")
         if options["hide_old_items"]:
             ours = {entry[0] for entry in wanted}
             for product in saved.values():
@@ -139,11 +148,17 @@ class Command(BaseCommand):
 
     def _save(self, entry):
         product_id, photo, data = entry
+        firebase_service.update_product(product_id, {**data, **self._store(photo, {"image_url": ".jpg", "cutout_url": "-cut.webp", **TURNED})})
+        return data["name"]
+
+    def _store(self, photo, endings):
+        """Keep the pictures of one colour in Firestore; return their addresses."""
         urls = {}
-        for field, file in (("image_url", f"{photo}.jpg"), ("cutout_url", f"{photo}-cut.webp")):
-            path = PHOTOS / file
+        for field, ending in endings.items():
+            path = PHOTOS / f"{photo}{ending}"
+            if not path.exists():
+                continue
             with Image.open(path) as image:
                 size = image.size
             urls[field] = image_upload.store_image(path.read_bytes(), path.suffix[1:], size)
-        firebase_service.update_product(product_id, {**data, **urls})
-        return data["name"]
+        return urls
