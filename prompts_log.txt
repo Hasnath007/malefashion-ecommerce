@@ -1196,3 +1196,81 @@ Prompt:
 "Push it to the live site when it is ready, there is no problem with that. If it
 does not work well, I will tell you to go back to how it was before."
 --------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #114]
+Topic: Work for a Team Member and Separate Branches on GitHub
+Prompt:
+"One of my team members wants to work on the project. Which small and easy tasks can
+I give them? Also, push my own work to GitHub as separate branches, so that our
+teacher can see that we worked from different branches and not from one place."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #115]
+Topic: One Easy Task for a Team Member
+Prompt:
+"A team member is about to start working on the project. Choose one easy task for
+them and tell me exactly what the task is, so that I can pass it on."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #116]
+Topic: Do Clothing Shops Have an About Us Page?
+Prompt:
+"Do e-commerce sites like ours usually have an About Us page?"
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #117]
+Topic: Will Git Pull Give the Team Member Everything?
+Prompt:
+"I already set up the project files for my team member earlier, so they only need to
+run git pull, right? We have done a lot since then, such as the new design. Will git
+pull bring all of it to them?"
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #118]
+Topic: A Proper Task Message for the Team Member
+Prompt:
+"Here is the task description for the About Us page. Rewrite it properly as a clear,
+complete message that I can send to my team member."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #119]
+Topic: Simplify the Team Member's Message
+Prompt:
+"Do not write any code for them. Just say what work has to be done, which colours
+and style to keep to, and what to do before starting. Keep the Git commands and
+explain briefly what each one does, so that they understand them."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #120]
+Topic: Can the Phone Rail Be Even Smoother?
+Prompt:
+"The rail with the clothes coming one after another looks beautiful and is very fast
+now, so keep it as it is. There is still a slight lag when I drag a garment. First
+just tell me whether it can be made a little smoother without making the clothes
+blurry again."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #121]
+Topic: Some Clothes Do Not Switch Smoothly on the Phone
+Prompt:
+"When I switch from one garment to the next, most of them move smoothly, but a few
+get stuck for a moment. Test every garment yourself and find the ones that are not
+smooth. First tell me why it happens and where the problem is, then fix those
+places."
+--------------------------------------------------------------------------------

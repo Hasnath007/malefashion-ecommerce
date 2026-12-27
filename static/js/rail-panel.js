@@ -3,9 +3,11 @@
 export function makePanel({ stage, current, hold, dye, busy, leave, delay = 0 }) {
 const $ = id => document.getElementById('rail-' + id), taka = n => '৳' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
 let timer;
+// only the words: cheap enough to change while the clothes are still moving
+function title() { const it = current(); $('name').textContent = it.p.name; $('price').textContent = taka(it.p.price); $('photos').hidden = false; stockText(it); }
 function show() {
-  const it = current(), p = it.p; stage.style.setProperty('--wall-now', p.wall);
-  const write = () => { $('name').textContent = p.name; $('price').textContent = taka(p.price); $('photos').hidden = false; stockText(it); $('what').classList.remove('swap'); };
+  const it = current(), p = it.p; $('colors').style.setProperty('--wall-now', p.wall);
+  const write = () => { title(); $('what').classList.remove('swap'); };
   clearTimeout(timer); if (delay) { $('what').classList.add('swap'); timer = setTimeout(write, delay); } else write();
   sizeButtons($('sizes'), it); colourButtons($('colors'), it);
 }
@@ -63,5 +65,5 @@ viewer.addEventListener('click', e => { if (e.target===viewer) viewer.close(); }
 viewer.addEventListener('close', () => hold(4));
 $('vadd').onclick = async () => { if (await addToCart(tell('vstock'))) viewer.close(); };
 
-return { show, fillViewer, openPhoto, land, viewer, taka };
+return { show, title, fillViewer, openPhoto, land, viewer, taka };
 }

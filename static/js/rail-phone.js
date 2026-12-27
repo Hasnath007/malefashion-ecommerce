@@ -4,9 +4,19 @@
 import { makePanel } from 'mf/panel';
 
 const DESIGNS = JSON.parse(document.getElementById('rail-data').textContent);
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const stage = document.getElementById('rail'), $ = id => document.getElementById('rail-' + id), strip = $('strip'), row = document.createElement('div');
 row.className = 'clothes'; strip.append(row);
-const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, thrifty = navigator.connection?.saveData;
+// The wall behind the clothes is two sheets: the new colour fades in over the old one. Fading a
+// ready sheet costs the phone almost nothing; repainting the whole screen in every step did.
+const walls = [0, 1].map(() => { const w = document.createElement('div'); w.className = 'wall'; return w; }); stage.prepend(...walls);
+let wallColour = '';
+function paintWall(colour) {
+  if (colour === wallColour) return; const first = !wallColour; wallColour = colour; const [old, fresh] = walls; walls.reverse();
+  old.style.zIndex = -2; fresh.style.zIndex = -1; fresh.style.backgroundColor = colour; fresh.getAnimations().forEach(a => a.cancel());
+  if (!calm && !first) fresh.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, easing: 'ease' });
+}
+const thrifty = navigator.connection?.saveData;
 stage.classList.add('is-flat');
 
 // A light shade of the garment's own colour. White cloth gets a grey wall so it does not fade into it.
@@ -37,6 +47,7 @@ const items = DESIGNS.map(design => {
   cloth.onclick = () => { if (dragged) return; const d = Math.round(away(list.indexOf(it))); if (d) go(d); else panel.openPhoto(it); };
   return it;
 });
+let touch = null, gliding = 0, unsettled = false;
 let list = items, act = 0, pos = 0, box = { w: 0, h: 0 };
 // Six or more garments go round without an end, so there is always one on either side.
 const ring = () => list.length > 5, wrap = i => ((i % list.length) + list.length) % list.length;
@@ -52,7 +63,7 @@ const load = it => { if (it && !it.img.src) { it.img.src = it.p.cutout; it.img.d
 const loadSide = it => { if (it?.p.side && !it.side.src) it.side.src = it.p.side; };
 function loadTurn(it) {
   if (!it?.p.turn || it.turned) return; it.turned = true; const url = it.p.turn;
-  photo(url).then(() => { if (it.p.turn !== url) return; it.steps.forEach(e => { e.style.backgroundImage = `url(${url})`; }); it.ready = true; draw(); }).catch(() => { it.turned = false; });
+  photo(url).then(() => { if (it.p.turn !== url) return; it.steps.forEach(e => { e.style.backgroundImage = `url(${url})`; }); it.ready = true; draw(); if (!touch && !gliding) warmUp(); }).catch(() => { it.turned = false; });
 }
 
 /* ---------- drawing: everything follows one number, the place on the rail ---------- */
@@ -64,6 +75,7 @@ function draw() {
   const first = Math.min(box.w * .375, 230), next = Math.min(box.w * .125, 78);
   list.forEach((it, i) => {
     const d = away(i), a = Math.abs(d), x = a <= 1 ? a * first : first + (a - 1) * next, on = it.ratio && x - 90 < box.w / 2;
+    if (on && a < 1.6 !== it.close) { it.close = a < 1.6; it.slide.classList.toggle('is-close', it.close); }
     if (on !== it.on) { it.on = on; it.slide.style.visibility = on ? '' : 'hidden'; it.slide.classList.toggle('is-near', !!on); } if (!on) { [it.front, it.side, ...it.steps].forEach(e => show(e, 0, 1)); return; }
     const t = Math.min(1, a), turn = SIDE * t * t * (3 - 2 * t);
     it.slide.style.transform = `translate3d(${(Math.sign(d) * x).toFixed(2)}px,0,0) scale(${(1 - .12 * t).toFixed(4)})`; it.slide.style.zIndex = 50 - Math.round(a * 8);
@@ -77,12 +89,27 @@ function draw() {
 
 const panel = makePanel({ stage, current: () => list[act], hold() {}, dye, busy: it => it.busy, leave });
 
+// While the clothes move only the words and the wall change; settle() does the rest once they rest.
+function announce() { const it = list[act]; paintWall(it.p.wall); stage.classList.toggle('long-name', it.p.name.length > 22); $('count').textContent = `${act + 1} / ${list.length}`; panel.title(); }
+
+// A phone unpacks a picture the first time it is drawn, which used to hold up the first turn of
+// a garment. So while the rail rests, the next ones are drawn once, too faint to see.
+function warmUp() {
+  clearTimeout(warmUp.t); const queue = [1, -1, 2, -2].map(near).filter((it, i, all) => it && all.indexOf(it) === i);
+  const next = () => {
+    if (touch || gliding) return; const it = queue.shift(); if (!it) return;
+    const cold = [[it.front, it.img.naturalWidth], [it.side, it.side.naturalWidth], ...it.steps.map(e => [e, it.ready])].filter(([e, there]) => there && !e.key && e.warm !== it.p.cutout).map(q => q[0]);
+    cold.forEach(e => { e.warm = it.p.cutout; e.key = 'warm'; e.style.visibility = 'visible'; e.style.opacity = .004; });
+    if (cold.length) requestAnimationFrame(() => requestAnimationFrame(() => cold.forEach(e => { if (e.key === 'warm') show(e, 0, 1); })));
+    warmUp.t = setTimeout(next, cold.length ? 90 : 0);
+  };
+  warmUp.t = setTimeout(next, 120);
+}
 function settle() {
-  const it = list[act], far = Math.min(5, 1 + Math.ceil(Math.max(0, box.w / 2 + 90 - box.w * .375) / Math.max(1, Math.min(box.w * .125, 78))));
+  unsettled = false; const it = list[act], far = Math.min(5, 1 + Math.ceil(Math.max(0, box.w / 2 + 90 - box.w * .375) / Math.max(1, Math.min(box.w * .125, 78))));
   load(it); for (let k = 1; k <= far; k++) { loadSide(near(k)); loadSide(near(-k)); if (!near(k)?.p.side) load(near(k)); if (!near(-k)?.p.side) load(near(-k)); }
-  [1, -1, 2].forEach(k => load(near(k))); [0, 1, -1].forEach(k => { loadSide(near(k)); loadTurn(near(k)); });
-  stage.style.backgroundColor = it.p.wall; stage.classList.toggle('long-name', it.p.name.length > 22); $('count').textContent = `${act + 1} / ${list.length}`; panel.show();
-  list.forEach(x => x.cloth.setAttribute('aria-label', x === it ? `${x.design.name}: see the photo` : x.design.name));
+  [1, -1, 2, -2].forEach(k => load(near(k))); [0, 1, -1, 2, -2].forEach(k => { loadSide(near(k)); loadTurn(near(k)); });
+  announce(); panel.show(); list.forEach(x => { const say = x === it ? `${x.design.name}: see the photo` : x.design.name; if (x.said !== say) { x.said = say; x.cloth.setAttribute('aria-label', say); } }); warmUp();
   // once somebody stays with a garment, its other colours are fetched, so they change at a touch
   clearTimeout(settle.t); if (!thrifty) settle.t = setTimeout(() => it.design.colors.forEach(c => { new Image().src = c.cutout; }), 1200);
 }
@@ -90,18 +117,18 @@ function settle() {
 const swing = (it, way) => { if (!calm) it.hanger.animate([0, 1.6, -.5, 0].map(a => ({ rotate: `${a * way}deg` })), { duration: 750, easing: 'ease-in-out' }); };
 
 /* ---------- moving: the rail follows the finger, then glides once to exactly one garment ---------- */
-let dragged = false, touch = null, gliding = 0;
+let dragged = false;
 const stop = () => { cancelAnimationFrame(gliding); gliding = 0; };
 function place() { stop(); pos = act; draw(); }
 function glide(to, ms) {
-  stop(); const from = pos, begun = performance.now(); if (calm || Math.abs(to - from) < .002) { pos = act; return draw(); }
-  const tick = now => { const t = Math.min(1, Math.max(0, now - begun) / ms); pos = from + (to - from) * (1 - (1 - t) ** 3); if (t < 1) gliding = requestAnimationFrame(tick); else { gliding = 0; pos = act; } draw(); };
+  stop(); const from = pos, begun = performance.now(); if (calm || Math.abs(to - from) < .002) { pos = act; draw(); if (unsettled) settle(); return; }
+  const tick = now => { const t = Math.min(1, Math.max(0, now - begun) / ms); pos = from + (to - from) * (1 - (1 - t) ** 3); if (t < 1) gliding = requestAnimationFrame(tick); else { gliding = 0; pos = act; } draw(); if (!gliding && unsettled) settle(); };
   gliding = requestAnimationFrame(tick);
 }
 // k garments further (or back); the rail always takes the short way there
 function go(k, ms = 380) {
   const n = list.length, to = ring() ? wrap(act + k) : Math.max(0, Math.min(n - 1, act + k)), base = act; if (to === act) return glide(pos + away(act), 240);
-  act = to; settle(); const goal = pos + away(to); if (Math.abs(goal - pos) > 4) place(); else glide(goal, ms); swing(list[act], Math.sign(k) || Math.sign(to - base));
+  act = to; unsettled = true; announce(); const goal = pos + away(to); if (Math.abs(goal - pos) > 4) { place(); settle(); } else glide(goal, ms); swing(list[act], Math.sign(k) || Math.sign(to - base));
 }
 strip.addEventListener('pointerdown', e => {
   dragged = false; if (!e.isPrimary || e.button) return;
@@ -109,7 +136,7 @@ strip.addEventListener('pointerdown', e => {
 });
 strip.addEventListener('pointermove', e => {
   if (!touch || e.pointerId !== touch.id) return; const dx = e.clientX - touch.x;
-  if (!touch.on) { if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - touch.y)) return; stop(); touch.on = dragged = true; touch.x = e.clientX; touch.start = pos; touch.home = pos + away(act); try { strip.setPointerCapture(e.pointerId); } catch {} return; }
+  if (!touch.on) { if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - touch.y)) return; stop(); touch.on = dragged = true; clearTimeout(warmUp.t); touch.x = e.clientX; touch.start = pos; touch.home = pos + away(act); try { strip.setPointerCapture(e.pointerId); } catch {} return; }
   const dt = e.timeStamp - touch.t; if (dt > 0) { touch.v = touch.v * .5 + (e.clientX - touch.last) / dt * .5; touch.last = e.clientX; touch.t = e.timeStamp; }
   // a pull never goes past the next garment, and a short row resists at its ends
   let p = Math.max(touch.home - 1, Math.min(touch.home + 1, touch.start - dx / Math.min(box.w * .5, 300))); const end = list.length - 1;
