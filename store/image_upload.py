@@ -61,7 +61,11 @@ def save_product_image(upload) -> tuple[str, tuple[int, int]]:
     image.thumbnail((side, side))
 
     data, image_format = _encode(image, image_format)
-    ext = FORMATS[image_format]
+    return store_image(data, FORMATS[image_format], image.size), original_size
+
+
+def store_image(data: bytes, ext: str, size: tuple[int, int]) -> str:
+    """Keep ready-made image bytes as they are; return the public URL."""
     image_id = uuid.uuid4().hex
 
     db = firebase_service.get_firestore()
@@ -70,15 +74,15 @@ def save_product_image(upload) -> tuple[str, tuple[int, int]]:
             "data": data,
             "content_type": CONTENT_TYPES[ext],
             "ext": ext,
-            "size": [image.width, image.height],
+            "size": list(size),
             "created_at": datetime.now(timezone.utc),
         })
-        return f"{IMAGE_URL_PREFIX}{image_id}.{ext}", original_size
+        return f"{IMAGE_URL_PREFIX}{image_id}.{ext}"
 
     folder = Path(settings.MEDIA_ROOT) / FOLDER
     folder.mkdir(parents=True, exist_ok=True)
     (folder / f"{image_id}.{ext}").write_bytes(data)
-    return f"{settings.MEDIA_URL}{FOLDER}/{image_id}.{ext}", original_size
+    return f"{settings.MEDIA_URL}{FOLDER}/{image_id}.{ext}"
 
 
 def _save(image, image_format: str, **options) -> bytes:

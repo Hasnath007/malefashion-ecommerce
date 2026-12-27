@@ -1,276 +1,70 @@
-{% extends "store/base.html" %}
-{% load static %}
-{% block title %}Male-Fashion | Admin Dashboard{% endblock %}
-
-{% block extra_head %}
-<style>
-  .mf-admin-form .checkout__input input,
-  .mf-admin-form .checkout__input textarea,
-  .mf-admin-form .checkout__input .nice-select { margin-bottom: 18px; }
-  .mf-admin-form .checkout__input p { margin-bottom: 8px; }
-  .mf-admin-product { display: flex; align-items: center; gap: 16px; }
-  .mf-admin-thumb { width: 64px; height: 64px; flex: 0 0 64px; object-fit: cover; background: #f3f2ee; }
-  .mf-admin-sizes { font-size: 13px; color: #6f6f6f; }
-  .mf-admin-form-panel { background: #f3f2ee; border: none; }
-  .mf-admin-form-panel .checkout__input input,
-  .mf-admin-form-panel .checkout__input textarea { background: #ffffff; }
-  @media (min-width: 992px) { .mf-admin-form-sticky { position: sticky; top: 20px; } }
-  .mf-img-pick { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
-  .mf-img-preview { width: 92px; height: 92px; flex: 0 0 92px; object-fit: cover; background: #ffffff; border: 1px solid #e5e5e5; }
-  .mf-img-pick__body { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
-  .mf-img-btn { position: relative; overflow: hidden; cursor: pointer; margin: 0; }
-  .mf-img-btn input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0 !important; }
-  .mf-img-name { font-size: 13px; color: #111111; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .mf-img-hint { font-size: 12px; color: #6f6f6f; }
-  .mf-img-name.is-error { color: #e53637; }
-  .mf-size-stock { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-bottom: 18px; }
-  .mf-size-stock__row { display: flex; align-items: center; background: #ffffff; border: 1px solid #e1e1e1; margin: 0; }
-  .mf-size-stock__row span { flex: 0 0 auto; min-width: 34px; padding: 0 8px; font-size: 12px; font-weight: 800; color: #111111; text-align: center; border-right: 1px solid #e1e1e1; align-self: stretch; display: flex; align-items: center; justify-content: center; background: #f9f8f5; }
-  .mf-admin-form .checkout__input .mf-size-stock__row input { margin: 0; border: none; height: 40px; padding: 0 8px; min-width: 0; width: 100%; }
-  .mf-size-chip { display: inline-block; margin: 0 6px 4px 0; padding: 2px 7px; border: 1px solid #e1e1e1; font-size: 12px; color: #6f6f6f; white-space: nowrap; }
-  .mf-size-chip b { color: #111111; }
-  .mf-size-chip.is-low b { color: #c77700; }
-  .mf-size-chip.is-out { border-color: #f3c5c5; background: #fdf1f1; }
-  .mf-size-chip.is-out b { color: #e53637; }
-</style>
+{% extends "store/admin_base.html" %}
+{% block title %}Male-Fashion | Admin · Products{% endblock %}
+{% block admin %}
+<header class="adm-head"><div><h1>Products</h1><p>{{ groups|length }} designs in {{ color_count }} colours, saved in {% if firebase_connected %}Firebase{% else %}local demo data{% endif %}</p></div><a class="mf-btn mf-btn--red" href="{% url 'admin_add_product' %}">Add product</a></header>
+{% include "store/_admin_nav.html" %}
+<div class="adm-box">
+    <div class="adm-tools">
+        <div class="adm-tabs" role="group" aria-label="Show">
+            <button type="button" data-show="" aria-pressed="true">All</button><button type="button" data-show="low" aria-pressed="false">Running low</button><button type="button" data-show="out" aria-pressed="false">Sold-out sizes</button><button type="button" data-show="hidden" aria-pressed="false">Hidden</button>
+        </div>
+        <input type="search" id="admFind" placeholder="Search products" aria-label="Search products">
+    </div>
+    <div class="table-responsive">
+    <table class="adm-table" id="admProducts">
+        <thead><tr><th>Product</th><th>Category</th><th class="num">Price</th><th class="num">In stock</th><th></th></tr></thead>
+        {% for g in groups %}{% with first=g.items.0 %}
+        <tbody data-name="{{ g.title|lower }} {{ first.category|lower }}{% for p in g.items %} {{ p.color|lower }}{% endfor %}" data-flags="{{ g.flags }}">
+            <tr class="adm-design">
+                <td><div class="adm-name"><img src="{{ first.image_url }}" alt="" loading="lazy"><div><b>{{ g.title }}</b>
+                    <span class="adm-dyes">{% for p in g.items %}{% if p.color_hex %}<i style="--dye:{{ p.color_hex }}" title="{{ p.color }}"></i>{% endif %}{% endfor %}{% if first.hidden %}<em>Hidden</em>{% endif %}</span></div></div></td>
+                <td>{{ first.category }}</td><td class="num">৳{{ first.price|floatformat:"-2g" }}</td><td class="num">{{ g.stock }}</td>
+                <td class="adm-do"><button type="button" class="adm-open" aria-expanded="false">{% if g.items|length > 1 %}{{ g.items|length }} colours{% else %}Sizes{% endif %}</button></td>
+            </tr>
+            {% for p in g.items %}
+            <tr class="adm-colour" hidden>
+                <td><div class="adm-name"><img src="{{ p.image_url }}" alt="" loading="lazy"><div><b>{{ p.color|default:p.name }}</b><span>{% if p.hidden %}Hidden from the shop{% elif p.on_rail %}On the home page rail{% else %}In the shop{% endif %}</span></div></div></td>
+                <td colspan="2" class="adm-sizes">{% for row in p.size_rows %}<span class="{% if row.1 == 0 %}is-out{% elif row.1 <= 2 %}is-low{% endif %}">{{ row.0 }} <b>{{ row.1 }}</b></span>{% endfor %}</td>
+                <td class="num">{{ p.stock }}</td>
+                <td class="adm-do"><a href="{% url 'admin_edit_product' p.id %}">Edit</a><a href="{% url 'product_detail' p.id %}" target="_blank" rel="noopener">View</a>
+                    <form method="post" action="{% url 'admin_delete_product' p.id %}" onsubmit="return confirm('Delete {{ p.name|escapejs }}?');">{% csrf_token %}<button>Delete</button></form></td>
+            </tr>
+            {% endfor %}
+            <tr class="adm-colour" hidden><td colspan="5"><a class="adm-add" href="{% url 'admin_add_product' %}?copy={{ first.id }}">Add another colour of {{ g.title }}</a></td></tr>
+        </tbody>
+        {% endwith %}{% endfor %}
+    </table>
+    </div>
+    <p class="adm-none" id="admNone"{% if groups %} hidden{% endif %}>No products here. <a href="{% url 'admin_add_product' %}">Add one</a></p>
+</div>
 {% endblock %}
-
-{% block content %}
-<section class="breadcrumb-option">
-    <div class="container">
-        <div class="breadcrumb__text">
-            <h4>Admin Dashboard</h4>
-            <div class="breadcrumb__links">
-                <a href="{% url 'home' %}">Home</a>
-                <a href="{% url 'admin_dashboard' %}">Admin</a>
-                <span>Products &amp; Stock</span>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section class="spad">
-    <div class="container">
-        {% include "store/_admin_nav.html" %}
-        <div class="row">
-            <!-- Add / Edit product -->
-            <div class="col-lg-4 mb-4">
-                <div class="mf-panel mf-admin-form mf-admin-form-panel mf-admin-form-sticky">
-                    <h6 class="mf-form-title">{% if edit_product %}Edit product{% else %}Add new product{% endif %}</h6>
-                    <form method="post" action="{% if edit_product %}{% url 'admin_edit_product' edit_product.id %}{% else %}{% url 'admin_add_product' %}{% endif %}" enctype="multipart/form-data" id="mfProductForm">
-                        {% csrf_token %}
-                        <div class="checkout__input">
-                            <p>Product name<span>*</span></p>
-                            <input type="text" name="name" required value="{{ form.name|default:'' }}" placeholder="e.g. Slim Fit Linen Shirt">
-                        </div>
-                        <div class="checkout__input">
-                            <p>Category<span>*</span></p>
-                            <input type="text" name="category" required list="mfCategories" value="{{ form.category|default:'' }}" placeholder="Shirts, Pants, Blazers...">
-                            <datalist id="mfCategories">
-                                {% for c in categories %}<option value="{{ c }}">{% endfor %}
-                            </datalist>
-                            <p class="mf-form-note" style="margin-top:-10px;">Pick from the list. A close spelling (e.g. "tshirt") is matched to the existing category.</p>
-                        </div>
-                        <div class="row">
-                            <div class="col-6">
-                                <div class="checkout__input">
-                                    <p>Price (৳)<span>*</span></p>
-                                    <input type="number" name="price" step="0.01" min="0.01" required value="{{ form.price|default:'' }}">
-                                </div>
-                            </div>
-                            <div class="col-6">
-                                <div class="checkout__input">
-                                    <p>Rating (1–5)</p>
-                                    <input type="number" name="rating" step="0.1" min="1" max="5" value="{{ form.rating|default:'4.5' }}">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="checkout__input">
-                            <p>Sizes</p>
-                            <input type="text" name="sizes" id="mfSizesInput" value="{{ form.size_list|default:'' }}" placeholder="Auto (from category)">
-                        </div>
-                        <p class="mf-form-note">Comma separated (e.g. S, M, L). Leave empty to use the default sizes for the category.</p>
-                        <div class="checkout__input">
-                            <p>Stock per size<span>*</span></p>
-                            <div class="mf-size-stock" id="mfSizeStock">
-                                {% for row in form.size_rows %}
-                                <label class="mf-size-stock__row">
-                                    <span>{{ row.0 }}</span>
-                                    <input type="hidden" name="size_name" value="{{ row.0 }}">
-                                    <input type="number" name="size_qty" min="0" step="1" required value="{{ row.1 }}">
-                                </label>
-                                {% endfor %}
-                            </div>
-                        </div>
-                        <p class="mf-form-note">Total stock: <strong id="mfStockTotal">0</strong>. Put 0 for a size you do not have; it shows as unavailable in the shop.</p>
-                        <div class="checkout__input mf-img-field">
-                            <p>Product image</p>
-                            <div class="mf-img-pick">
-                                <img class="mf-img-preview" id="mf-img-preview" src="{{ form.image_url|default:'/static/img/product/product-2.jpg' }}" alt="Image preview">
-                                <div class="mf-img-pick__body">
-                                    <label class="mf-btn mf-btn--outline mf-btn--sm mf-img-btn">
-                                        Choose image
-                                        <input type="file" name="image_file" id="mf-img-file" accept="image/jpeg,image/png,image/webp">
-                                    </label>
-                                    <span class="mf-img-name" id="mf-img-name">No file chosen</span>
-                                    <span class="mf-img-hint">JPG, PNG or WEBP, up to 5 MB. Use 1000 px or larger for a sharp zoom.</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="checkout__input">
-                            <p>Or image URL</p>
-                            <input type="text" name="image_url" id="mf-img-url" value="{{ form.image_url|default:'/static/img/product/product-2.jpg' }}">
-                        </div>
-                        <div class="checkout__input">
-                            <p>Description</p>
-                            <textarea name="description" rows="3" placeholder="Short product description...">{{ form.description|default:'' }}</textarea>
-                        </div>
-                        <button type="submit" class="mf-btn mf-btn--block">{% if edit_product %}Save changes{% else %}+ Add product{% endif %}</button>
-                        {% if edit_product %}
-                        <a href="{% url 'admin_dashboard' %}" class="mf-btn mf-btn--outline mf-btn--block" style="margin-top:10px;">Cancel</a>
-                        {% endif %}
-                    </form>
-                </div>
-            </div>
-
-            <!-- Product list -->
-            <div class="col-lg-8">
-                <div class="mf-admin-head">
-                    <h5>All products<small>{{ products|length }} items</small></h5>
-                    <span class="mf-badge {% if firebase_connected %}mf-badge--ok{% else %}mf-badge--warn{% endif %}">{% if firebase_connected %}Live: Firestore{% else %}Local demo{% endif %}</span>
-                </div>
-                <div class="table-responsive">
-                    <table class="mf-admin-table">
-                        <thead>
-                            <tr>
-                                <th>Product</th>
-                                <th>Price</th>
-                                <th>Sizes</th>
-                                <th>Stock</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for p in products %}
-                            <tr>
-                                <td>
-                                    <div class="mf-admin-product">
-                                        <img class="mf-admin-thumb" src="{{ p.image_url }}" alt="{{ p.name }}">
-                                        <div>
-                                            <a href="{% url 'product_detail' p.id %}" class="mf-strong" target="_blank" rel="noopener">{{ p.name }}</a>
-                                            <span class="mf-sub">{{ p.category }}</span>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td class="mf-price">৳{{ p.price|floatformat:"2g" }}</td>
-                                <td class="mf-admin-sizes">
-                                    {% for row in p.size_rows %}<span class="mf-size-chip{% if row.1 == 0 %} is-out{% elif row.1 <= 2 %} is-low{% endif %}">{{ row.0 }} <b>{{ row.1 }}</b></span>{% endfor %}
-                                </td>
-                                <td>{% if p.stock|add:0 <= 0 %}<span class="mf-badge mf-badge--bad">Out of stock</span>{% elif p.stock|add:0 <= 5 %}<span class="mf-badge mf-badge--warn">{{ p.stock }} left</span>{% else %}<span class="mf-price">{{ p.stock }}</span>{% endif %}</td>
-                                <td>
-                                    <div class="mf-row-actions">
-                                        <a href="{% url 'admin_edit_product' p.id %}" class="mf-link">Edit</a>
-                                        <form method="post" action="{% url 'admin_delete_product' p.id %}" onsubmit="return confirm('Delete {{ p.name|escapejs }}?');">
-                                            {% csrf_token %}
-                                            <button type="submit" class="mf-link mf-link--red">Delete</button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                            {% empty %}
-                            <tr><td colspan="5" class="mf-empty">No products yet. Add your first product with the form.</td></tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-{{ category_sizes|json_script:"mfCategorySizes" }}
+{% block extra_js %}
 <script>
 (function () {
-    // One click = one product: stop double submits.
-    var productForm = document.getElementById("mfProductForm");
-    if (productForm) productForm.addEventListener("submit", function () {
-        var btn = productForm.querySelector('button[type="submit"]');
-        if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
-    });
-})();
-(function () {
-    // Rebuild the per-size stock boxes when the sizes or the category change.
-    var grid = document.getElementById("mfSizeStock");
-    var sizesInput = document.getElementById("mfSizesInput");
-    var categoryInput = document.querySelector('#mfProductForm input[name="category"]');
-    var totalEl = document.getElementById("mfStockTotal");
-    if (!grid) return;
-    var defaults = JSON.parse(document.getElementById("mfCategorySizes").textContent);
-
-    function currentValues() {
-        var values = {};
-        grid.querySelectorAll(".mf-size-stock__row").forEach(function (row) {
-            values[row.querySelector('input[name="size_name"]').value] = row.querySelector('input[name="size_qty"]').value;
+    var bodies = [].slice.call(document.querySelectorAll('#admProducts tbody')), find = document.getElementById('admFind'), show = '';
+    function filter() {
+        var words = find.value.trim().toLowerCase(), left = 0;
+        bodies.forEach(function (b) {
+            var ok = b.dataset.name.indexOf(words) > -1 && (!show || b.dataset.flags.split(' ').indexOf(show) > -1);
+            b.hidden = !ok; if (ok) left++;
         });
-        return values;
+        document.getElementById('admNone').hidden = left > 0;
     }
-    function wantedSizes() {
-        var typed = sizesInput.value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
-        if (typed.length) return typed;
-        return defaults[(categoryInput.value || "").trim().toLowerCase()] || defaults.__default__;
-    }
-    function updateTotal() {
-        var total = 0;
-        grid.querySelectorAll('input[name="size_qty"]').forEach(function (i) { total += Math.max(parseInt(i.value, 10) || 0, 0); });
-        totalEl.textContent = total;
-    }
-    function rebuild() {
-        var values = currentValues();
-        var sizes = wantedSizes();
-        if (sizes.join("|") === Object.keys(values).join("|")) { updateTotal(); return; }
-        grid.innerHTML = "";
-        sizes.forEach(function (size) {
-            var row = document.createElement("label");
-            row.className = "mf-size-stock__row";
-            var name = document.createElement("span"); name.textContent = size;
-            var hidden = document.createElement("input"); hidden.type = "hidden"; hidden.name = "size_name"; hidden.value = size;
-            var qty = document.createElement("input"); qty.type = "number"; qty.name = "size_qty"; qty.min = "0"; qty.step = "1"; qty.required = true;
-            qty.value = values[size] !== undefined ? values[size] : "0";
-            row.appendChild(name); row.appendChild(hidden); row.appendChild(qty);
-            grid.appendChild(row);
+    find.addEventListener('input', filter);
+    document.querySelectorAll('[data-show]').forEach(function (t) {
+        t.addEventListener('click', function () {
+            show = t.dataset.show;
+            document.querySelectorAll('[data-show]').forEach(function (o) { o.setAttribute('aria-pressed', o === t); });
+            filter();
         });
-        updateTotal();
-    }
-    sizesInput.addEventListener("input", rebuild);
-    categoryInput.addEventListener("input", rebuild);
-    categoryInput.addEventListener("change", rebuild);
-    grid.addEventListener("input", updateTotal);
-    rebuild();
-})();
-(function () {
-    var file = document.getElementById("mf-img-file");
-    var url = document.getElementById("mf-img-url");
-    var preview = document.getElementById("mf-img-preview");
-    var label = document.getElementById("mf-img-name");
-    if (!file || !preview) return;
-    var maxBytes = {{ image_max_mb|default:5 }} * 1024 * 1024;
-    var allowed = ["image/jpeg", "image/png", "image/webp"];
-
-    file.addEventListener("change", function () {
-        var f = file.files[0];
-        label.classList.remove("is-error");
-        if (!f) { label.textContent = "No file chosen"; preview.src = url.value; return; }
-        if (allowed.indexOf(f.type) === -1 || f.size > maxBytes) {
-            label.textContent = allowed.indexOf(f.type) === -1 ? "Please pick a JPG, PNG or WEBP image" : "Image is larger than 5 MB";
-            label.classList.add("is-error");
-            file.value = "";
-            preview.src = url.value;
-            return;
-        }
-        label.textContent = f.name;
-        preview.src = URL.createObjectURL(f);
     });
-    url.addEventListener("change", function () {
-        if (!file.files.length && url.value.trim()) preview.src = url.value.trim();
+    bodies.forEach(function (b) {
+        var open = b.querySelector('.adm-open');
+        b.querySelector('.adm-design').addEventListener('click', function () {
+            var now = open.getAttribute('aria-expanded') !== 'true';
+            open.setAttribute('aria-expanded', now);
+            b.querySelectorAll('.adm-colour').forEach(function (r) { r.hidden = !now; });
+        });
     });
 })();
 </script>

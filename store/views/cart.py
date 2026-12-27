@@ -1,5 +1,6 @@
 """Shopping Cart: size-aware items, stock limits, guest-to-user merge."""
 from django.contrib import messages
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
@@ -56,7 +57,7 @@ def refresh_cart(request, cart: dict, notify=True):
         if pid not in products:
             products[pid] = firebase_service.get_product(pid)
         product = products[pid]
-        if not product:
+        if not product or product.get("hidden"):
             cart.pop(key)
             changed = True
             if notify:
@@ -112,18 +113,28 @@ def cart_view(request):
     return render(request, "store/cart.html", base_context(request, cart_items=items, cart_subtotal=subtotal))
 
 
+def _add_failed(request, text, back):
+    """The rail asks for JSON and stays on the page; ordinary forms get a message and a redirect."""
+    if wants_json(request):
+        return JsonResponse({"ok": False, "message": text})
+    messages.error(request, text)
+    return back
+
+
+def wants_json(request) -> bool:
+    return request.headers.get("Accept", "").startswith("application/json")
+
+
 @require_POST
 def cart_add(request, product_id):
     product = firebase_service.get_product(product_id)
-    if not product:
-        messages.error(request, "Product not found.")
-        return redirect("catalog")
+    if not product or product.get("hidden"):
+        return _add_failed(request, "This product is no longer available.", redirect("catalog"))
 
     sizes = firebase_service.sizes_for(product)
     size = request.POST.get("size", "").strip() or (sizes[0] if len(sizes) == 1 else "")
     if size not in sizes:
-        messages.error(request, "Please choose a size first.")
-        return redirect("product_detail", product_id=product_id)
+        return _add_failed(request, "Please choose a size first.", redirect("product_detail", product_id=product_id))
 
     qty = max(to_int(request.POST.get("quantity"), 1), 1)
     cart = load_cart(request)
@@ -135,12 +146,12 @@ def cart_add(request, product_id):
     if in_cart + qty > stock:
         left = max(stock - in_cart, 0)
         if stock == 0:
-            messages.error(request, f"Sorry, '{label}' is out of stock.")
+            text = f"Sorry, '{label}' is out of stock."
         elif left == 0:
-            messages.error(request, f"You already have all {stock} available '{label}' in your cart.")
+            text = f"You already have all {stock} available '{label}' in your cart."
         else:
-            messages.error(request, f"Only {left} more '{label}' can be added (stock limit).")
-        return safe_back(request)
+            text = f"Only {left} more '{label}' can be added (stock limit)."
+        return _add_failed(request, text, safe_back(request))
 
     if key in cart:
         cart[key]["quantity"] = to_int(cart[key].get("quantity")) + qty
@@ -154,6 +165,13 @@ def cart_add(request, product_id):
             "image_url": product.get("image_url", ""),
         }
     save_cart(request, cart)
+    if wants_json(request):
+        return JsonResponse({
+            "ok": True,
+            "cart_count": sum(to_int(line.get("quantity")) for line in cart.values()),
+            "cart_total": sum(float(line.get("price", 0)) * to_int(line.get("quantity")) for line in cart.values()),
+            "left": stock - cart[key]["quantity"],
+        })
     size_note = "" if size == firebase_service.ONE_SIZE else f" (Size {size})"
     messages.success(request, f"Added '{product.get('name')}'{size_note} to your cart.")
     if request.POST.get("buy_now"):

@@ -1,24 +1,16 @@
 {% load store_extras %}
-<div class="product__item">
-    <a href="{% url 'product_detail' item.id %}">
-        <div class="product__item__pic set-bg" data-setbg="{{ item.image_url }}">
-            <span class="label">{{ item.category }}</span>
-            {% if item.stock|add:0 <= 0 %}<span class="label mf-soldout">Sold out</span>{% endif %}
-        </div>
+<article class="mf-card">
+    <a class="mf-card__pic" href="{% url 'product_detail' item.id %}">
+        <img src="{{ item.image_url }}" alt="{{ item.title|default:item.name }}{% if item.color %} in {{ item.color }}{% endif %}" loading="lazy">
+        {% if not item.any_stock %}<span class="mf-card__flag">Sold out</span>{% endif %}
     </a>
-    <div class="product__item__text">
-        <h6><a href="{% url 'product_detail' item.id %}" style="color:inherit;">{{ item.name }}</a></h6>
-        {% if item.stock|add:0 <= 0 %}
-            <a href="{% url 'product_detail' item.id %}" class="add-cart" style="color:#b7b7b7;">Out of stock</a>
-        {% elif item|needs_size %}
-            <a href="{% url 'product_detail' item.id %}" class="add-cart">+ Select Size</a>
-        {% else %}
-            <a href="{% url 'product_detail' item.id %}" class="add-cart js-quick-add" data-url="{% url 'cart_add' item.id %}">+ Add To Cart</a>
-        {% endif %}
-        <div class="rating">
-            {% for icon in item.rating|stars %}<i class="fa {{ icon }}"></i>{% endfor %}
-            <span style="font-size:12px; margin-left:4px; color:#6f6f6f;">{{ item.rating }}</span>
-        </div>
-        <h5>৳{{ item.price|floatformat:2 }}</h5>
+    <div class="mf-card__text">
+        <h3><a href="{% url 'product_detail' item.id %}">{{ item.title|default:item.name }}</a></h3>
+        <p>৳{{ item.price|floatformat:"-2g" }}</p>
     </div>
-</div>
+    {% if item.colors|length > 1 %}
+    <div class="mf-dots" aria-label="{{ item.colors|length }} colours">
+        {% for c in item.colors %}<a href="{% url 'product_detail' c.id %}" style="--dye:{{ c.color_hex }}" data-pic="{{ c.image_url }}" title="{{ c.color }}" aria-label="{{ c.color }}"{% if c.id == item.id %} class="is-on"{% endif %}></a>{% endfor %}
+    </div>
+    {% elif item.color %}<div class="mf-dots mf-dots--one">{{ item.color }}</div>{% endif %}
+</article>

@@ -1,24 +1,20 @@
 {% extends "store/_auth_layout.html" %}
 {% block title %}Male-Fashion | Create Account{% endblock %}
-{% block auth_heading %}Create Account{% endblock %}
-{% block auth_crumb %}Register{% endblock %}
-{% block auth_title %}Create your account{% endblock %}
-{% block auth_intro %}Register as a customer to save your cart, address and orders.{% endblock %}
+{% block auth_tabs %}<nav class="mf-door__tabs" aria-label="Account"><a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Sign in</a><a href="{% url 'register' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="is-on" aria-current="page">Create account</a></nav>{% endblock %}
+{% block auth_title %}Join the shop{% endblock %}
+{% block auth_intro %}Save your cart and address, and follow every order.{% endblock %}
 {% block auth_fields %}
 <div class="checkout__input">
-    <p>Full name<span>*</span></p>
+    <p>Full name</p>
     <input type="text" name="full_name" required autocomplete="name" placeholder="Your full name" value="{{ request.POST.full_name|default:'' }}">
 </div>
 <div class="checkout__input">
-    <p>Email address<span>*</span></p>
+    <p>Email address</p>
     <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" value="{{ request.POST.email|default:'' }}">
 </div>
 <div class="checkout__input">
-    <p>Password<span>*</span></p>
+    <p>Password</p>
     <input type="password" name="password" required minlength="6" autocomplete="new-password" placeholder="At least 6 characters">
 </div>
 {% endblock %}
 {% block auth_submit %}Create account{% endblock %}
-{% block auth_footer %}
-Already have an account? <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Sign in</a>
-{% endblock %}

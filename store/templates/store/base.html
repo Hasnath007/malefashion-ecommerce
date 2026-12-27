@@ -21,7 +21,6 @@
     <link rel="stylesheet" href="{% static 'css/magnific-popup.css' %}" type="text/css">
     <link rel="stylesheet" href="{% static 'css/nice-select.css' %}" type="text/css">
     <link rel="stylesheet" href="{% static 'css/owl.carousel.min.css' %}" type="text/css">
-    <link rel="stylesheet" href="{% static 'css/slicknav.min.css' %}" type="text/css">
     <link rel="stylesheet" href="{% static 'css/style.css' %}" type="text/css">
     <style>
         :root {
@@ -38,11 +37,11 @@
         /* ===== MaleFashion UI kit (theme palette: #111111, #e53637, #f3f2ee, #6f6f6f, #b7b7b7) ===== */
         /* Status badges (orders & payments) */
         .mf-badge { display: inline-block; padding: 4px 10px; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; border: 1px solid; white-space: nowrap; }
-        .mf-badge--warn { color: #111111; border-color: #e5e5e5; background: #f3f2ee; }
-        .mf-badge--info { color: #ffffff; border-color: #111111; background: #111111; }
-        .mf-badge--ok { color: #111111; border-color: #111111; background: #ffffff; }
+        .mf-badge--warn { color: #6b4a00; border-color: transparent; background: #fdf1d3; }
+        .mf-badge--info { color: #24406e; border-color: transparent; background: #e8eef8; }
+        .mf-badge--ok { color: #1d5a34; border-color: transparent; background: #e3f2e7; }
         .mf-badge--ok::before { content: "\2713  "; }
-        .mf-badge--bad { color: #ffffff; border-color: #e53637; background: #e53637; }
+        .mf-badge--bad { color: #a01c1c; border-color: transparent; background: #fde8e8; }
         /* Notices */
         .mf-notice { background: #f3f2ee; border-left: 4px solid #e53637; padding: 18px 22px; margin-bottom: 28px; font-size: 14px; color: #3d3d3d; }
         .mf-notice--dark { border-left-color: #111111; }
@@ -150,110 +149,72 @@
         .mf-toast__close:hover { color: #ffffff; }
     </style>
     {% block extra_head %}{% endblock %}
+    <link rel="stylesheet" href="{% static 'css/shop.css' %}">
 </head>
 
-<body>
-    <!-- Page Preloader -->
-    <div id="preloder">
-        <div class="loader"></div>
-    </div>
+<body class="{% block body_class %}{% endblock %}">
+    <!-- Phone menu -->
+    <dialog class="mf-menu" id="mfMenu" aria-label="Menu">
+        <div class="mf-menu__top"><span class="mf-logo">Male fashion<i>.</i></span><button type="button" class="mf-x" data-close aria-label="Close menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button></div>
+        <nav aria-label="Phone menu">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'catalog' %}">Shop all</a>
+            <a href="{% url 'catalog' %}?category=Shoes">Shoes</a>
+            <a href="{% url 'cart' %}">Cart <b class="js-cart-count">{{ cart_count }}</b></a>
+            {% if user_profile %}
+            <a href="{% url 'orders' %}">My Orders</a>
+            <a href="{% url 'profile' %}">Profile</a>
+            {% if user_profile.role == 'admin' or user_profile.role == 'seller' %}<a href="{% url 'admin_dashboard' %}">Admin Panel</a>{% endif %}
+            {% endif %}
+        </nav>
+        <div class="mf-menu__foot">
+            {% if user_profile %}<span>{{ user_profile.full_name }}</span><a class="mf-btn mf-btn--outline mf-btn--block" href="{% url 'logout' %}">Logout</a>
+            {% else %}<a class="mf-btn mf-btn--block" href="{% url 'login' %}">Sign in</a><a class="mf-btn mf-btn--outline mf-btn--block" href="{% url 'register' %}">Create account</a>{% endif %}
+        </div>
+    </dialog>
 
-    <!-- Offcanvas Menu Begin -->
-    <div class="offcanvas-menu-overlay"></div>
-    <div class="offcanvas-menu-wrapper">
-        <div class="offcanvas__option">
-            <div class="offcanvas__links">
-                {% if user_profile %}
-                    <a href="{% url 'profile' %}">{{ user_profile.full_name }}</a>
-                    <a href="{% url 'logout' %}">Logout</a>
-                {% else %}
-                    <a href="{% url 'login' %}">Sign in</a>
-                    <a href="{% url 'register' %}">Register</a>
-                {% endif %}
-            </div>
-        </div>
-        <div class="offcanvas__nav__option">
-            <a href="#" class="search-switch"><img src="{% static 'img/icon/search.png' %}" alt="Search"></a>
-            <a href="{% url 'cart' %}"><img src="{% static 'img/icon/cart.png' %}" alt="Cart"> <span>{{ cart_count }}</span></a>
-            <div class="price">৳{{ cart_total|floatformat:2 }}</div>
-        </div>
-        <div id="mobile-menu-wrap"></div>
-        <div class="offcanvas__text">
-            <p>Men's fashion delivered across Bangladesh · Pay with bKash, Nagad or Cash on Delivery.</p>
-        </div>
-    </div>
-    <!-- Offcanvas Menu End -->
-
+    {% block site_header %}
     <!-- Header Section Begin -->
-    <header class="header">
-        <div class="header__top">
-            <div class="container">
-                <div class="row">
-                    <div class="col-lg-6 col-md-7">
-                        <div class="header__top__left">
-                            <p>Men's fashion delivered across Bangladesh · Pay with bKash, Nagad or Cash on Delivery.</p>
-                        </div>
-                    </div>
-                    <div class="col-lg-6 col-md-5">
-                        <div class="header__top__right">
-                            <div class="header__top__links">
-                                {% if user_profile %}
-                                    <a href="{% url 'profile' %}">{{ user_profile.full_name }} ({{ user_profile.role|title }})</a>
-                                    <a href="{% url 'logout' %}">Logout</a>
-                                {% else %}
-                                    <a href="{% url 'login' %}">Sign in</a>
-                                    <a href="{% url 'register' %}">Register</a>
-                                {% endif %}
-                            </div>
-                        </div>
-                    </div>
-                </div>
+    <header class="mf-head">
+        <div class="mf-head__in">
+            <a class="mf-logo" href="{% url 'home' %}">Male fashion<i>.</i></a>
+            <nav class="header__menu" aria-label="Main">
+            <ul>
+                <li {% if request.resolver_match.url_name == 'home' %}class="active"{% endif %}>
+                    <a href="{% url 'home' %}">Home</a>
+                </li>
+                <li {% if request.resolver_match.url_name == 'catalog' and selected_category != 'Shoes' %}class="active"{% endif %}>
+                    <a href="{% url 'catalog' %}">Shop</a>
+                </li>
+                <li {% if request.resolver_match.url_name == 'catalog' and selected_category == 'Shoes' %}class="active"{% endif %}>
+                    <a href="{% url 'catalog' %}?category=Shoes">Shoes</a>
+                </li>
+                {% if user_profile %}
+                <li {% if request.resolver_match.url_name == 'orders' or request.resolver_match.url_name == 'order_detail' %}class="active"{% endif %}>
+                    <a href="{% url 'orders' %}">My Orders</a>
+                </li>
+                <li {% if request.resolver_match.url_name == 'profile' %}class="active"{% endif %}>
+                    <a href="{% url 'profile' %}">Profile</a>
+                </li>
+                {% if user_profile.role == 'admin' or user_profile.role == 'seller' %}
+                <li {% if 'admin_' in request.resolver_match.url_name %}class="active"{% endif %}>
+                    <a href="{% url 'admin_dashboard' %}">Admin Panel</a>
+                </li>
+                {% endif %}
+                {% endif %}
+            </ul>
+            </nav>
+            <div class="mf-head__tools">
+                <a href="#" class="search-switch" aria-label="Search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg></a>
+                {% if user_profile %}<a class="mf-head__user" href="{% url 'logout' %}">Logout</a>
+                {% else %}<a class="mf-head__user" href="{% url 'login' %}">Sign in</a>{% endif %}
+                <a class="mf-bag" href="{% url 'cart' %}">Cart <b class="js-cart-count">{{ cart_count }}</b><span class="js-cart-total">৳{{ cart_total|floatformat:"-2g" }}</span></a>
+                <button type="button" class="canvas__open" aria-label="Menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h16M2 14h16"/></svg></button>
             </div>
-        </div>
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-3 col-md-3">
-                    <div class="header__logo">
-                        <a href="{% url 'home' %}"><img src="{% static 'img/logo.png' %}" alt="MaleFashion"></a>
-                    </div>
-                </div>
-                <div class="col-lg-6 col-md-6">
-                    <nav class="header__menu mobile-menu">
-                        <ul>
-                            <li {% if request.resolver_match.url_name == 'home' %}class="active"{% endif %}>
-                                <a href="{% url 'home' %}">Home</a>
-                            </li>
-                            <li {% if request.resolver_match.url_name == 'catalog' %}class="active"{% endif %}>
-                                <a href="{% url 'catalog' %}">Shop</a>
-                            </li>
-                            {% if user_profile %}
-                            <li {% if request.resolver_match.url_name == 'orders' or request.resolver_match.url_name == 'order_detail' %}class="active"{% endif %}>
-                                <a href="{% url 'orders' %}">My Orders</a>
-                            </li>
-                            <li {% if request.resolver_match.url_name == 'profile' %}class="active"{% endif %}>
-                                <a href="{% url 'profile' %}">Profile</a>
-                            </li>
-                            {% if user_profile.role == 'admin' or user_profile.role == 'seller' %}
-                            <li {% if 'admin_' in request.resolver_match.url_name %}class="active"{% endif %}>
-                                <a href="{% url 'admin_dashboard' %}" style="color:#e53637;">Admin Panel</a>
-                            </li>
-                            {% endif %}
-                            {% endif %}
-                        </ul>
-                    </nav>
-                </div>
-                <div class="col-lg-3 col-md-3">
-                    <div class="header__nav__option">
-                        <a href="#" class="search-switch"><img src="{% static 'img/icon/search.png' %}" alt="Search"></a>
-                        <a href="{% url 'cart' %}"><img src="{% static 'img/icon/cart.png' %}" alt="Cart"> <span>{{ cart_count }}</span></a>
-                        <div class="price">৳{{ cart_total|floatformat:2 }}</div>
-                    </div>
-                </div>
-            </div>
-            <div class="canvas__open"><i class="fa fa-bars"></i></div>
         </div>
     </header>
     <!-- Header Section End -->
+    {% endblock %}
 
     {% if messages %}
     <div class="mf-toast-container" id="mfToastContainer">
@@ -280,6 +241,7 @@
 
     {% block content %}{% endblock %}
 
+    {% block site_footer %}
     <!-- Footer Section Begin -->
     <footer class="footer">
         <div class="container">
@@ -287,9 +249,9 @@
                 <div class="col-lg-3 col-md-6 col-sm-6">
                     <div class="footer__about">
                         <div class="footer__logo">
-                            <a href="{% url 'home' %}"><img src="{% static 'img/footer-logo.png' %}" alt="MaleFashion"></a>
+                            <a class="mf-logo" href="{% url 'home' %}">Male fashion<i>.</i></a>
                         </div>
-                        <p>The customer is at the heart of our unique business model, including our upcoming AI Outfit Builder.</p>
+                        <p>Men's clothing delivered across Bangladesh.</p>
                         <div class="mf-pay-badges"><span>bKash</span><span>Nagad</span><span>Cash on Delivery</span></div>
                     </div>
                 </div>
@@ -300,8 +262,9 @@
                             <li><a href="{% url 'catalog' %}?category=Shirts">Shirts</a></li>
                             <li><a href="{% url 'catalog' %}?category=T-Shirts">T-Shirts</a></li>
                             <li><a href="{% url 'catalog' %}?category=Jackets">Jackets</a></li>
-                            <li><a href="{% url 'catalog' %}?category=Pants">Pants</a></li>
-                            <li><a href="{% url 'catalog' %}?category=Footwear">Footwear</a></li>
+                            <li><a href="{% url 'catalog' %}?category=Hoodies">Hoodies</a></li>
+                            <li><a href="{% url 'catalog' %}?category=Jeans">Jeans</a></li>
+                            <li><a href="{% url 'catalog' %}?category=Shoes">Shoes</a></li>
                         </ul>
                     </div>
                 </div>
@@ -325,7 +288,7 @@
                             <form action="{% url 'newsletter_subscribe' %}" method="post">
                                 {% csrf_token %}
                                 <input type="email" name="email" placeholder="Your email" required>
-                                <button type="submit"><span class="icon_mail_alt"></span></button>
+                                <button type="submit" aria-label="Subscribe"><span class="icon_mail_alt"></span></button>
                             </form>
                         </div>
                     </div>
@@ -341,17 +304,16 @@
         </div>
     </footer>
     <!-- Footer Section End -->
+    {% endblock %}
 
-    <!-- Search Overlay Begin -->
-    <div class="search-model">
-        <div class="h-100 d-flex align-items-center justify-content-center">
-            <div class="search-close-switch">+</div>
-            <form class="search-model-form" method="get" action="{% url 'catalog' %}">
-                <input type="text" id="search-input" name="q" placeholder="Search clothing products...">
-            </form>
-        </div>
-    </div>
-    <!-- Search Overlay End -->
+    <!-- Search -->
+    <dialog class="mf-search" id="mfSearch" aria-label="Search">
+        <form method="get" action="{% url 'catalog' %}">
+            <input type="search" name="q" placeholder="Search clothes and shoes" aria-label="Search clothes and shoes" enterkeyhint="search" autocomplete="off" required>
+            <button type="submit" class="mf-btn">Search</button>
+            <button type="button" class="mf-x" data-close aria-label="Close search"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
+        </form>
+    </dialog>
 
     <!-- Original MaleFashion JS Plugins -->
     <script src="{% static 'js/jquery-3.3.1.min.js' %}"></script>
@@ -360,7 +322,6 @@
     <script src="{% static 'js/jquery.nicescroll.min.js' %}"></script>
     <script src="{% static 'js/jquery.magnific-popup.min.js' %}"></script>
     <script src="{% static 'js/jquery.countdown.min.js' %}"></script>
-    <script src="{% static 'js/jquery.slicknav.js' %}"></script>
     <script src="{% static 'js/mixitup.min.js' %}"></script>
     <script src="{% static 'js/owl.carousel.min.js' %}"></script>
     <script src="{% static 'js/main.js' %}"></script>
@@ -368,6 +329,24 @@
     <!-- Quick "Add to Cart" for one-size products (sends a CSRF-protected POST) -->
     <form id="mfQuickAddForm" method="post" style="display:none;">{% csrf_token %}<input type="hidden" name="quantity" value="1"></form>
     <script>
+        // Phone menu and search
+        (function () {
+            var menu = document.getElementById('mfMenu'), search = document.getElementById('mfSearch');
+            document.querySelectorAll('.canvas__open').forEach(function (b) { b.addEventListener('click', function () { menu.showModal(); }); });
+            document.querySelectorAll('.search-switch').forEach(function (a) {
+                a.addEventListener('click', function (e) { e.preventDefault(); search.showModal(); search.querySelector('input').focus(); });
+            });
+            [menu, search].forEach(function (d) {
+                d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+            });
+            // A form that came back with a mistake opens at that field
+            var bad = document.querySelector('.mf-error'), field = bad && bad.parentElement;
+            if (field && field.offsetParent) field.scrollIntoView({ block: 'center' });
+            // Messages leave by themselves; errors stay longer
+            document.querySelectorAll('.mf-toast').forEach(function (t) {
+                setTimeout(function () { t.style.opacity = 0; setTimeout(function () { t.remove(); }, 400); }, t.classList.contains('mf-toast--error') ? 9000 : 4000);
+            });
+        })();
         document.addEventListener('click', function (e) {
             var link = e.target.closest('.js-quick-add');
             if (!link) return;
@@ -375,6 +354,15 @@
             var form = document.getElementById('mfQuickAddForm');
             form.action = link.getAttribute('data-url');
             form.submit();
+        });
+        // Colour dots on a product card: hover shows the colour, a click opens it
+        document.addEventListener('mouseover', function (e) {
+            var dot = e.target.closest('.mf-dots a');
+            if (!dot) return;
+            var card = dot.closest('.mf-card'), pic = card.querySelector('.mf-card__pic');
+            pic.querySelector('img').src = dot.dataset.pic;
+            pic.href = card.querySelector('h3 a').href = dot.href;
+            card.querySelectorAll('.mf-dots a').forEach(function (d) { d.classList.toggle('is-on', d === dot); });
         });
     </script>
     {% block extra_js %}{% endblock %}

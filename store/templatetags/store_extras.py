@@ -51,3 +51,18 @@ def query_with(context, **changes):
             params[key] = value
     encoded = params.urlencode()
     return f"?{encoded}" if encoded else "?"
+
+
+@register.simple_tag
+def hanging(category="", count=5):
+    """Garments for the wall: one per design, then more colours if a category has few designs. Shoes and ties only for their own category."""
+    from store import designs, rail
+    from store.firebase_service import list_products
+    from store.views.catalog import sort_products, spread_categories
+    products = [p for p in sort_products(list_products(category=category), "") if p.get("cutout_url") and (category or not rail.on_shelf(p))]
+    leads = designs.group(products)
+    if not category:
+        leads = spread_categories(leads)
+    shown = {p["id"] for p in leads}
+    row = leads + [p for p in products if category and p["id"] not in shown]
+    return [{"image": p["cutout_url"], "bottom": rail.is_bottom(p), "shelf": rail.on_shelf(p)} for p in row[:count]]

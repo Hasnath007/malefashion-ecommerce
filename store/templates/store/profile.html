@@ -34,23 +34,8 @@
     <div class="container">
         <div class="row">
             <div class="col-lg-4 mb-4">
-                <div class="mf-panel">
-                    <h6 class="mf-form-title">Account</h6>
-                    <div class="mf-profile__line">
-                        <span class="mf-profile__key">Name</span>
-                        <span class="mf-profile__val">{{ user_profile.full_name }}</span>
-                    </div>
-                    <div class="mf-profile__line">
-                        <span class="mf-profile__key">Email</span>
-                        <span class="mf-profile__val">{{ user_profile.email }}</span>
-                    </div>
-                    <div class="mf-profile__line">
-                        <span class="mf-profile__key">Role</span>
-                        <span class="mf-role">{{ user_profile.role|title }}</span>
-                    </div>
-                </div>
+                <div class="mf-me"><i aria-hidden="true">{{ user_profile.full_name|slice:":1"|upper }}</i><b>{{ user_profile.full_name }}</b><span>{{ user_profile.email }}</span>{% if is_admin_user %}<span>{{ user_profile.role|title }}</span>{% endif %}</div>
                 <div class="mf-panel mf-quick">
-                    <h6 class="mf-form-title">Quick links</h6>
                     <a href="{% url 'orders' %}">My Orders <span>{{ order_count }}</span></a>
                     <a href="{% url 'cart' %}">Shopping Cart <span>{{ cart_count }}</span></a>
                     {% if is_admin_user %}<a href="{% url 'admin_dashboard' %}">Admin Panel <span>&rarr;</span></a>{% endif %}

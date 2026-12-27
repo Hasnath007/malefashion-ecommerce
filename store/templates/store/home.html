@@ -1,64 +1,112 @@
 {% extends "store/base.html" %}
 {% load static %}
-{% block title %}Male-Fashion | Home{% endblock %}
+{% block title %}Male-Fashion | Men's clothing in Bangladesh{% endblock %}
+{% block body_class %}is-home{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/rail.css' %}">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","mf/garment":"{% static 'js/rail-garment.js' %}","mf/rail":"{% static 'js/rail.js' %}"}}</script>
+{% endblock %}
 
 {% block content %}
-<!-- Hero Section Begin -->
-<section class="hero">
-    <div class="hero__slider owl-carousel">
-        <div class="hero__items set-bg" data-setbg="{% static 'img/hero/hero-1.jpg' %}">
-            <div class="container">
-                <div class="row">
-                    <div class="col-xl-5 col-lg-7 col-md-8">
-                        <div class="hero__text">
-                            <h6>Summer Collection</h6>
-                            <h2>Fall - Winter Collections 2026</h2>
-                            <p>A specialist clothing label creating everyday essentials—powered by Django &amp; Firebase, featuring our upcoming AI Outfit Builder.</p>
-                            <a href="{% url 'catalog' %}" class="primary-btn">Shop now <span class="arrow_right"></span></a>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<section class="rail" id="rail" aria-label="The clothing rail">
+    <canvas id="rail-c" aria-label="Clothes hanging on a rail. Drag to turn the garment in front."></canvas>
+    <nav id="rail-nav" aria-label="Kinds of clothes on the rail"></nav>
+    <div class="buy">
+        <div class="what" id="rail-what">
+            <h1 id="rail-name"></h1>
+            <p><b id="rail-price"></b><span id="rail-stock"></span></p>
+            <button class="see" id="rail-photos" type="button" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h3l1.5-2h5L14 6h3v10H3z"/><circle cx="10" cy="11" r="3"/></svg>See the photo</button>
         </div>
-        <div class="hero__items set-bg" data-setbg="{% static 'img/hero/hero-2.jpg' %}">
-            <div class="container">
-                <div class="row">
-                    <div class="col-xl-5 col-lg-7 col-md-8">
-                        <div class="hero__text">
-                            <h6>Mix &amp; Match Studio</h6>
-                            <h2>Style Your Perfect Outfit</h2>
-                            <p>Shirts, tees, jackets, chinos and sneakers curated for a clean, modern menswear look.</p>
-                            <a href="{% url 'catalog' %}" class="primary-btn">Explore Catalog <span class="arrow_right"></span></a>
-                        </div>
-                    </div>
-                </div>
+        <div class="act">
+            <div class="colors" id="rail-colors" role="group" aria-label="Colour"></div>
+            <div class="sizes" id="rail-sizes" role="group" aria-label="Size"></div>
+            <div class="go">
+                <button class="arrow" id="rail-prev" type="button" aria-label="Previous garment"><svg viewBox="0 0 20 20"><path d="M12 4l-6 6 6 6"/></svg></button>
+                <button class="arrow" id="rail-next" type="button" aria-label="Next garment"><svg viewBox="0 0 20 20"><path d="M8 4l6 6-6 6"/></svg></button>
+                <button class="add" id="rail-add" type="button">Add to cart</button>
             </div>
         </div>
     </div>
-</section>
-<!-- Hero Section End -->
-
-<!-- Featured Product Section Begin -->
-<section class="product spad">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-12">
-                <ul class="filter__controls">
-                    <li class="active">Featured Products</li>
-                </ul>
+    <dialog id="rail-viewer" aria-labelledby="rail-vname">
+        <div class="sheet">
+            <div class="shotbox"><div id="rail-shot" role="img"></div></div>
+            <div class="info">
+                <button class="close" id="rail-vclose" type="button" aria-label="Close photo"><svg viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
+                <h2 id="rail-vname"></h2>
+                <p class="cost"><b id="rail-vprice"></b><span id="rail-vstock"></span></p>
+                <p id="rail-vabout"></p>
+                <div class="thumbs" id="rail-thumbs"></div>
+                <div class="colors" id="rail-vcolors" role="group" aria-label="Colour"></div>
+                <div class="sizes" id="rail-vsizes" role="group" aria-label="Size"></div>
+                <button class="add" id="rail-vadd" type="button">Add to cart</button>
+                <a class="more" id="rail-vmore" href="#">Full details and size guide</a>
             </div>
         </div>
-        <div class="row product__filter">
-            {% for item in featured_products %}
-            <div class="col-lg-3 col-md-6 col-sm-6 mix">
-                    {% include "store/_product_card.html" %}
-            </div>
+    </dialog>
+    <div class="load" id="rail-load">Hanging the clothes…</div>
+    <div class="off"><h1>Men's clothing, delivered across Bangladesh</h1><a class="mf-btn mf-btn--red" href="{% url 'catalog' %}">Shop all clothes</a></div>
+    <span class="sr-only" id="rail-live" aria-live="polite"></span>
+</section>
+
+<section class="mf-section">
+    <div class="container">
+        <div class="mf-section__head"><h2>Shop by category</h2><a href="{% url 'catalog' %}">All {{ design_count }} designs</a></div>
+        <div class="mf-kinds">
+            {% for kind in categories %}
+            <a class="mf-kind{% if kind.shelf %} is-shelf{% endif %}" href="{% url 'catalog' %}?category={{ kind.name|urlencode }}">
+                {% if kind.shelf %}<span class="mf-kind__shelf"><img src="{{ kind.cutout|default:kind.image }}" alt="" loading="lazy"></span>
+                {% elif kind.cutout %}<span class="mf-hang{% if kind.bottom %} is-bottom{% endif %}"><img src="{{ kind.cutout }}" alt="" loading="lazy"></span>
+                {% else %}<img class="mf-kind__photo" src="{{ kind.image }}" alt="" loading="lazy">{% endif %}
+                <b>{{ kind.name }}</b><small>{{ kind.count }} design{{ kind.count|pluralize }}</small>
+            </a>
             {% endfor %}
         </div>
-        <div class="text-center mt-3">
-            <a href="{% url 'catalog' %}" class="primary-btn">View Full Catalog <span class="arrow_right"></span></a>
+    </div>
+</section>
+
+{% if shoes %}
+<section class="mf-section mf-shoes" aria-labelledby="shoes-title">
+    <div class="container">
+        <div class="mf-section__head"><h2 id="shoes-title">Shoes</h2><a href="{% url 'catalog' %}?category={{ shoes.0.category|urlencode }}">All {{ shoes|length }} designs</a></div>
+        <div class="mf-rack">
+            {% for shoe in shoes %}
+            <a href="{% url 'product_detail' shoe.id %}">
+                <span><img src="{{ shoe.cutout_url|default:shoe.image_url }}" alt="" loading="lazy"></span>
+                <b>{{ shoe.title }}</b><small>৳{{ shoe.price|floatformat:"-2g" }}</small>
+            </a>
+            {% endfor %}
+            <a class="mf-rack__all" href="{% url 'catalog' %}?category={{ shoes.0.category|urlencode }}"><b>See all shoes</b><small>Sizes 39 to 44</small></a>
         </div>
     </div>
 </section>
-<!-- Featured Product Section End -->
+{% endif %}
+
+<section class="mf-section mf-section--white">
+    <div class="container">
+        <div class="mf-section__head"><h2>Off the rail</h2><a href="{% url 'catalog' %}">Shop everything</a></div>
+        <div class="mf-grid">
+            {% for item in featured_products %}{% include "store/_product_card.html" %}{% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="mf-section mf-how">
+    <div class="container">
+        <h2>From the rail to your door</h2>
+        <dl>
+            <div><dt>Delivery</dt><dd>৳{{ inside_fee }} inside Dhaka and ৳{{ outside_fee }} everywhere else in Bangladesh.</dd></div>
+            <div><dt>Payment</dt><dd>bKash, Nagad, or cash when the parcel is in your hands.</dd></div>
+            <div><dt>Your order</dt><dd>Follow every step, from pending to delivered, in <a href="{% url 'orders' %}">My Orders</a>.</dd></div>
+        </dl>
+    </div>
+</section>
+{{ rail_items|json_script:"rail-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script type="module">
+    // No 3D on this device, or nothing to hang: the page still sells the clothes below.
+    import('mf/rail').catch(error => { console.error(error); document.getElementById('rail').classList.add('is-off'); });
+</script>
 {% endblock %}

@@ -16,6 +16,16 @@ development."
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
+[Prompt #02]
+Topic: Studying the MaleFashion Theme Files
+Prompt:
+"This is the theme I have chosen for the website (the malefashion-master folder).
+Study its files carefully to understand how our pages should be built from it.
+Before you do anything, tell me what you are going to do, so I can follow the
+work."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
 [Prompt #03]
 Topic: Tech Stack Selection (Python Django + Firebase)
 Prompt:
@@ -111,6 +121,15 @@ and .env file."
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
+[Prompt #11A]
+Topic: Do Sign-In and Separate User Accounts Work Properly?
+Prompt:
+"Will signing in and creating an account work properly now? Each user should be
+able to use the site separately, while everyone sees the same products, the way
+a real e-commerce website works. Is that how ours will behave?"
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
 [Prompt #12]
 Topic: GitHub Repository Setup & Initial Push
 Prompt:
@@ -134,6 +153,13 @@ Prompt:
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
+[Prompt #13A]
+Topic: Is Everything Added to the Site Dynamic?
+Prompt:
+"Does everything that is now being added on the site work dynamically?"
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
 [Prompt #14]
 Topic: Professional Navbar & Auth/Cart UI Cleanup
 Prompt:
@@ -146,6 +172,14 @@ clean, professional e-commerce layout:
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
+[Prompt #14A]
+Topic: What Should Happen After Checkout?
+Prompt:
+"What should happen when the user presses Checkout and goes to the next page?
+Explain the logic behind it."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
 [Prompt #15]
 Topic: Theme-Matched Toast Notifications
 Prompt:
@@ -153,6 +187,17 @@ Prompt:
 out.') with sleek, theme-matched floating toast notifications in the
 MaleFashion palette (black, white, and red accents) with a close button and
 auto-dismiss so they never disrupt the page layout."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #15A]
+Topic: Understanding the Customer, Seller and Admin Roles
+Prompt:
+"The registration form lets anyone choose Customer, Seller or Admin. If a
+customer can simply pick Admin and get in as an admin, how is that supposed to
+work? Explain the logic, the difference between an admin and a seller, and how I
+would enter the site as the admin. As it stands, can this be called an e-commerce
+website?"
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
@@ -251,6 +296,13 @@ theme, and test the whole flow end to end."
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
+[Prompt #21A]
+Topic: Local Link to Check the Checkout
+Prompt:
+"First give me the link, so I can check what you have built."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
 [Prompt #22]
 Topic: Men's-Only Clothing Catalog, Theme Consistency & Organized Forms
 Prompt:
@@ -266,6 +318,13 @@ Also reorganize all forms (sign in, register, admin sign in, profile,
 checkout, payment and admin product form) into a clean, consistent layout
 that is ready to present to my course instructor. Keep the scope as it is
 for now."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #22A]
+Topic: Are the Product Images Dynamic?
+Prompt:
+"Are the product images loaded dynamically, or are they static?"
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
@@ -329,6 +388,22 @@ and 'Admin sign in' links. Do not use this red underline style on these links."
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
+[Prompt #27A]
+Topic: Checking the Git Branches and Pushing the Latest Work
+Prompt:
+"How many branches are we using in total? Is everything on GitHub? Push all the
+current updates if they are not there yet."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #27B]
+Topic: Removing Claude From the GitHub Contributors
+Prompt:
+"(Screenshot of the GitHub repository) Why is Claude shown on my GitHub
+repository? Remove it."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
 [Prompt #28]
 Topic: Setup Guide PDF for Running the Project on Another Computer
 Prompt:
@@ -347,11 +422,35 @@ page. It does not need to be pushed to GitHub."
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
+[Prompt #29A]
+Topic: What the Two Private Files Are For
+Prompt:
+"The setup guide says to put two files from me, .env and
+firebase-service-account.json, in the project folder that contains manage.py.
+Explain in Bengali what this means."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #29B]
+Topic: Does Django Need to Be Installed on the Other Computer?
+Prompt:
+"Does Django not need to be installed as well?"
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
 [Prompt #30]
 Topic: One-Page Project Overview PDF (Features, Frontend, Backend, Database)
 Prompt:
 "Create a one-page PDF that explains how the project was built and what it
 contains: its features, the frontend, the backend and the database."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #30A]
+Topic: Does the Project Overview Match the Requirements?
+Prompt:
+"You know what my project contains. Does the project overview you made match the
+teacher's requirements?"
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
@@ -643,7 +742,8 @@ Prompt:
 [Prompt #66]
 Topic: Password Reset Still Fails on Render After Redeploy
 Prompt:
-"Still the same problem."
+"I redeployed the site on Render, but the same problem is still there: Forgot
+Password does not work. Find the cause."
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
@@ -699,4 +799,329 @@ at it."
 Topic: Remove the Outfit Builder
 Prompt:
 "I don't like this at all. Put the site back the way it was before."
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[Prompt #74]
+Topic: A Gorgeous Site with Spinning Shirts and Sharp Photos
+Prompt:
+"I want the website to look gorgeous. The shirts should spin around one by one
+like a wheel. The clothes are blurry now: I want every photo to be clear, and
+as many men's shirts, pants and other items added as possible."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #75]
+Topic: Research Gorgeous Spinning-Clothes Websites
+Prompt:
+"The sample you built is not the style I want. Do research first: visit many
+gorgeous websites where the clothes spin, and study their backgrounds and
+animations. I picture shirts hanging like laundry on a clothesline, spinning one
+by one with beautiful animation. See how those sites do it."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #76]
+Topic: Which Researched Site Looks Best
+Prompt:
+"Of the websites you looked at, which one do you think is the most beautiful?"
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #77]
+Topic: Our Own Version of the Clothing Rail
+Prompt:
+"Let us work with your first choice. Keep the animation like theirs, but do not
+copy the whole website: ours should be different, simple and gorgeous. Add your
+own ideas, and think about what fits the functions our site already has."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #78]
+Topic: Do the 3D Clothes Look Real Enough for Customers
+Prompt:
+"It looks good. But do the shirts and pants not look a little unreal to you?
+Customers may wonder whether the real item looks like this. They should be able
+to see the true colour, and clicking an item should show the actual photo."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #79]
+Topic: Go-Ahead for the Real Photo Test
+Prompt:
+"Okay, do it. Download the four free clothing photos and test them on the rail."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #80]
+Topic: Start Building the Rail into the Main Website
+Prompt:
+"This looks much better. The page should also have something to scroll down to.
+I like this design, so start the proper work now: build it into our main website,
+with prices in Taka and everything in its right place, working with the cart and
+the payment system we already made."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #81]
+Topic: Use the Sample Clothes, Save Them in Firebase, Match the Whole Site
+Prompt:
+"Sorry to interrupt. The old clothes are not needed on the rail: use the ones
+from the sample you made, and save them in Firebase. This is the style we are
+keeping. The inner pages, such as payment and the admin panel, should follow the
+same design too."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #82]
+Topic: Many Clothes with Variants, Like a Real Shop
+Prompt:
+"I did not mean only four clothes. Add many clothes, as a real e-commerce site
+has: T-shirts, shirts, jackets and pants, each with its own variants, such as
+colours, sizes and stock. The design and structure are settled. Now research how
+real clothing sites work: how they handle sizes, stock and variants."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #83]
+Topic: Go Ahead With the Recommended Plan
+Prompt:
+"OK, let us start the work the way you recommend: a larger men's catalogue in which
+each item has its own colours, sizes and stock."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #84]
+Topic: Question About the Six Photos
+Prompt:
+"One more thing: will there be only six photos, with each of the six shown in
+different colours? Is that what you mean?"
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #85]
+Topic: Telling Colours of One Item Apart From Different Designs
+Prompt:
+"Shirts, pants and jackets come in many colours and many designs. How will you
+separate them: the same item in white, red and black, versus a different design?
+Check how other websites do this. Everything must also be saved properly in
+Firebase, because my teacher may ask whether it is."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #86]
+Topic: Start Building With the Recommended Catalogue
+Prompt:
+"OK, do it the way you recommend. The design you made is great, so now build the
+real website with it. You know how a complete e-commerce site works. Start."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #87]
+Topic: Research Categories, Sign-In, Admin and Payment Designs
+Prompt:
+"Look at how different websites design their categories, sign-in pages, admin
+panels and payment pages, and choose the most beautiful for ours. Also explain
+what you meant by the colours not being real: are the photos not saved in
+Firebase? My teacher may ask where I took them from and in what format."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #88]
+Topic: Research Every Page Except the Opening Design
+Prompt:
+"The opening design is done. For everything else, research how other websites do
+it, see what suits ours and would make the site look gorgeous, decide for
+yourself what is best, and start building."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #89]
+Topic: Better Colours for Payment, Profile and the Other Pages
+Prompt:
+"The colours do not look good, like the red on top of the payment page and the blue
+on My Profile (screenshots attached). Look carefully at the colours other websites
+use on their sign-in, payment and account pages, which look far more gorgeous, and
+make ours that beautiful."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #90]
+Topic: Background Colour of the Clothing Rail
+Prompt:
+"On the home page where the clothes turn, when I choose a colour, should the
+background not become that same colour? It does not seem to. Did you do that on
+purpose, or is it just like that?"
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #91]
+Topic: Is the Recommended Rail Background Better?
+Prompt:
+"Would the clothing rail really look better with the background you are recommending
+now, a light shade of the garment's own colour?"
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #92]
+Topic: Build the Light Rail Background
+Prompt:
+"OK, do it: make the background a light shade of the garment's own colour and show
+me the old and the new side by side."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #93]
+Topic: Mobile Responsive Check
+Prompt:
+"This is mobile responsive too, right?"
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #94]
+Topic: Thorough Mobile Test
+Prompt:
+"Test the mobile version properly: whether everything shows correctly on a phone
+and whether people can use it without trouble."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #95]
+Topic: Next Plan, Prompts Log and Teacher's Requirements
+Prompt:
+"Remind me what we planned to add next, so we can work on it. Also check that all
+the design prompts I have been giving you are saved one by one in English in the
+prompts file, showing what we worked on. And find the picture of our teacher's
+requirements for the e-commerce site that I gave you earlier, and show it to me
+again."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #96]
+Topic: Checking That Every Prompt Is Recorded Properly
+Prompt:
+"The prompts are the main part of my course. Check my prompts file against
+everything I have said to you, including all of today's design work. Each entry
+must have its topic and then the prompt. I often speak loosely and in Bengali, so
+rewrite what I say as clear, proper English prompts, and make sure none are
+missing."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #97]
+Topic: Confirming Today's Prompts Are Saved
+Prompt:
+"Have you added the prompts for everything we did today?"
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #98]
+Topic: Is the Missing Prompt #02 Fixed?
+Prompt:
+"You said prompt number 2 was missing. Are the missing prompts fixed now?"
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #99]
+Topic: What Is Left to Do Next
+Prompt:
+"What do we need to do next? List the remaining work for me."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #100]
+Topic: AI Outfit Suggestions: Recall the Plan and Research Real Sites
+Prompt:
+"Let us do the AI suggestions first and the messaging later: the rail should show
+what goes well with each garment. First describe what our original AI suggestion
+plan was. Then research many websites that have this kind of AI suggestion: what
+they offer, how it works and how they build it. We will look at the findings
+together, and only then start the actual work."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #101]
+Topic: Suggestions From the Customer's Face, and Adding Shoes
+Prompt:
+"Could it also work from my face: I give a photo of my face and the site tells me
+which clothes suit me and match my dress sense? Research whether this can be done
+and how others do it. Also, a men's fashion shop should have shoes, so we need to
+add them. Which kinds of shoes belong in men's fashion?"
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #102]
+Topic: Outfit Suggestions From a Full-Body Photo and a Chosen Style
+Prompt:
+"Instead of only a face photo, suppose the customer uploads a full photo of
+themselves and says which kind of fashion they want: for example a formal look
+with a coat and tie, or a casual look with a T-shirt, baggy trousers and sneakers
+such as Nike. The site should then suggest which of our clothes, shoes, coats and
+ties would suit them. Research whether this can be done."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #103]
+Topic: Add Men's Shoes, and Can the AI Be Free?
+Prompt:
+"Leave Nike out and use other shoes instead. Find photos of different kinds of
+men's shoes and add them to the shop, with a separate section of their own for
+shoes. Also, I want the AI that gives the fashion suggestions to be free. Tell me
+what can be done for free and what cannot."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #104]
+Topic: Add Formal and Baggy Clothes, and What Our Special AI Feature Can Do for Free
+Prompt:
+"Add the clothes you suggested last: a blazer, a tie, a formal shirt and trousers,
+baggy jeans and cargo trousers. Also, remind me what our special headline feature
+is, the AI one we are working on, and tell me what we can build of it for free."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #105]
+Topic: Check That All Products and Photos Are Saved in Firebase
+Prompt:
+"We have been adding all these product photos and items. Are all of them saved in
+our Firebase? Please check and confirm that they are stored there."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #106]
+Topic: Push All Finished Work to GitHub
+Prompt:
+"Okay, push everything you have finished so far to GitHub."
 --------------------------------------------------------------------------------

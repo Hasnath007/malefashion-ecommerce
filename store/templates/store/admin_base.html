@@ -1,0 +1,18 @@
+{% extends "store/base.html" %}
+{% block body_class %}is-admin{% endblock %}
+{% block site_header %}{% endblock %}
+{% block site_footer %}{% endblock %}
+{% block content %}
+<div class="adm">
+    <aside class="adm-side">
+        <a class="mf-logo" href="{% url 'admin_dashboard' %}">Male fashion<i>.</i></a>
+        <nav aria-label="Admin">
+            <a href="{% url 'admin_orders' %}"{% if tab == 'orders' %} aria-current="page"{% endif %}>Orders{% if pending_payments %} <b title="Payments to check">{{ pending_payments }}</b>{% endif %}</a>
+            <a href="{% url 'admin_dashboard' %}"{% if tab == 'products' %} aria-current="page"{% endif %}>Products</a>
+            <a href="{% url 'admin_add_product' %}"{% if tab == 'add' %} aria-current="page"{% endif %}>Add product</a>
+        </nav>
+        <div class="adm-side__foot"><a href="{% url 'home' %}">View shop</a><a href="{% url 'logout' %}">Logout</a><span>{{ user_profile.full_name }}</span></div>
+    </aside>
+    <main class="adm-main">{% block admin %}{% endblock %}</main>
+</div>
+{% endblock %}

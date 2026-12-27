@@ -29,7 +29,7 @@ class Command(BaseCommand):
             return
         prefix = f"{settings.MEDIA_URL}{image_upload.FOLDER}/"
         moved = 0
-        for product in firebase_service.list_products():
+        for product in firebase_service.list_products(include_hidden=True):
             url = product.get("image_url", "")
             if not url.startswith(prefix):
                 continue
