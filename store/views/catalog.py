@@ -70,7 +70,6 @@ def _rail_item(design):
             "sizes": list(firebase_service.size_stock_of(p).items()),
             "photo": p["image_url"],
             "cutout": _cutout_url(p),
-            "small": image_upload.small_url(_cutout_url(p)),
             "url": reverse("product_detail", args=[p["id"]]),
             "add": reverse("cart_add", args=[p["id"]]),
         } for p in colors],

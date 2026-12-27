@@ -1145,3 +1145,15 @@ shaky. When I switch from one item to the next, the new one takes a long time to
 arrive, and the page lags when I scroll down. Find out why this happens and make
 the mobile version fast and smooth."
 --------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #109]
+Topic: Show Clothes One at a Time on Phones
+Prompt:
+"The mobile version looks bad now. After you reduced the rendering, the shirts and
+their colours look blurry. On phones, do it another way: show the clothes facing
+the front, one single item at a time instead of about five together, and let the
+customer move through them one by one. Then the colours stay correct, the page is
+fast, and it is also more fun to use. Please build it like that."
+--------------------------------------------------------------------------------
