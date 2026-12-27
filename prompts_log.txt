@@ -1157,3 +1157,13 @@ the front, one single item at a time instead of about five together, and let the
 customer move through them one by one. Then the colours stay correct, the page is
 fast, and it is also more fun to use. Please build it like that."
 --------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #110]
+Topic: Fix the Shaking After a Swipe on Phones
+Prompt:
+"The phone version is beautiful and fast now. But when I move from one garment to
+the next, it starts to shake after it arrives: it shows the new one, then the
+previous shirt again, then the trousers again. Please find the cause and fix it."
+--------------------------------------------------------------------------------
