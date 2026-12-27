@@ -106,35 +106,6 @@ def refresh_cart(request, cart: dict, notify=True):
     return items, subtotal
 
 
-def add_line(cart: dict, product: dict, size: str, qty: int = 1) -> str | None:
-    """Put a product in the cart (not saved yet). Returns a message if stock does not allow it."""
-    key = cart_key(product["id"], size)
-    in_cart = to_int(cart.get(key, {}).get("quantity"))
-    stock = stock_of(product, size)
-    label = product.get("name") if size == firebase_service.ONE_SIZE else f"{product.get('name')} (size {size})"
-
-    if in_cart + qty > stock:
-        left = max(stock - in_cart, 0)
-        if stock == 0:
-            return f"Sorry, '{label}' is out of stock."
-        if left == 0:
-            return f"You already have all {stock} available '{label}' in your cart."
-        return f"Only {left} more '{label}' can be added (stock limit)."
-
-    if key in cart:
-        cart[key]["quantity"] = in_cart + qty
-    else:
-        cart[key] = {
-            "product_id": product["id"],
-            "size": size,
-            "name": product.get("name", ""),
-            "price": float(product.get("price", 0)),
-            "quantity": qty,
-            "image_url": product.get("image_url", ""),
-        }
-    return None
-
-
 def cart_view(request):
     cart = load_cart(request)
     items, subtotal = refresh_cart(request, cart)
@@ -156,10 +127,32 @@ def cart_add(request, product_id):
 
     qty = max(to_int(request.POST.get("quantity"), 1), 1)
     cart = load_cart(request)
-    problem = add_line(cart, product, size, qty)
-    if problem:
-        messages.error(request, problem)
+    key = cart_key(product_id, size)
+    in_cart = to_int(cart.get(key, {}).get("quantity"))
+    stock = stock_of(product, size)
+    label = product.get("name") if size == firebase_service.ONE_SIZE else f"{product.get('name')} (size {size})"
+
+    if in_cart + qty > stock:
+        left = max(stock - in_cart, 0)
+        if stock == 0:
+            messages.error(request, f"Sorry, '{label}' is out of stock.")
+        elif left == 0:
+            messages.error(request, f"You already have all {stock} available '{label}' in your cart.")
+        else:
+            messages.error(request, f"Only {left} more '{label}' can be added (stock limit).")
         return safe_back(request)
+
+    if key in cart:
+        cart[key]["quantity"] = to_int(cart[key].get("quantity")) + qty
+    else:
+        cart[key] = {
+            "product_id": product_id,
+            "size": size,
+            "name": product.get("name", ""),
+            "price": float(product.get("price", 0)),
+            "quantity": qty,
+            "image_url": product.get("image_url", ""),
+        }
     save_cart(request, cart)
     size_note = "" if size == firebase_service.ONE_SIZE else f" (Size {size})"
     messages.success(request, f"Added '{product.get('name')}'{size_note} to your cart.")

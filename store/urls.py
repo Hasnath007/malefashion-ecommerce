@@ -26,11 +26,6 @@ urlpatterns = [
     path("cart/update/<str:item_key>/", views.cart_update, name="cart_update"),
     path("cart/remove/<str:item_key>/", views.cart_remove, name="cart_remove"),
 
-    # Outfit Builder / Mix & Match Studio
-    path("outfit/", views.outfit_builder, name="outfit"),
-    path("outfit/add/", views.outfit_add, name="outfit_add"),
-    path("outfit/cutout/<str:product_id>.webp", views.outfit_cutout, name="outfit_cutout"),
-
     # Checkout & Payment
     path("checkout/", views.checkout_view, name="checkout"),
     path("checkout/payment/", views.payment_view, name="checkout_payment"),
