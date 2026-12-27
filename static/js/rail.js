@@ -3,21 +3,21 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildPhotoGarment } from 'mf/garment';
+import { makePanel } from 'mf/panel';
 
 // The designs come from the page (Firestore data). Each has its colours, and each colour
 // its own photo, price and sizes as [name, how many left].
 const DESIGNS = JSON.parse(document.getElementById('rail-data').textContent);
-const taka = n => '৳' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
 const stage = document.getElementById('rail'), $ = id => document.getElementById('rail-' + id), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const mix = (a,b,t) => a + (b-a)*t;
-// Phones get a lighter rail: simpler shapes, smaller photos, a smaller shadow and quicker moves.
-const LITE = matchMedia('(max-width:820px), (pointer:coarse)').matches, QUICK = LITE ? 1.6 : 1;
-const dress = (design, c) => ({ ...design, ...c, cutout: LITE ? c.small : c.cutout, detail: LITE ? 72 : 120 });
+// Tablets get a lighter rail: simpler shapes, a smaller shadow and quicker moves. Phones have their own, in rail-phone.js.
+const LITE = matchMedia('(pointer:coarse)').matches, QUICK = LITE ? 1.6 : 1;
+const dress = (design, c) => ({ ...design, ...c, detail: LITE ? 90 : 120 });
 const hang = async p => { const g = await buildPhotoGarment(p, metal, wood); g.textures.forEach(t => renderer.initTexture(t)); return g; };
 
 /* ---------- scene ---------- */
 const canvas = $('c'), renderer = new THREE.WebGLRenderer({ canvas, antialias:true, powerPreference:'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, LITE ? 1.75 : 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = LITE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = !LITE;
 renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, .1, 40);
@@ -81,22 +81,9 @@ new ResizeObserver(() => { if (ready && canvas.clientWidth <= 820) resize(); }).
 
 /* ---------- product panel ---------- */
 const wallC = new THREE.Color('#dcdad5');
-function show() {
-  const it = list[act], p = it.p; wallC.set(p.wall); stage.style.setProperty('--wall-now', p.wall); $('what').classList.add('swap');
-  clearTimeout(show.t); show.t = setTimeout(() => {
-    $('name').textContent = p.name; $('price').textContent = taka(p.price); $('photos').hidden = false; stockText(it); $('what').classList.remove('swap');
-  }, calm ? 0 : LITE ? 110 : 210);
-  sizeButtons($('sizes'), it); colourButtons($('colors'), it);
-}
-function sizeButtons(box, it) {
-  box.replaceChildren(...it.p.sizes.map(([name, left], i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.disabled = !left; b.setAttribute('aria-pressed', it.size===i);
-    b.onclick = () => { it.size = i; hold(); stage.querySelectorAll('.sizes').forEach(x => [...x.children].forEach((c,j) => c.setAttribute('aria-pressed', j===i))); stockText(it); }; return b; }));
-}
-function colourButtons(box, it) {
-  box.hidden = it.design.colors.length < 2;
-  box.replaceChildren(...it.design.colors.map((c,i) => { const b = document.createElement('button'); b.type = 'button'; b.title = c.color; b.setAttribute('aria-label', c.color); b.setAttribute('aria-pressed', i===it.ci); b.style.setProperty('--dye', c.hex);
-    b.onclick = () => dye(it, i); return b; }));
-}
+const { show: write, fillViewer, openPhoto, land, viewer, taka } = makePanel({ stage, current: () => list[act], hold, dye, delay: calm ? 0 : 210,
+  busy: it => it.fly>=0 || it.dyeing, leave: it => { if (calm || !it.root.visible) land(it); else { it.fly = 0; it.landed = false; } } });
+function show() { wallC.set(list[act].p.wall); write(); }
 // Another colour of the same design: the garment twirls and comes round in the new cloth.
 async function dye(it, i) {
   if (i===it.ci || it.dyeing || it.fly>=0) return; it.dyeing = true; hold(12);
@@ -111,9 +98,8 @@ async function dye(it, i) {
   } catch { if (list[act]===it) $('stock').textContent = 'This colour could not be loaded'; }
   finally { it.dyeing = false; }
 }
-function stockText(it) { const n = it.size==null ? null : it.p.sizes[it.size][1]; $('stock').textContent = $('vstock').textContent = n==null ? (it.p.color ? `${it.p.color}. Choose your size` : 'Choose your size') : n===0 ? 'Sold out in this size' : n<4 ? `Only ${n} left` : 'In stock'; }
 function go(i, center=true) { const n = list.length; i = (i+n)%n; if (i===act && list[act].on) return; list[act].on = false; act = i; const it = list[i]; it.on = true; if (center) target = wantScroll(); wait = 0; show(); }
-const hold = (s=9) => { wait = -s; };
+function hold(s=9) { wait = -s; }
 
 function choose(c) {
   [...$('nav').children].forEach(b => b.setAttribute('aria-pressed', b.textContent===c));
@@ -125,52 +111,8 @@ function choose(c) {
 $('prev').onclick = () => { go(act-1); hold(5); }; $('next').onclick = () => { go(act+1); hold(5); };
 addEventListener('keydown', e => { if (viewer.open || !onScreen || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return; if (e.key==='ArrowRight') $('next').click(); if (e.key==='ArrowLeft') $('prev').click(); });
 
-/* ---------- add to cart: the garment leaves its hanger ---------- */
-let sending = false;
-async function addToCart(say) {
-  const it = list[act]; hold();
-  if (it.size==null) { say('Choose a size first'); const box = viewer.open ? $('vsizes') : $('sizes'); box.classList.remove('ask'); void box.offsetWidth; box.classList.add('ask'); return false; }
-  if (it.fly>=0 || it.dyeing || sending) return false;
-  sending = true; stage.classList.add('sending');
-  try {
-    const body = new FormData(); body.append('size', it.p.sizes[it.size][0]); body.append('quantity', 1);
-    const res = await fetch(it.p.add, { method:'POST', body, headers:{ Accept:'application/json', 'X-CSRFToken':document.querySelector('[name=csrfmiddlewaretoken]').value } });
-    const out = await res.json();
-    if (!out.ok) { say(out.message); return false; }
-    it.reply = out; if (calm || !it.root.visible) land(it); else { it.fly = 0; it.landed = false; }
-    return true;
-  } catch { say('Could not reach the shop. Please try again.'); return false; }
-  finally { sending = false; stage.classList.remove('sending'); }
-}
-const tell = id => text => { $(id).textContent = text; };
-$('add').onclick = () => addToCart(tell('stock'));
-function land(it) {
-  document.querySelectorAll('.js-cart-count').forEach(e => { e.textContent = it.reply.cart_count; e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); });
-  document.querySelectorAll('.js-cart-total').forEach(e => { e.textContent = taka(it.reply.cart_total); });
-  $('live').textContent = `${it.p.name} added to your cart`; if (list[act]===it) $('stock').textContent = 'Added to your cart';
-}
-
 /* ---------- the real photo: one twirl on the hanger, then the photo opens ---------- */
-const viewer = $('viewer'), shot = $('shot');
 function reveal() { const it = list[act]; hold(60); if (calm) return openPhoto(it); it.vr += 15; clearTimeout(reveal.t); reveal.t = setTimeout(() => openPhoto(it), 900); }
-function openPhoto(it) { if (list[act]!==it || viewer.open) return; fillViewer(it); viewer.showModal(); hold(1e9); }
-function fillViewer(it) {
-  const p = it.p, url = p.photo;
-  $('vname').textContent = p.name; $('vprice').textContent = taka(p.price); $('vmore').href = p.url; $('vabout').textContent = p.about; stockText(it); sizeButtons($('vsizes'), it); colourButtons($('vcolors'), it);
-  shot.style.backgroundImage = `url(${url})`; const pic = new Image(); pic.onload = () => { shot.style.aspectRatio = pic.width/pic.height; $('thumbs').hidden = Math.max(pic.width, pic.height) < 900; }; pic.src = url;
-  const views = [['Full photo',50,50,1],['Close-up',50,30,2.2],['Fabric',42,58,4]];
-  $('thumbs').replaceChildren(...views.map(([label,x,y,z],i) => { const b = document.createElement('button'), pic = document.createElement('i'); b.append(pic, label);
-    Object.assign(pic.style, { backgroundImage:`url(${url})`, backgroundSize: z===1 ? 'cover' : z*100+'%', backgroundPosition:`${x}% ${y}%` });
-    b.onclick = () => { look(x,y,z,label); [...$('thumbs').children].forEach(c => c.setAttribute('aria-pressed', c===b)); }; b.setAttribute('aria-pressed', !i); return b; }));
-  look(...views[0].slice(1), views[0][0]);
-}
-function look(x,y,z,label) { shot.style.backgroundSize = z*100+'%'; shot.style.backgroundPosition = `${x}% ${y}%`; shot.setAttribute('aria-label', `${list[act].p.name}: ${label}`); }
-$('photos').onclick = () => { hold(60); openPhoto(list[act]); };
-$('vclose').onclick = () => viewer.close();
-viewer.addEventListener('click', e => { if (e.target===viewer) viewer.close(); });
-viewer.addEventListener('close', () => hold(4));
-$('vadd').onclick = async () => { if (await addToCart(tell('vstock'))) viewer.close(); };
-
 /* ---------- pointer: hover opens, click twirls, drag turns, swipe browses ---------- */
 const worldX = e => { const r = canvas.getBoundingClientRect(); return ((e.clientX-r.left)/r.width-.5)*view.w; };
 const overRail = e => { const r = canvas.getBoundingClientRect(), y = (e.clientY-r.top)/r.height; return y>.12 && y<.8; };
@@ -229,7 +171,7 @@ function step(dt, t) {
 // While a finger scrolls the page the rail holds still, so the page moves freely.
 let scrolled = -1e9, drawn = 0; addEventListener('scroll', () => { scrolled = performance.now(); }, { passive:true });
 // A device that cannot keep up gets fewer pixels, then no shadows, until it moves smoothly.
-const EASE = [() => renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25)), () => { key.castShadow = false; }, () => renderer.setPixelRatio(1)];
+const EASE = [() => renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25)), () => { key.castShadow = false; }];
 let last = 0, slow = 0, seen = 0;
 function keepUp(now) {
   const ms = now-last; last = now; if (!ready || ms>400) return;
