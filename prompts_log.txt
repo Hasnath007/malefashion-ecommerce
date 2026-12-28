@@ -1,8 +1,14 @@
 ================================================================================
 E-COMMERCE CLOTHING WEBSITE - PROMPTS LOG
 ================================================================================
-This file records all organized English prompts used during the development
-of the full-stack clothing e-commerce platform, grouped by topic.
+This file lists the main prompts used during the development of the full-stack
+clothing e-commerce platform, written in organized English and grouped by topic.
+Short everyday questions and follow-ups are left out.
+
+
+================================================================================
+PART 1: PLANNING, SETUP AND FIRST PAGES
+================================================================================
 
 --------------------------------------------------------------------------------
 [Prompt #01]
@@ -101,16 +107,6 @@ directory so the live website matches the original template design."
 
 --------------------------------------------------------------------------------
 [Prompt #10]
-Topic: Clarifying Current Status (Demo Mode vs Firebase) & Testing Checklist
-Prompt:
-"Clarify which parts of User Accounts and Product Catalog are currently
-working in local demo mode versus connected to Firebase Firestore, confirm
-whether Shopping Cart is implemented yet, and provide a clear step-by-step
-checklist of what to test right now."
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #11]
 Topic: Connecting Firebase Firestore for Dynamic Data
 Prompt:
 "Help connect the Django application to live Firebase Cloud Firestore so
@@ -121,16 +117,7 @@ and .env file."
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-[Prompt #11A]
-Topic: Do Sign-In and Separate User Accounts Work Properly?
-Prompt:
-"Will signing in and creating an account work properly now? Each user should be
-able to use the site separately, while everyone sees the same products, the way
-a real e-commerce website works. Is that how ours will behave?"
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #12]
+[Prompt #11]
 Topic: GitHub Repository Setup & Initial Push
 Prompt:
 "Initialize a Git repository for the Django + Firebase clothing e-commerce
@@ -139,8 +126,13 @@ firebase-service-account.json via .gitignore), create a GitHub repository,
 and push the code."
 --------------------------------------------------------------------------------
 
+
+================================================================================
+PART 2: SHOPPING CART, USER ROLES AND ADMIN ACCESS
+================================================================================
+
 --------------------------------------------------------------------------------
-[Prompt #13]
+[Prompt #12]
 Topic: Shopping Cart Implementation (Per-User & Dynamic)
 Prompt:
 "Implement the full Shopping Cart feature using the MaleFashion theme:
@@ -153,14 +145,7 @@ Prompt:
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-[Prompt #13A]
-Topic: Is Everything Added to the Site Dynamic?
-Prompt:
-"Does everything that is now being added on the site work dynamically?"
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #14]
+[Prompt #13]
 Topic: Professional Navbar & Auth/Cart UI Cleanup
 Prompt:
 "Refine the header navigation bar to eliminate duplicate links and match a
@@ -172,15 +157,7 @@ clean, professional e-commerce layout:
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-[Prompt #14A]
-Topic: What Should Happen After Checkout?
-Prompt:
-"What should happen when the user presses Checkout and goes to the next page?
-Explain the logic behind it."
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #15]
+[Prompt #14]
 Topic: Theme-Matched Toast Notifications
 Prompt:
 "Replace the default Bootstrap alert banners (such as 'You have been logged
@@ -190,7 +167,7 @@ auto-dismiss so they never disrupt the page layout."
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-[Prompt #15A]
+[Prompt #15]
 Topic: Understanding the Customer, Seller and Admin Roles
 Prompt:
 "The registration form lets anyone choose Customer, Seller or Admin. If a
@@ -220,6 +197,11 @@ the MaleFashion theme with no registration link. Verify the user's role in
 Firebase Firestore is 'admin' (or 'seller') before granting access and
 redirecting to /admin-dashboard/."
 --------------------------------------------------------------------------------
+
+
+================================================================================
+PART 3: TESTING, CHECKOUT AND PAYMENT
+================================================================================
 
 --------------------------------------------------------------------------------
 [Prompt #18]
@@ -296,13 +278,6 @@ theme, and test the whole flow end to end."
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-[Prompt #21A]
-Topic: Local Link to Check the Checkout
-Prompt:
-"First give me the link, so I can check what you have built."
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
 [Prompt #22]
 Topic: Men's-Only Clothing Catalog, Theme Consistency & Organized Forms
 Prompt:
@@ -320,12 +295,10 @@ that is ready to present to my course instructor. Keep the scope as it is
 for now."
 --------------------------------------------------------------------------------
 
---------------------------------------------------------------------------------
-[Prompt #22A]
-Topic: Are the Product Images Dynamic?
-Prompt:
-"Are the product images loaded dynamically, or are they static?"
---------------------------------------------------------------------------------
+
+================================================================================
+PART 4: FIREBASE LOGIN, PASSWORD RESET AND ADMIN DESIGN
+================================================================================
 
 --------------------------------------------------------------------------------
 [Prompt #23]
@@ -388,22 +361,6 @@ and 'Admin sign in' links. Do not use this red underline style on these links."
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-[Prompt #27A]
-Topic: Checking the Git Branches and Pushing the Latest Work
-Prompt:
-"How many branches are we using in total? Is everything on GitHub? Push all the
-current updates if they are not there yet."
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #27B]
-Topic: Removing Claude From the GitHub Contributors
-Prompt:
-"(Screenshot of the GitHub repository) Why is Claude shown on my GitHub
-repository? Remove it."
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
 [Prompt #28]
 Topic: Setup Guide PDF for Running the Project on Another Computer
 Prompt:
@@ -415,30 +372,6 @@ website. I will send this PDF to others."
 
 --------------------------------------------------------------------------------
 [Prompt #29]
-Topic: Simplifying the Setup Guide to One Page
-Prompt:
-"The setup guide is too long and complicated. Rewrite it simply on a single
-page. It does not need to be pushed to GitHub."
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #29A]
-Topic: What the Two Private Files Are For
-Prompt:
-"The setup guide says to put two files from me, .env and
-firebase-service-account.json, in the project folder that contains manage.py.
-Explain in Bengali what this means."
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #29B]
-Topic: Does Django Need to Be Installed on the Other Computer?
-Prompt:
-"Does Django not need to be installed as well?"
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #30]
 Topic: One-Page Project Overview PDF (Features, Frontend, Backend, Database)
 Prompt:
 "Create a one-page PDF that explains how the project was built and what it
@@ -446,61 +379,7 @@ contains: its features, the frontend, the backend and the database."
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-[Prompt #30A]
-Topic: Does the Project Overview Match the Requirements?
-Prompt:
-"You know what my project contains. Does the project overview you made match the
-teacher's requirements?"
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #31]
-Topic: One-Page PDF of the Two Private Configuration Files
-Prompt:
-"Put the contents of the two private files (.env and
-firebase-service-account.json) into a one-page PDF, so I can send them to the
-person who will run the project."
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #32]
-Topic: Do the .env and Firebase JSON Files Need to Be Created on Another PC?
-Prompt:
-"On another person's computer, do they need to create (open) the .env file and
-the firebase-service-account.json file?"
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #33]
-Topic: Running the Setup Commands One at a Time in PowerShell
-Prompt:
-"Should the PowerShell commands be run one at a time?"
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #34]
-Topic: Run the Project
-Prompt:
-"Run the project."
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #35]
-Topic: What Is a JSON File? (Explanation in Bengali)
-Prompt:
-"What does 'JSON file' mean? Explain it in Bengali."
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #36]
-Topic: Why Repeated "Forgot Password" Requests Hit a Limit
-Prompt:
-"When I use Forgot Password and then try to recover my password again, it
-says my limit is used up. What is going on here?"
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #37]
+[Prompt #30]
 Topic: Password Reset Email Not Arriving: Find Where It Fails
 Prompt:
 "I sent the password reset link, but no recovery email arrived. Find out at
@@ -508,7 +387,7 @@ which point the problem happens."
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-[Prompt #38]
+[Prompt #31]
 Topic: Reset Email Lands in Spam Instead of the Inbox: Fix It
 Prompt:
 "The reset email arrived in Spam, not in the main inbox. Why does this happen?
@@ -516,38 +395,7 @@ Please fix it."
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-[Prompt #39]
-Topic: Can I Test the Reset Email Now?
-Prompt:
-"Should I send a reset email now and check it?"
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #40]
-Topic: Step-by-Step Guide to Set EMAIL_HOST_USER and EMAIL_HOST_PASSWORD
-Prompt:
-"How do I set up EMAIL_HOST_USER and EMAIL_HOST_PASSWORD? Guide me step by
-step in Bengali."
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #41]
-Topic: Checking That the Prompts Log Is Kept in an Organized Way
-Prompt:
-"Are you writing my prompts, part by part, into the text file in a clean and
-organized way?"
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #42]
-Topic: Changing the Sender Name Customers See on Reset Emails
-Prompt:
-"If I put my own Gmail here, can the name that customers see on the email be
-changed?"
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #43]
+[Prompt #32]
 Topic: Guest Cart Items Appearing After Login: Expected or a Bug?
 Prompt:
 "Keep the reset email on Firebase for now; we may switch later. Next issue:
@@ -556,8 +404,13 @@ in, the cart already shows items worth about 2,400-2,500 taka. Shouldn't the
 cart be fresh after login so I can choose again? Is my logic correct?"
 --------------------------------------------------------------------------------
 
+
+================================================================================
+PART 5: PRODUCT PHOTOS, ADMIN TESTING AND STOCK
+================================================================================
+
 --------------------------------------------------------------------------------
-[Prompt #44]
+[Prompt #33]
 Topic: Where Product Images Are Stored, Admin Image Upload and Image Zoom
 Prompt:
 "Are the product images saved in my database? Can I upload new product images
@@ -566,7 +419,7 @@ customers should be able to zoom in to look at them closely."
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-[Prompt #45]
+[Prompt #34]
 Topic: Build Admin Product Image Upload and Product Image Zoom
 Prompt:
 "Yes, build it: let the admin upload product photos from the admin panel
@@ -575,7 +428,7 @@ on a new branch, then push."
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-[Prompt #46]
+[Prompt #35]
 Topic: Zoomed Product Images Look Blurry
 Prompt:
 "When I zoom into the product images they become blurry instead of staying
@@ -583,7 +436,7 @@ clear. Please fix this."
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-[Prompt #47]
+[Prompt #36]
 Topic: Full Test of the Admin Panel With the Admin Account
 Prompt:
 "Use my admin account to test the whole admin panel. Check that everything
@@ -591,22 +444,14 @@ works and that the logic is correct, and find any problems."
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-[Prompt #48]
+[Prompt #37]
 Topic: Fix the Problems Found in the Admin Panel Test
 Prompt:
 "Yes, fix all the problems found in the admin panel test on a new branch."
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-[Prompt #49]
-Topic: Do Downloaded Product Photos Need a Specific Size?
-Prompt:
-"The images I download are often not the right size. Do I have to download
-every image in a particular size?"
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #50]
+[Prompt #38]
 Topic: Stock Should Be Tracked Per Size (S, M, L...)
 Prompt:
 "When we offer sizes like M and L, each size should be shown as available or
@@ -615,14 +460,7 @@ each size maintained here, and is my current setup correct?"
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-[Prompt #51]
-Topic: How Modern Clothing Websites Manage Stock
-Prompt:
-"How do modern clothing websites maintain and manage this kind of stock?"
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #52]
+[Prompt #39]
 Topic: Build Per-Size Stock (Size-Level Inventory)
 Prompt:
 "OK, build per-size stock: each size has its own stock in the admin panel, the
@@ -630,25 +468,13 @@ product page shows which sizes are available, and cart, orders and
 cancellations use the stock of the chosen size."
 --------------------------------------------------------------------------------
 
---------------------------------------------------------------------------------
-[Prompt #53]
-Topic: Have the First Three Planned Parts Been Completed?
-Prompt:
-"At the start we planned three parts. Have we completed all three? What do
-you think?"
---------------------------------------------------------------------------------
+
+================================================================================
+PART 6: PUTTING THE SITE ONLINE
+================================================================================
 
 --------------------------------------------------------------------------------
-[Prompt #54]
-Topic: Project Size for Deploying on PythonAnywhere (512 MB Limit)
-Prompt:
-"I want to deploy this on the cloud and was told to use PythonAnywhere, which
-allows about 500 MB. How big is my project, and will it fit if I deploy it
-there?"
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #55]
+[Prompt #40]
 Topic: Where to Deploy for Free With Backend and Frontend Working Properly
 Prompt:
 "Where can I deploy this for free so that both the backend and the frontend
@@ -656,14 +482,7 @@ work properly?"
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-[Prompt #56]
-Topic: Will Frontend and Backend Both Run on Render?
-Prompt:
-"On Render, will everything run: the frontend, the backend, all of it?"
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #57]
+[Prompt #41]
 Topic: Prepare the Project for Free Deployment on Render
 Prompt:
 "OK, do it: make the project ready for Render (production settings, static
@@ -672,48 +491,7 @@ step-by-step deployment guide."
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-[Prompt #58]
-Topic: Render Says "You Don't Have Access to This Repository"
-Prompt:
-"(Screenshot of Render's Create Blueprint page) Render says I don't have
-access to this repository through my Git account. What is the issue?"
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #59]
-Topic: Finding Render's Repository Access Settings on GitHub
-Prompt:
-"(Screenshot of my GitHub profile page) I ended up on my GitHub profile. Where
-do I give Render access to the repository?"
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #60]
-Topic: Configuring the Render GitHub App's Repository Access
-Prompt:
-"(Screenshot of GitHub Settings > Applications > Installed GitHub Apps,
-showing Render) I am on this page now. What next?"
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #61]
-Topic: Filling in Render's Blueprint Form
-Prompt:
-"(Screenshot of Render's 'You are deploying from a Blueprint' page asking for
-Blueprint Name, Branch, and values for FIREBASE_WEB_API_KEY,
-FIREBASE_STORAGE_BUCKET, STORE_BKASH_NUMBER and STORE_NAGAD_NUMBER) What do I
-fill in here?"
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #62]
-Topic: Using Dummy bKash / Nagad Numbers on Render
-Prompt:
-"Should the bKash and Nagad numbers just be dummy numbers?"
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #63]
+[Prompt #42]
 Topic: Password Reset Fails on Render (FIREBASE_WEB_API_KEY Missing)
 Prompt:
 "(Screenshot: 'Password reset is not set up yet: add FIREBASE_WEB_API_KEY to
@@ -721,56 +499,13 @@ the .env file.') This appears when I try Forgot Password on the site opened
 from Render."
 --------------------------------------------------------------------------------
 
---------------------------------------------------------------------------------
-[Prompt #64]
-Topic: Checking Render's Environment Variables
-Prompt:
-"(Screenshot of the Render Environment page showing DJANGO_DEBUG,
-DJANGO_SECRET_KEY, DJANGO_SECURE_SSL_REDIRECT, FIREBASE_CREDENTIALS_PATH,
-FIREBASE_WEB_API_KEY, PAYMENT_DEMO_MODE, STORE_BKASH_NUMBER and
-STORE_NAGAD_NUMBER) Is this correct?"
---------------------------------------------------------------------------------
+
+================================================================================
+PART 7: NEW DESIGN: THE HANGING CLOTHES RAIL
+================================================================================
 
 --------------------------------------------------------------------------------
-[Prompt #65]
-Topic: Is the Django Secret Key Causing the Reset Error?
-Prompt:
-"Is the error happening because the Django key is wrong?"
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #66]
-Topic: Password Reset Still Fails on Render After Redeploy
-Prompt:
-"I redeployed the site on Render, but the same problem is still there: Forgot
-Password does not work. Find the cause."
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #67]
-Topic: Adding the Firebase Key as a Render Secret File
-Prompt:
-"(Screenshot of Render's empty Secret Files section with an 'Add file'
-button) What do I do here?"
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #68]
-Topic: How to Clone the Project on Another Computer
-Prompt:
-"How do I git clone this on another computer? How do I clone the repo,
-and once I'm in the folder, what should I do first?"
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #69]
-Topic: Reviewing Where the Project Was Left Off
-Prompt:
-"How much of our e-commerce site had been completed as of last time?"
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #70]
+[Prompt #43]
 Topic: Spinning Outfit Picker Like a Reference Design
 Prompt:
 "(Screenshot of a 'SPIN' outfit page: a top and trousers in the center, with
@@ -779,7 +514,7 @@ style to our site?"
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-[Prompt #71]
+[Prompt #44]
 Topic: Build the Outfit Builder (Mix & Match) Page
 Prompt:
 "Yes, start. Build the full page with the current product images; the AI
@@ -787,22 +522,14 @@ suggestions come in the next phase."
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-[Prompt #72]
-Topic: Local Link to the Outfit Builder
-Prompt:
-"First give me the localhost link to what you just built, so I can take a look
-at it."
---------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------
-[Prompt #73]
+[Prompt #45]
 Topic: Remove the Outfit Builder
 Prompt:
 "I don't like this at all. Put the site back the way it was before."
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-[Prompt #74]
+[Prompt #46]
 Topic: A Gorgeous Site with Spinning Shirts and Sharp Photos
 Prompt:
 "I want the website to look gorgeous. The shirts should spin around one by one
@@ -810,9 +537,8 @@ like a wheel. The clothes are blurry now: I want every photo to be clear, and
 as many men's shirts, pants and other items added as possible."
 --------------------------------------------------------------------------------
 
-
 --------------------------------------------------------------------------------
-[Prompt #75]
+[Prompt #47]
 Topic: Research Gorgeous Spinning-Clothes Websites
 Prompt:
 "The sample you built is not the style I want. Do research first: visit many
@@ -821,17 +547,8 @@ animations. I picture shirts hanging like laundry on a clothesline, spinning one
 by one with beautiful animation. See how those sites do it."
 --------------------------------------------------------------------------------
 
-
 --------------------------------------------------------------------------------
-[Prompt #76]
-Topic: Which Researched Site Looks Best
-Prompt:
-"Of the websites you looked at, which one do you think is the most beautiful?"
---------------------------------------------------------------------------------
-
-
---------------------------------------------------------------------------------
-[Prompt #77]
+[Prompt #48]
 Topic: Our Own Version of the Clothing Rail
 Prompt:
 "Let us work with your first choice. Keep the animation like theirs, but do not
@@ -839,9 +556,8 @@ copy the whole website: ours should be different, simple and gorgeous. Add your
 own ideas, and think about what fits the functions our site already has."
 --------------------------------------------------------------------------------
 
-
 --------------------------------------------------------------------------------
-[Prompt #78]
+[Prompt #49]
 Topic: Do the 3D Clothes Look Real Enough for Customers
 Prompt:
 "It looks good. But do the shirts and pants not look a little unreal to you?
@@ -849,17 +565,8 @@ Customers may wonder whether the real item looks like this. They should be able
 to see the true colour, and clicking an item should show the actual photo."
 --------------------------------------------------------------------------------
 
-
 --------------------------------------------------------------------------------
-[Prompt #79]
-Topic: Go-Ahead for the Real Photo Test
-Prompt:
-"Okay, do it. Download the four free clothing photos and test them on the rail."
---------------------------------------------------------------------------------
-
-
---------------------------------------------------------------------------------
-[Prompt #80]
+[Prompt #50]
 Topic: Start Building the Rail into the Main Website
 Prompt:
 "This looks much better. The page should also have something to scroll down to.
@@ -868,9 +575,8 @@ with prices in Taka and everything in its right place, working with the cart and
 the payment system we already made."
 --------------------------------------------------------------------------------
 
-
 --------------------------------------------------------------------------------
-[Prompt #81]
+[Prompt #51]
 Topic: Use the Sample Clothes, Save Them in Firebase, Match the Whole Site
 Prompt:
 "Sorry to interrupt. The old clothes are not needed on the rail: use the ones
@@ -879,9 +585,8 @@ keeping. The inner pages, such as payment and the admin panel, should follow the
 same design too."
 --------------------------------------------------------------------------------
 
-
 --------------------------------------------------------------------------------
-[Prompt #82]
+[Prompt #52]
 Topic: Many Clothes with Variants, Like a Real Shop
 Prompt:
 "I did not mean only four clothes. Add many clothes, as a real e-commerce site
@@ -890,27 +595,8 @@ colours, sizes and stock. The design and structure are settled. Now research how
 real clothing sites work: how they handle sizes, stock and variants."
 --------------------------------------------------------------------------------
 
-
 --------------------------------------------------------------------------------
-[Prompt #83]
-Topic: Go Ahead With the Recommended Plan
-Prompt:
-"OK, let us start the work the way you recommend: a larger men's catalogue in which
-each item has its own colours, sizes and stock."
---------------------------------------------------------------------------------
-
-
---------------------------------------------------------------------------------
-[Prompt #84]
-Topic: Question About the Six Photos
-Prompt:
-"One more thing: will there be only six photos, with each of the six shown in
-different colours? Is that what you mean?"
---------------------------------------------------------------------------------
-
-
---------------------------------------------------------------------------------
-[Prompt #85]
+[Prompt #53]
 Topic: Telling Colours of One Item Apart From Different Designs
 Prompt:
 "Shirts, pants and jackets come in many colours and many designs. How will you
@@ -919,18 +605,8 @@ Check how other websites do this. Everything must also be saved properly in
 Firebase, because my teacher may ask whether it is."
 --------------------------------------------------------------------------------
 
-
 --------------------------------------------------------------------------------
-[Prompt #86]
-Topic: Start Building With the Recommended Catalogue
-Prompt:
-"OK, do it the way you recommend. The design you made is great, so now build the
-real website with it. You know how a complete e-commerce site works. Start."
---------------------------------------------------------------------------------
-
-
---------------------------------------------------------------------------------
-[Prompt #87]
+[Prompt #54]
 Topic: Research Categories, Sign-In, Admin and Payment Designs
 Prompt:
 "Look at how different websites design their categories, sign-in pages, admin
@@ -939,9 +615,8 @@ what you meant by the colours not being real: are the photos not saved in
 Firebase? My teacher may ask where I took them from and in what format."
 --------------------------------------------------------------------------------
 
-
 --------------------------------------------------------------------------------
-[Prompt #88]
+[Prompt #55]
 Topic: Research Every Page Except the Opening Design
 Prompt:
 "The opening design is done. For everything else, research how other websites do
@@ -949,9 +624,8 @@ it, see what suits ours and would make the site look gorgeous, decide for
 yourself what is best, and start building."
 --------------------------------------------------------------------------------
 
-
 --------------------------------------------------------------------------------
-[Prompt #89]
+[Prompt #56]
 Topic: Better Colours for Payment, Profile and the Other Pages
 Prompt:
 "The colours do not look good, like the red on top of the payment page and the blue
@@ -960,45 +634,16 @@ use on their sign-in, payment and account pages, which look far more gorgeous, a
 make ours that beautiful."
 --------------------------------------------------------------------------------
 
-
 --------------------------------------------------------------------------------
-[Prompt #90]
-Topic: Background Colour of the Clothing Rail
-Prompt:
-"On the home page where the clothes turn, when I choose a colour, should the
-background not become that same colour? It does not seem to. Did you do that on
-purpose, or is it just like that?"
---------------------------------------------------------------------------------
-
-
---------------------------------------------------------------------------------
-[Prompt #91]
-Topic: Is the Recommended Rail Background Better?
-Prompt:
-"Would the clothing rail really look better with the background you are recommending
-now, a light shade of the garment's own colour?"
---------------------------------------------------------------------------------
-
-
---------------------------------------------------------------------------------
-[Prompt #92]
+[Prompt #57]
 Topic: Build the Light Rail Background
 Prompt:
 "OK, do it: make the background a light shade of the garment's own colour and show
 me the old and the new side by side."
 --------------------------------------------------------------------------------
 
-
 --------------------------------------------------------------------------------
-[Prompt #93]
-Topic: Mobile Responsive Check
-Prompt:
-"This is mobile responsive too, right?"
---------------------------------------------------------------------------------
-
-
---------------------------------------------------------------------------------
-[Prompt #94]
+[Prompt #58]
 Topic: Thorough Mobile Test
 Prompt:
 "Test the mobile version properly: whether everything shows correctly on a phone
@@ -1006,56 +651,12 @@ and whether people can use it without trouble."
 --------------------------------------------------------------------------------
 
 
---------------------------------------------------------------------------------
-[Prompt #95]
-Topic: Next Plan, Prompts Log and Teacher's Requirements
-Prompt:
-"Remind me what we planned to add next, so we can work on it. Also check that all
-the design prompts I have been giving you are saved one by one in English in the
-prompts file, showing what we worked on. And find the picture of our teacher's
-requirements for the e-commerce site that I gave you earlier, and show it to me
-again."
---------------------------------------------------------------------------------
-
+================================================================================
+PART 8: AI OUTFIT SUGGESTIONS AND NEW PRODUCTS
+================================================================================
 
 --------------------------------------------------------------------------------
-[Prompt #96]
-Topic: Checking That Every Prompt Is Recorded Properly
-Prompt:
-"The prompts are the main part of my course. Check my prompts file against
-everything I have said to you, including all of today's design work. Each entry
-must have its topic and then the prompt. I often speak loosely and in Bengali, so
-rewrite what I say as clear, proper English prompts, and make sure none are
-missing."
---------------------------------------------------------------------------------
-
-
---------------------------------------------------------------------------------
-[Prompt #97]
-Topic: Confirming Today's Prompts Are Saved
-Prompt:
-"Have you added the prompts for everything we did today?"
---------------------------------------------------------------------------------
-
-
---------------------------------------------------------------------------------
-[Prompt #98]
-Topic: Is the Missing Prompt #02 Fixed?
-Prompt:
-"You said prompt number 2 was missing. Are the missing prompts fixed now?"
---------------------------------------------------------------------------------
-
-
---------------------------------------------------------------------------------
-[Prompt #99]
-Topic: What Is Left to Do Next
-Prompt:
-"What do we need to do next? List the remaining work for me."
---------------------------------------------------------------------------------
-
-
---------------------------------------------------------------------------------
-[Prompt #100]
+[Prompt #59]
 Topic: AI Outfit Suggestions: Recall the Plan and Research Real Sites
 Prompt:
 "Let us do the AI suggestions first and the messaging later: the rail should show
@@ -1065,9 +666,8 @@ they offer, how it works and how they build it. We will look at the findings
 together, and only then start the actual work."
 --------------------------------------------------------------------------------
 
-
 --------------------------------------------------------------------------------
-[Prompt #101]
+[Prompt #60]
 Topic: Suggestions From the Customer's Face, and Adding Shoes
 Prompt:
 "Could it also work from my face: I give a photo of my face and the site tells me
@@ -1076,9 +676,8 @@ and how others do it. Also, a men's fashion shop should have shoes, so we need t
 add them. Which kinds of shoes belong in men's fashion?"
 --------------------------------------------------------------------------------
 
-
 --------------------------------------------------------------------------------
-[Prompt #102]
+[Prompt #61]
 Topic: Outfit Suggestions From a Full-Body Photo and a Chosen Style
 Prompt:
 "Instead of only a face photo, suppose the customer uploads a full photo of
@@ -1088,9 +687,8 @@ such as Nike. The site should then suggest which of our clothes, shoes, coats an
 ties would suit them. Research whether this can be done."
 --------------------------------------------------------------------------------
 
-
 --------------------------------------------------------------------------------
-[Prompt #103]
+[Prompt #62]
 Topic: Add Men's Shoes, and Can the AI Be Free?
 Prompt:
 "Leave Nike out and use other shoes instead. Find photos of different kinds of
@@ -1099,9 +697,8 @@ shoes. Also, I want the AI that gives the fashion suggestions to be free. Tell m
 what can be done for free and what cannot."
 --------------------------------------------------------------------------------
 
-
 --------------------------------------------------------------------------------
-[Prompt #104]
+[Prompt #63]
 Topic: Add Formal and Baggy Clothes, and What Our Special AI Feature Can Do for Free
 Prompt:
 "Add the clothes you suggested last: a blazer, a tie, a formal shirt and trousers,
@@ -1109,9 +706,8 @@ baggy jeans and cargo trousers. Also, remind me what our special headline featur
 is, the AI one we are working on, and tell me what we can build of it for free."
 --------------------------------------------------------------------------------
 
-
 --------------------------------------------------------------------------------
-[Prompt #105]
+[Prompt #64]
 Topic: Check That All Products and Photos Are Saved in Firebase
 Prompt:
 "We have been adding all these product photos and items. Are all of them saved in
@@ -1119,25 +715,20 @@ our Firebase? Please check and confirm that they are stored there."
 --------------------------------------------------------------------------------
 
 
---------------------------------------------------------------------------------
-[Prompt #106]
-Topic: Push All Finished Work to GitHub
-Prompt:
-"Okay, push everything you have finished so far to GitHub."
---------------------------------------------------------------------------------
-
+================================================================================
+PART 9: LIVE SITE AND PHONE VERSION
+================================================================================
 
 --------------------------------------------------------------------------------
-[Prompt #107]
+[Prompt #65]
 Topic: Check the Live Website on Render
 Prompt:
 "This is the link to our live website: https://malefashion-nujx.onrender.com/
 Check that the new version is online and that everything works."
 --------------------------------------------------------------------------------
 
-
 --------------------------------------------------------------------------------
-[Prompt #108]
+[Prompt #66]
 Topic: Fix the Slow and Shaky Mobile Version
 Prompt:
 "I am checking the website on my own phone. The mobile version is very slow and
@@ -1146,9 +737,8 @@ arrive, and the page lags when I scroll down. Find out why this happens and make
 the mobile version fast and smooth."
 --------------------------------------------------------------------------------
 
-
 --------------------------------------------------------------------------------
-[Prompt #109]
+[Prompt #67]
 Topic: Show Clothes One at a Time on Phones
 Prompt:
 "The mobile version looks bad now. After you reduced the rendering, the shirts and
@@ -1158,9 +748,8 @@ customer move through them one by one. Then the colours stay correct, the page i
 fast, and it is also more fun to use. Please build it like that."
 --------------------------------------------------------------------------------
 
-
 --------------------------------------------------------------------------------
-[Prompt #110]
+[Prompt #68]
 Topic: Fix the Shaking After a Swipe on Phones
 Prompt:
 "The phone version is beautiful and fast now. But when I move from one garment to
@@ -1168,19 +757,8 @@ the next, it starts to shake after it arrives: it shows the new one, then the
 previous shirt again, then the trousers again. Please find the cause and fix it."
 --------------------------------------------------------------------------------
 
-
 --------------------------------------------------------------------------------
-[Prompt #111]
-Topic: Should Phones Show Many Hanging Clothes Again?
-Prompt:
-"An older friend reviewed the website and said that the earlier version, with many
-clothes hanging together on the rail, was unique, and that I should keep it and try
-to make it smooth. What do you think? Would it look bad on the mobile version?"
---------------------------------------------------------------------------------
-
-
---------------------------------------------------------------------------------
-[Prompt #112]
+[Prompt #69]
 Topic: Build the Combined Phone Rail
 Prompt:
 "Okay, build the combined version for phones: one large garment facing the front in
@@ -1188,85 +766,8 @@ the middle and other clothes hanging sideways on both sides. Let us see how it
 looks. If there is a problem, we will go back to the previous version."
 --------------------------------------------------------------------------------
 
-
 --------------------------------------------------------------------------------
-[Prompt #113]
-Topic: Push the Combined Phone Rail to the Live Site
-Prompt:
-"Push it to the live site when it is ready, there is no problem with that. If it
-does not work well, I will tell you to go back to how it was before."
---------------------------------------------------------------------------------
-
-
---------------------------------------------------------------------------------
-[Prompt #114]
-Topic: Work for a Team Member and Separate Branches on GitHub
-Prompt:
-"One of my team members wants to work on the project. Which small and easy tasks can
-I give them? Also, push my own work to GitHub as separate branches, so that our
-teacher can see that we worked from different branches and not from one place."
---------------------------------------------------------------------------------
-
-
---------------------------------------------------------------------------------
-[Prompt #115]
-Topic: One Easy Task for a Team Member
-Prompt:
-"A team member is about to start working on the project. Choose one easy task for
-them and tell me exactly what the task is, so that I can pass it on."
---------------------------------------------------------------------------------
-
-
---------------------------------------------------------------------------------
-[Prompt #116]
-Topic: Do Clothing Shops Have an About Us Page?
-Prompt:
-"Do e-commerce sites like ours usually have an About Us page?"
---------------------------------------------------------------------------------
-
-
---------------------------------------------------------------------------------
-[Prompt #117]
-Topic: Will Git Pull Give the Team Member Everything?
-Prompt:
-"I already set up the project files for my team member earlier, so they only need to
-run git pull, right? We have done a lot since then, such as the new design. Will git
-pull bring all of it to them?"
---------------------------------------------------------------------------------
-
-
---------------------------------------------------------------------------------
-[Prompt #118]
-Topic: A Proper Task Message for the Team Member
-Prompt:
-"Here is the task description for the About Us page. Rewrite it properly as a clear,
-complete message that I can send to my team member."
---------------------------------------------------------------------------------
-
-
---------------------------------------------------------------------------------
-[Prompt #119]
-Topic: Simplify the Team Member's Message
-Prompt:
-"Do not write any code for them. Just say what work has to be done, which colours
-and style to keep to, and what to do before starting. Keep the Git commands and
-explain briefly what each one does, so that they understand them."
---------------------------------------------------------------------------------
-
-
---------------------------------------------------------------------------------
-[Prompt #120]
-Topic: Can the Phone Rail Be Even Smoother?
-Prompt:
-"The rail with the clothes coming one after another looks beautiful and is very fast
-now, so keep it as it is. There is still a slight lag when I drag a garment. First
-just tell me whether it can be made a little smoother without making the clothes
-blurry again."
---------------------------------------------------------------------------------
-
-
---------------------------------------------------------------------------------
-[Prompt #121]
+[Prompt #70]
 Topic: Some Clothes Do Not Switch Smoothly on the Phone
 Prompt:
 "When I switch from one garment to the next, most of them move smoothly, but a few
@@ -1276,65 +777,28 @@ places."
 --------------------------------------------------------------------------------
 
 
+================================================================================
+PART 10: TEAMWORK ON GITHUB
+================================================================================
+
 --------------------------------------------------------------------------------
-[Prompt #122]
-Topic: How Much of the Project Is Finished?
+[Prompt #71]
+Topic: Work for a Team Member and Separate Branches on GitHub
 Prompt:
-"In your opinion, what percentage of the full project have we completed so far, out
-of 100%?"
+"One of my team members wants to work on the project. Which small and easy tasks can
+I give them? Also, push my own work to GitHub as separate branches, so that our
+teacher can see that we worked from different branches and not from one place."
 --------------------------------------------------------------------------------
 
-
 --------------------------------------------------------------------------------
-[Prompt #123]
-Topic: Dividing the Work Among Four Team Members
-Prompt:
-"Write a list that divides the project work among our team. I am Team Member 1,
-Hasnath, and I have done many things, so list my work in detail. I do not know the
-name of Team Member 2 yet, so just write Team Member 2, who is working on the About
-page. Give Team Member 3 and Team Member 4 one fairly small task each. Write it so
-that I can use it."
---------------------------------------------------------------------------------
-
-
---------------------------------------------------------------------------------
-[Prompt #124]
-Topic: Sharing the Finished Work Among the Team
-Prompt:
-"Divide the work we have finished so far so that everyone has a part. My part,
-Hasnath, should be the largest. Team Member 2 is doing the About page. Give some
-parts to Team Member 3 and some parts to Team Member 4 as well."
---------------------------------------------------------------------------------
-
-
---------------------------------------------------------------------------------
-[Prompt #125]
+[Prompt #72]
 Topic: Checking a Team Member's Pull Request
 Prompt:
 "Someone from my team has just opened a pull request. Can you check it?"
 --------------------------------------------------------------------------------
 
-
 --------------------------------------------------------------------------------
-[Prompt #126]
-Topic: Checking the Team Member's Updated Pull Request
-Prompt:
-"My team member says they have sent a pull request again. Please take a look and
-tell me whether it is all right."
---------------------------------------------------------------------------------
-
-
---------------------------------------------------------------------------------
-[Prompt #127]
-Topic: Viewing the Team Member's Page Before Merging
-Prompt:
-"Before you merge it, I would like to see what they have made. Please run it on
-localhost so that I can look at the page myself."
---------------------------------------------------------------------------------
-
-
---------------------------------------------------------------------------------
-[Prompt #128]
+[Prompt #73]
 Topic: Checking for Conflicts and Merging the Pull Request
 Prompt:
 "Is there any chance of a conflict? Please check. If there is none, merge the pull
