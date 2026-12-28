@@ -149,4 +149,4 @@ backend; data stays in Firebase). Step-by-step guide: [DEPLOY_RENDER.md](DEPLOY_
 ## Submission Deliverables
 
 - **GitHub Repository:** Full source code with this `README.md`.
-- **Prompts Log:** [prompts_log.txt](prompts_log.txt) documenting all organized English prompts used during development.
+- **Prompts Log:** [prompts_log.txt](prompts_log.txt) listing the main prompts used during development, in organized English and grouped by topic.
