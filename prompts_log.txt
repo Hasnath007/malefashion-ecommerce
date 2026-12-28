@@ -1274,3 +1274,69 @@ get stuck for a moment. Test every garment yourself and find the ones that are n
 smooth. First tell me why it happens and where the problem is, then fix those
 places."
 --------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #122]
+Topic: How Much of the Project Is Finished?
+Prompt:
+"In your opinion, what percentage of the full project have we completed so far, out
+of 100%?"
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #123]
+Topic: Dividing the Work Among Four Team Members
+Prompt:
+"Write a list that divides the project work among our team. I am Team Member 1,
+Hasnath, and I have done many things, so list my work in detail. I do not know the
+name of Team Member 2 yet, so just write Team Member 2, who is working on the About
+page. Give Team Member 3 and Team Member 4 one fairly small task each. Write it so
+that I can use it."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #124]
+Topic: Sharing the Finished Work Among the Team
+Prompt:
+"Divide the work we have finished so far so that everyone has a part. My part,
+Hasnath, should be the largest. Team Member 2 is doing the About page. Give some
+parts to Team Member 3 and some parts to Team Member 4 as well."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #125]
+Topic: Checking a Team Member's Pull Request
+Prompt:
+"Someone from my team has just opened a pull request. Can you check it?"
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #126]
+Topic: Checking the Team Member's Updated Pull Request
+Prompt:
+"My team member says they have sent a pull request again. Please take a look and
+tell me whether it is all right."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #127]
+Topic: Viewing the Team Member's Page Before Merging
+Prompt:
+"Before you merge it, I would like to see what they have made. Please run it on
+localhost so that I can look at the page myself."
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+[Prompt #128]
+Topic: Checking for Conflicts and Merging the Pull Request
+Prompt:
+"Is there any chance of a conflict? Please check. If there is none, merge the pull
+request. The merge will show on GitHub as well, right?"
+--------------------------------------------------------------------------------
