@@ -1,0 +1,211 @@
+{% extends "store/base.html" %}
+
+{% block title %}Male-Fashion | About Us{% endblock %}
+
+{% block extra_head %}
+<style>
+    .mf-about-intro,
+    .mf-about-team {
+        background: #ffffff;
+    }
+
+    .mf-about-intro {
+        padding: 70px 0 50px;
+        text-align: center;
+    }
+
+    .mf-about-intro p {
+        max-width: 620px;
+        margin: 0 auto;
+        color: #111111;
+        font-size: 16px;
+        line-height: 26px;
+    }
+
+    .mf-about-intro h1 {
+        color: #111111;
+        font-size: 36px;
+        margin-bottom: 35px;
+        text-align: center;
+    }
+
+    .mf-about-reasons {
+        background: #ffffff;
+        padding: 20px 0 70px;
+    }
+
+    .mf-reasons-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px;
+    }
+
+    .mf-reason-card {
+        border: 1px solid #e5e5e5;
+        border-radius: 18px;
+        padding: 28px 24px;
+        color: #111111;
+    }
+
+    .mf-reason-card h2 {
+        color: #111111;
+        font-size: 16px;
+        line-height: 24px;
+        margin-bottom: 0;
+    }
+
+    .mf-about-team {
+        padding: 70px 0;
+    }
+
+    .mf-about-team h1 {
+        color: #111111;
+        font-size: 36px;
+        margin-bottom: 35px;
+        text-align: center;
+    }
+
+    .mf-team-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 24px;
+    }
+
+    .mf-team-card {
+        height: 100%;
+        border: 1px solid #e5e5e5;
+        border-radius: 18px;
+        background: #ffffff;
+        padding: 28px 24px;
+        color: #111111;
+    }
+
+    .mf-team-card h2 {
+        color: #111111;
+        font-size: 22px;
+        margin-bottom: 8px;
+    }
+
+    .mf-team-card h3 {
+        color: #111111;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 24px;
+        margin-bottom: 16px;
+    }
+
+    .mf-team-card p {
+        color: #111111;
+        margin-bottom: 0;
+        line-height: 26px;
+    }
+
+    .mf-about-shop {
+        background: #ffffff;
+        padding: 0 0 70px;
+        text-align: center;
+    }
+
+    .mf-about-shop a {
+        display: inline-block;
+        background: #e53637;
+        border: 1px solid #e53637;
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        padding: 13px 28px;
+        border-radius: 26px;
+    }
+
+    .mf-about-shop a:hover {
+        background: #111111;
+        border-color: #111111;
+        color: #ffffff;
+    }
+
+    @media only screen and (max-width: 991px) {
+        .mf-reasons-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .mf-team-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media only screen and (max-width: 575px) {
+        .mf-about-team {
+            padding: 50px 0;
+        }
+
+        .mf-team-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .mf-team-card {
+            height: auto;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="mf-about-intro">
+    <div class="container">
+        <h1>About Us</h1>
+        <p>Looking for your next favorite outfit? Male Fashion brings you men's clothing and shoes, all in one place. Pick your style, choose your size and order from the comfort of your home. Wherever you are in Bangladesh, we deliver to you!</p>
+    </div>
+</section>
+
+<section class="mf-about-reasons">
+    <div class="container">
+        <div class="mf-reasons-grid">
+            <article class="mf-reason-card">
+                <h2>bKash / Nagad / Cash on Delivery</h2>
+            </article>
+            <article class="mf-reason-card">
+                <h2>Many colors and sizes</h2>
+            </article>
+            <article class="mf-reason-card">
+                <h2>Order status tracking</h2>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="mf-about-team">
+    <div class="container">
+        <h1>Team</h1>
+        <div class="mf-team-grid">
+            <article class="mf-team-card">
+                <h2>Hasnath</h2>
+                <h3>Team Lead, Full-Stack Developer</h3>
+                <p>Project setup, user accounts, product catalog, cart, checkout and payment, order tracking, admin panel, website design and deployment</p>
+            </article>
+            <article class="mf-team-card">
+                <h2>Alvee</h2>
+                <h3>About Us Page</h3>
+                <p>Content, design and mobile view of the About Us page</p>
+            </article>
+            <article class="mf-team-card">
+                <h2>Saifun Feha</h2>
+                <h3>Catalog and Cart</h3>
+                <p>Testing search, filters, product pages and cart; checking product details; FAQ page</p>
+            </article>
+            <article class="mf-team-card">
+                <h2>Najib</h2>
+                <h3>Checkout and Orders</h3>
+                <p>Testing sign up, login, checkout and order tracking; 404 page</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="mf-about-shop">
+    <div class="container">
+        <a href="{% url 'catalog' %}">Shop now</a>
+    </div>
+</section>
+{% endblock %}

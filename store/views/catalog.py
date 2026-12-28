@@ -119,6 +119,11 @@ def home(request):
 
 
 @require_GET
+def about(request):
+    return render(request, "store/about.html", base_context(request))
+
+
+@require_GET
 @cache_control(public=True, max_age=60 * 60 * 24 * 30)
 def rail_cutout(request, product_id):
     """The product photo without its backdrop, for the rail."""
